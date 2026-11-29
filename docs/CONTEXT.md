@@ -6655,3 +6655,33 @@ if (card.DynamicVars.TryGetValue(_multiplierKey, out DynamicVar? mult))
 **行为**：无附魔时卡面 5(6)；有附魔时卡面 15(30)，与实际结算一致。
 
 自检：0 编译错误；部署成功；启动无异常。待实机验证：给魔刃附魔后卡面数字立刻变为 15/30 倍。
+
+---
+
+## 68. 2026-11-29（四）魔刃：倍率改为乘算钩子（卡面=结算，先加算后乘）
+
+**现象**（用户实测）：1 层法术增益 + 脆化对麻痹敌冰伤翻倍时，
+手里带「稳定」的魔刃拖出显示 **36**，实际结算 **32**。
+卡面公式 `(5+1)×3×2`，实际 `(5×3+1)×2`。
+
+**决策**（用户）：采用卡面口径 —— 魔刃基础值就是 5，附魔倍率是**最终乘算**，
+不是把基础值变成 15。把结算对齐卡面。
+
+**做法**：倍率不再写进攻击数值，而是覆写
+`MagicBlade.ModifyDamageMultiplicative`：
+
+```csharp
+if (cardSource != this || Enchantment == null || !props.IsPoweredAttack()) return 1m;
+return DynamicVars[MultiplierKey].BaseValue;   // 3(5)
+```
+
+- 引擎结算顺序（`Hook.ModifyDamageInternal`）：**先加算（法术增益/活力/力量），再乘算**；
+  卡面的 `DamageVar.UpdateCardPreview` 走的也是 `Hook.ModifyDamage` ⇒ 两条路径天然一致；
+- `OnPlay` 改回 `DamageCmd.Attack(DynamicVars.Damage.BaseValue)`（不再手动 ×倍率）；
+- 删除上一轮的 `EnchantedBladeDamageVar`（预览不再需要自乘，否则会 ×9）；
+- 例：法术增益 1 + 脆化 ×2 ⇒ (5+1)×3×2 = **36**，卡面与结算一致。
+
+**验证依据**：`CombatState.IterateHookListeners` 遍历 `AllPiles`（含 Play 堆）
+⇒ 打出的那张牌在结算期间也参与伤害钩子；卡在手里时同样参与，预览数值同步。
+
+自检：0 编译错误；部署成功；启动无异常。待实机验证：同一场景卡面=结算=36。
