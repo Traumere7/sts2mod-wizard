@@ -6564,3 +6564,52 @@ await Hook.AfterCardGeneratedForCombat(cardAdded.CombatState, cardAdded, cardAdd
 
 - 白夜寒冷改走 `SpellCmd.ApplyChill`（发 `WizardEvents.ChillApplied`，弹射可响应）；
 - 弹射雷电段手动加回同一份活力（两段同享）。
+
+---
+
+## 65. 2026-11-29 临时附魔术语 + 书签改附魔 + 新卡「魔刃」
+
+### 65.1 新术语「临时附魔 / Temporary Enchantment」
+
+design.md 引入：**仅在本场战斗中生效的附魔效果**。
+
+- `WizardTips` 新增两条自建悬停（原版没有可复用的通用"附魔"静态提示，只有新手提示
+  <c>ENCHANTMENT_FTUE_DESCRIPTION</c>）：
+  - `WizardTips.Enchantment`（`WIZARD-ENCHANTMENT.*`）—— 附魔的通用解释；
+  - `WizardTips.TemporaryEnchantment`（`WIZARD-TEMP_ENCHANTMENT.*`）—— 临时附魔。
+- 涉及临时附魔的卡**同时挂三条**：原版具体附魔（`FromEnchantment<Swift/Steady>`）
+  + 附魔通用解释 + 临时附魔：
+  - 水银 `Mercury`：`FromEnchantment<Swift>(2)` + 两条；
+  - 书签 `Bookmark`：`FromEnchantment<Steady>()` + 两条 + 格挡；
+  - 魔刃 `MagicBlade`：附魔通用 + 临时附魔（它吃"任意附魔"，包括临时附魔）。
+
+### 65.2 书签：改为临时附魔「稳定」`Steady`
+
+- 效果从 `CardCmd.ApplyKeyword(card, Retain)` 改为
+  `CardCmd.Enchant<Steady>(card, 1m)`（Steady 的 `OnEnchant` 就是加「保留」，本质等价）。
+- 选牌过滤：`!Retain && steady.CanEnchant(card)`（已带保留 / 已有异种附魔的牌排除）。
+- **生命周期保障**：手牌是战斗克隆；`CardCmd.Enchant` 只改传入实例
+  （`card.EnchantInternal` + `FinalizeUpgradeInternal`，**不碰 `DeckVersion`**），
+  所以战斗结束附魔随克隆一起消失。另加防御：`card.Pile is { Type: Deck }` 直接跳过。
+
+### 65.3 水银：仅改文案与悬停
+
+实际效果不变（仍是 `MercuryPower` 给战斗内生成的牌挂 Swift 2）。
+文案改为"获得**临时附魔**：迅速2"；悬停补两条新术语。
+
+### 65.4 新卡「魔刃」`MagicBlade`（1 费 · 普通 · 攻击 · 寒冰）
+
+- 5(6) 点寒冰伤害；**若这张牌有附魔，伤害 ×3(5)**。
+- "是否有附魔"判据照抄原版遗物「神秘打火机」`MysticLighter`：`cardSource.Enchantment != null`
+  ⇒ 本牌用 `Enchantment != null`，不区分永久/临时附魔。
+- 变量：`DamageVar(5)` + `IntVar("EnchantMultiplier", 3)`（升级 +1 伤害、+2 倍率）。
+- ⚠️ **英文名是推断的**：design 只写了"魔刃"，本轮没有对应卡图素材/命名说明，
+  暂定 `Magic Blade`（类 `MagicBlade`、键 `WIZARD-MAGIC_BLADE`）；用户若定下其它英文名再改。
+- 卡图同样是**占位**（`reference/tools/make_magicblade_art.py` 生成 250×190 冰蓝刀刃）。
+
+### 65.5 自检
+
+- `dotnet build` 0 错误；部署 pck `B066A63A` / dll `BD126D87`。
+- 启动自检：22/22 补丁、无异常、无缺失文案。
+- pck 核验：魔刃卡图/文案、临时附魔术语、稳定、两条新悬停键均在包内。
+- 待实机验证：书签给的「稳定」在战斗结束后消失（下一场不再保留）；魔刃有/无附魔的伤害倍率。

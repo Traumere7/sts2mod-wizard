@@ -6,8 +6,10 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Enchantments;
 using MegaCrit.Sts2.Core.ValueProps;
 using Wizard.Scripts.Pools;
+using Wizard.Scripts.Spells;
 
 namespace Wizard.Scripts.Cards;
 
@@ -65,7 +67,10 @@ public class Bookmark : WizardCardModel
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
     [
-        HoverTipFactory.FromKeyword(CardKeyword.Retain),
+        // 原版「稳定」附魔自身的解释 + 新的「临时附魔」术语 + 格挡
+        .. HoverTipFactory.FromEnchantment<Steady>(),
+        WizardTips.Enchantment,
+        WizardTips.TemporaryEnchantment,
         HoverTipFactory.Static(StaticHoverTip.Block),
     ];
 
@@ -87,25 +92,38 @@ public class Bookmark : WizardCardModel
         // ① 先获得格挡。
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, cardPlay);
 
-        // ② 给手牌中若干张牌添加「保留」。
+        // ② 给手牌中若干张牌添加**临时附魔：稳定**（Steady = 原版给「保留」的附魔）。
+        //
+        // ⚠️ 生命周期（用户 2026-11-29 强调"确保战斗结束时附魔必然消失"）：
+        //   手牌里的牌是**本场战斗的克隆**，CardCmd.Enchant 只改传入的那个实例
+        //   （原版实现见 CardCmd.cs 的 Enchant：card.EnchantInternal + FinalizeUpgradeInternal，
+        //    **不会**碰 DeckVersion），所以附魔随战斗结束一起消失。
+        //   这里再加一道防御：绝不对 Deck 堆里的实例附魔。
         int count = DynamicVars.Cards.IntValue;
         if (count <= 0)
         {
             return;
         }
 
+        EnchantmentModel steady = ModelDb.Enchantment<Steady>();
+
         IEnumerable<CardModel> chosen = await CardSelectCmd.FromHand(
             choiceContext,
             Owner,
             new CardSelectorPrefs(SelectionScreenPrompt, count),
-            // 照抄 Snap：已经带「保留」的牌不列出来（选了也是白选）。
-            filter: c => !c.Keywords.Contains(CardKeyword.Retain),
+            // 已经带「保留」的牌不列出来（Steady 的效果就是给保留，选了白选）。
+            filter: c => !c.Keywords.Contains(CardKeyword.Retain) && steady.CanEnchant(c),
             source: this);
 
         // 可多选，所以要遍历；Snap 只选 1 张才用 FirstOrDefault。
         foreach (CardModel card in chosen.ToList())
         {
-            CardCmd.ApplyKeyword(card, CardKeyword.Retain);
+            if (card.Pile is { Type: PileType.Deck })
+            {
+                continue;
+            }
+
+            CardCmd.Enchant<Steady>(card, 1m);
         }
     }
 

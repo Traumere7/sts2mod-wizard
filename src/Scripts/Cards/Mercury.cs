@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Enchantments;
 using Wizard.Scripts.Pools;
+using Wizard.Scripts.Spells;
 using Wizard.Scripts.Powers;
 
 namespace Wizard.Scripts.Cards;
@@ -49,8 +50,11 @@ public class Mercury : WizardCardModel
     /// </summary>
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
     [
-        // FromEnchantment 返回的是 IEnumerable，用集合展开铺进来。
+        // 原版「迅速」附魔自身的解释（FromEnchantment 返回 IEnumerable，用集合展开铺进来）
         .. HoverTipFactory.FromEnchantment<Swift>(MercuryPower.SwiftAmount),
+        // 2026-11-29 新术语：本牌给的是**临时**附魔
+        WizardTips.Enchantment,
+        WizardTips.TemporaryEnchantment,
     ];
 
     public Mercury()
