@@ -6685,3 +6685,36 @@ return DynamicVars[MultiplierKey].BaseValue;   // 3(5)
 ⇒ 打出的那张牌在结算期间也参与伤害钩子；卡在手里时同样参与，预览数值同步。
 
 自检：0 编译错误；部署成功；启动无异常。待实机验证：同一场景卡面=结算=36。
+
+---
+
+## 69. 2026-11-29 发布 v0.6.5（新卡「魔刃」）
+
+### 69.1 产物
+
+| 项 | 值 |
+|---|---|
+| 版本 | `src/Wizard.json` → `0.6.5` |
+| `Wizard.dll` | MD5 `0B07C089`（389,120 B） |
+| `Wizard.pck` | MD5 `D4319433`（181,293,700 B） |
+| `Wizard.json` | MD5 `DF4EFD90` |
+| `WizardAlt.pck` | MD5 `0E2B7376`（沿用，随条目上传） |
+| 工坊 | item 3807136195，20:24 更新，file_size 318,987,275 B（≈304.2 MB，含 B 包） |
+| 简介 | **7,937 B** / 8000 |
+| GitHub Release | v0.6.5（zip 仅 dll/json/pck） |
+
+### 69.2 简介改动
+
+- 只在「新增卡牌」追加「魔刃 / Magic Blade」一条（中英）；
+- 为控字数删掉最旧的一对（点灯 / Light the Lamp）；
+- 其它章节（平衡性调整 / 问题修复 / 其他）一律不动（用户要求本次不提）。
+- `changeNote` → `v0.6.5 — 新增卡牌：魔刃。`
+- 备份：`WizardWorkspace/workshop.json.v065`
+
+### 69.3 本版代码改动（v0.6.4 → v0.6.5 全部提交）
+
+- 新卡「魔刃」`MagicBlade`（含自定义 `EnchantedBladeDamageVar` → 后改为乘算钩子）；
+- 新术语「临时附魔」（`WizardTips.TemporaryEnchantment`）+ 水银/书签文案与悬停；
+- 书签改为临时附魔「稳定」（`CardCmd.Enchant<Steady>`，只作用于战斗克隆）；
+- 魔刃倍率改走 `ModifyDamageMultiplicative`（先加算后乘，卡面=结算）；
+- 魔刃不再挂「临时附魔」悬停。
