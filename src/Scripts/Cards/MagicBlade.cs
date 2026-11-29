@@ -4,7 +4,6 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
@@ -66,15 +65,6 @@ public class MagicBlade : WizardSpellCard
     [
         new DamageVar(BaseDamage, ValueProp.Move | SpellProps.For(School)),
         new IntVar(MultiplierKey, EnchantMultiplier),
-    ];
-
-    /// <summary>
-    /// 文案里提到「附魔」——原版没有通用的"附魔"悬停（新手提示除外），
-    /// 按用户 2026-11-29 的要求不自建；只挂本 mod 的「临时附魔」术语。
-    /// </summary>
-    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-    [
-        WizardTips.TemporaryEnchantment,
     ];
 
     public MagicBlade()
