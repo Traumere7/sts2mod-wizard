@@ -6630,3 +6630,28 @@ design.md 引入：**仅在本场战斗中生效的附魔效果**。
 
 自检：0 编译错误；部署 pck `00E701D4` / dll `7E74C83B`；启动无异常；
 pck 核验新文案在、`WIZARD-ENCHANTMENT` 已消失。
+
+---
+
+## 67. 2026-11-29（三）魔刃：卡面伤害数字同步显示附魔倍率
+
+**需求**：魔刃有附魔时，卡面上的伤害数值要**已经算进 3(5) 倍**。
+
+**做法**：新增 `Cards/Vars/EnchantedBladeDamageVar.cs`（继承原版 `DamageVar`），
+覆写 `UpdateCardPreview`：
+
+```csharp
+base.UpdateCardPreview(card, previewMode, target, runGlobalHooks);
+if (card.Enchantment == null) return;
+if (card.DynamicVars.TryGetValue(_multiplierKey, out DynamicVar? mult))
+    PreviewValue *= mult.BaseValue;
+```
+
+- 原版 `DamageVar.UpdateCardPreview` 只处理"附魔系统的加算/乘算"和 `Hook.ModifyDamage`，
+  不认识本牌自己的 ×3(5)，所以在基类算完之后再乘；
+- 倍率从卡牌自己的 `EnchantMultiplier` 变量读 ⇒ 升级 3 → 5 自动生效；
+- `MagicBlade.MultiplierKey` 改为 `public const`，供变量类引用。
+
+**行为**：无附魔时卡面 5(6)；有附魔时卡面 15(30)，与实际结算一致。
+
+自检：0 编译错误；部署成功；启动无异常。待实机验证：给魔刃附魔后卡面数字立刻变为 15/30 倍。

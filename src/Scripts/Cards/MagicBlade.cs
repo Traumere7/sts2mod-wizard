@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
+using Wizard.Scripts.Cards.Vars;
 using Wizard.Scripts.Pools;
 using Wizard.Scripts.Spells;
 using Wizard.Scripts.Utils;
@@ -32,6 +33,7 @@ namespace Wizard.Scripts.Cards;
 /// <para>
 /// 倍率用 <c>IntVar</c>（<c>{EnchantMultiplier:diff()}</c>），普升 3 → 5；
 /// 实际伤害 = <c>Damage.BaseValue × 倍率</c>，没有附魔时倍率按 1 算。
+/// 卡面数字由 <see cref="EnchantedBladeDamageVar"/> 同步：有附魔时预览值也乘倍率。
 /// </para>
 /// </summary>
 [Pool(typeof(WizardCardPool))]
@@ -47,13 +49,18 @@ public class MagicBlade : WizardSpellCard
 
     private const decimal EnchantMultiplierUpgrade = 2m;
 
-    private const string MultiplierKey = "EnchantMultiplier";
+    /// <summary>倍率变量名（升级 3 → 5；卡面 <c>{EnchantMultiplier:diff()}</c>）。</summary>
+    public const string MultiplierKey = "EnchantMultiplier";
 
     public override SpellSchool School => SpellSchool.Ice;
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(BaseDamage, ValueProp.Move | SpellProps.For(School)),
+        // 自定义 DamageVar：有附魔时卡面预览值也乘倍率（与实际结算一致）。
+        new EnchantedBladeDamageVar(
+            BaseDamage,
+            ValueProp.Move | SpellProps.For(School),
+            MultiplierKey),
         new IntVar(MultiplierKey, EnchantMultiplier),
     ];
 
