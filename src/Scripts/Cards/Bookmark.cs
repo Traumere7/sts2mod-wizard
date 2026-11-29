@@ -69,7 +69,6 @@ public class Bookmark : WizardCardModel
     [
         // 原版「稳定」附魔自身的解释 + 新的「临时附魔」术语 + 格挡
         .. HoverTipFactory.FromEnchantment<Steady>(),
-        WizardTips.Enchantment,
         WizardTips.TemporaryEnchantment,
         HoverTipFactory.Static(StaticHoverTip.Block),
     ];

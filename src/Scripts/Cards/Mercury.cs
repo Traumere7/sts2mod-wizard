@@ -53,7 +53,6 @@ public class Mercury : WizardCardModel
         // 原版「迅速」附魔自身的解释（FromEnchantment 返回 IEnumerable，用集合展开铺进来）
         .. HoverTipFactory.FromEnchantment<Swift>(MercuryPower.SwiftAmount),
         // 2026-11-29 新术语：本牌给的是**临时**附魔
-        WizardTips.Enchantment,
         WizardTips.TemporaryEnchantment,
     ];
 

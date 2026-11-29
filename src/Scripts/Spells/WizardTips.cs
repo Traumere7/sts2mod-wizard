@@ -28,19 +28,6 @@ public static class WizardTips
         new LocString("cards", "WIZARD-AETHER.description"));
 
     /// <summary>
-    /// 「附魔」（原版机制）的通用解释 —— 原版没有可直接复用的静态悬停文本
-    /// （只有新手提示 <c>ENCHANTMENT_FTUE_DESCRIPTION</c>），这里按同一口径自建一条。
-    ///
-    /// <para>
-    /// 用于「魔刃」这类"关心是否带附魔"的牌；同时与 <see cref="TemporaryEnchantment"/>
-    /// 一起挂在给予临时附魔的牌上（「水银」「书签」）。
-    /// </para>
-    /// </summary>
-    public static IHoverTip Enchantment => new HoverTip(
-        new LocString("cards", "WIZARD-ENCHANTMENT.title"),
-        new LocString("cards", "WIZARD-ENCHANTMENT.description"));
-
-    /// <summary>
     /// 「临时附魔」（本 mod 新术语）：**仅在本场战斗中生效**的附魔效果。
     /// 与「附魔」的区别只在生命周期：战斗结束即消失，不会写回卡组。
     /// </summary>
