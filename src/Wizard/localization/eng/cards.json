@@ -18,7 +18,7 @@
   "WIZARD-BLAZING_PUNCH.description": "Deal {CalculatedDamage:diff()} [orange]Fire damage[/orange] 3 times.\nDeal additional damage equal to the [gold]Burn[/gold] you have applied this combat.",
   "WIZARD-BLAZING_PUNCH.title": "Blazing Punch",
   "WIZARD-BOOKMARK.description": "Gain {Block:diff()} [gold]Block[/gold].\nGive {Cards:diff()} {Cards:plural:card|cards} in your [gold]Hand[/gold] a [gold]Temporary Enchantment[/gold]: [purple]Steady[/purple].",
-  "WIZARD-BOOKMARK.selectionScreenPrompt": "Choose {Amount} {Amount:plural:card|cards} to give [gold]Retain[/gold].",
+  "WIZARD-BOOKMARK.selectionScreenPrompt": "Choose {Amount} {Amount:plural:card|cards} to give a [gold]Temporary Enchantment[/gold].",
   "WIZARD-BOOKMARK.title": "Bookmark",
   "WIZARD-BURNING_SOUL.description": "This turn, after each hit of your attacks resolves, immediately deal that much [orange]Fire damage[/orange] and apply 1 [gold]Burn[/gold].",
   "WIZARD-BURNING_SOUL.title": "Burning Soul",

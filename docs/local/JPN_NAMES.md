@@ -2,7 +2,7 @@
 
 > 初稿，供团队复核。原则：招式/专名用片假名，概念/状态用汉字；与原版撞名一律改名。
 
-## 卡牌（92）
+## 卡牌（93）
 
 | 英文 | jpn | 备注 |
 |---|---|---|
@@ -59,6 +59,7 @@
 | Lightning Fall | 落雷 | — |
 | Light the Lamp | 点灯 | — |
 | Magical Index | 禁書目録 | — |
+| Magic Blade | 魔刃 | — |
 | Magnum Opus | マグヌム・オプス | — |
 | Magus Robe | マグス・ローブ | — |
 | Mana Burst | マナバースト | — |
@@ -182,9 +183,10 @@
 | Obliterate | 抹消 |
 | Transmute | 変成 |
 
-## 附魔（2）
+## 附魔（3）
 
 | 英文 | jpn |
 |---|---|
 | Immortal | 不朽 |
 | Reprise | リプリーズ |
+| Temporary Enchantment | 一時エンチャント |

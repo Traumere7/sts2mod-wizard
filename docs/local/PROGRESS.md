@@ -6,7 +6,7 @@
 |---|---|---|
 | characters.json | ✅ 完成 | 15 条 |
 | powers.json | ✅ 完成 | 117 条；39 个能力 |
-| cards.json | ✅ 完成 | 191 条；92 张卡 |
+| cards.json | ✅ 完成 | 195 条；93 张卡 + 临时附魔术语 |
 | card_keywords.json | ✅ 完成 | 2 条；1 个关键词 |
 | enchantments.json | ✅ 完成 | 4 条；2 个附魔 |
 | card_selection.json | ✅ 完成 | 1 条 |
@@ -25,7 +25,7 @@
 |---|---|---|
 | characters.json | ✅ 完成 | 15 条 |
 | powers.json | ✅ 完成 | 117 条；39 个能力 |
-| cards.json | ✅ 完成 | 191 条；92 张卡 |
+| cards.json | ✅ 完成 | 195 条；93 张卡 + 临时附魔术语 |
 | card_keywords.json | ✅ 完成 | 2 条；1 个关键词 |
 | enchantments.json | ✅ 完成 | 4 条；2 个附魔 |
 | card_selection.json | ✅ 完成 | 1 条 |
@@ -50,6 +50,7 @@
 - [x] Transmute（嬗變 / 変成）机制及 Animism / Quickening / Transmogrify 已同步
 - [x] Electric Arc / Flicker / Kindling / White Night / Wildfire 及 Kindling 能力已补；Skyfire Rampage 改为触发 2 次
 - [x] Calcination / Fireworks / Light the Lamp / Spark / Undying 及 Undying 能力已补；Displacement 改为移除一半格挡
+- [x] Magic Blade 与 Temporary Enchantment 术语已补；Bookmark / Mercury 描述已同步
 - [ ] zht / jpn 全量自动 JSON 解析 / 标签逐 key diff（建议在 CI 或本地脚本跑）
 - [ ] zht / jpn 术语一致性抽查
 - [ ] 确认 `Burn` 能力改名「焚燒」后的文本一致性（zht）
@@ -84,3 +85,6 @@
 - `SKYFIRE_RAMPAGE`（天火浩蕩 / 天火暴走）：立刻触发 1 次 → **2 次**，zht/jpn 已同步。
 - 新增 5 卡：Calcination（煅燒 / 煆焼）、Fireworks（煙花 / 花火）、Light the Lamp（點燈 / 点灯）、Spark（火花）、Undying（不滅）；新增 `UNDYING_POWER`（不滅）。
 - `DISPLACEMENT`（置換）：移除所有格擋 → **移除一半格擋**，zht/jpn 已同步。
+- 新增 `Magic Blade`（魔刃 / 魔刃）；新增术语 `Temporary Enchantment`（zht 臨時附魔 / jpn 一時エンチャント）。
+- `BOOKMARK`（書籤）：改为给予「臨時附魔：穩定 / 一時エンチャント：安定性」，不再给予保留；eng/zhs 的选择提示也一并从 Retain 修正。
+- `MERCURY`（水銀）：卡面改为「臨時附魔：迅捷 / 一時エンチャント：迅速」。

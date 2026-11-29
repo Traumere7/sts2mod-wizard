@@ -44,6 +44,12 @@
 - 范围：卡面 description、能力 description、能力 smartDescription。
 - 理由：`zhs` 用两处 `[gold]`（负面效果 + 格挡）；eng 只高亮了 Block，补上 debuff 标签以对齐。
 
+### 7. `WIZARD-BOOKMARK.selectionScreenPrompt`
+
+- 原：`Choose {Amount} ... to give [gold]Retain[/gold].`
+- 改：`Choose {Amount} ... to give a [gold]Temporary Enchantment[/gold].`
+- 理由：Bookmark 的效果已从「保留」改为「临时附魔：稳定」；eng/zhs 的提示同步更新。
+
 ## 待观察（暂不改）
 
 - `WIZARD-AMNESIA.description`：`eng` 保留 `{AmnesiaPower:diff()}`，`zhs` 省略。两者语义都通；暂不改 `eng`，zht 保留变量。

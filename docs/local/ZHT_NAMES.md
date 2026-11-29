@@ -2,7 +2,7 @@
 
 > 初稿，供团队复核。原则：2–4 字为主；法术牌可用「術」；与原版撞名一律改名。
 
-## 卡牌（92）
+## 卡牌（93）
 
 | 英文 | zht | 备注 |
 |---|---|---|
@@ -59,6 +59,7 @@
 | Lightning Fall | 降雷 | — |
 | Light the Lamp | 點燈 | — |
 | Magical Index | 禁書目錄 | — |
+| Magic Blade | 魔刃 | — |
 | Magnum Opus | 畢生之作 | — |
 | Magus Robe | 偉大法袍 | — |
 | Mana Burst | 魔力爆發 | — |
@@ -182,9 +183,10 @@
 | Obliterate | 即毀 |
 | Transmute | 嬗變 |
 
-## 附魔（2）
+## 附魔（3）
 
 | 英文 | zht |
 |---|---|
 | Immortal | 不朽 |
 | Reprise | 復奏 |
+| Temporary Enchantment | 臨時附魔 |

@@ -18,7 +18,7 @@
   "WIZARD-BLAZING_PUNCH.description": "造成{CalculatedDamage:diff()}点[orange]火焰伤害[/orange]3次。\n额外造成等同于本场战斗中给予的[gold]燃烧[/gold]层数的伤害。",
   "WIZARD-BLAZING_PUNCH.title": "巨焱拳",
   "WIZARD-BOOKMARK.description": "获得{Block:diff()}点[gold]格挡[/gold]。\n给[gold]手牌[/gold]中的{Cards:diff()}张牌添加[gold]临时附魔[/gold]：[purple]稳定[/purple]。",
-  "WIZARD-BOOKMARK.selectionScreenPrompt": "选择{Amount}张牌来添加[gold]保留[/gold]。",
+  "WIZARD-BOOKMARK.selectionScreenPrompt": "选择{Amount}张牌来添加[gold]临时附魔[/gold]。",
   "WIZARD-BOOKMARK.title": "书签",
   "WIZARD-BURNING_SOUL.description": "本回合内，你的每次攻击后，都追加造成等量的[orange]火焰伤害[/orange]，并给予1层[gold]燃烧[/gold]。",
   "WIZARD-BURNING_SOUL.title": "燃烧之魂",
