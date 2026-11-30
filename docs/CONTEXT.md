@@ -6718,3 +6718,27 @@ return DynamicVars[MultiplierKey].BaseValue;   // 3(5)
 - 书签改为临时附魔「稳定」（`CardCmd.Enchant<Steady>`，只作用于战斗克隆）；
 - 魔刃倍率改走 `ModifyDamageMultiplicative`（先加算后乘，卡面=结算）；
 - 魔刃不再挂「临时附魔」悬停。
+
+---
+
+## 70. 2026-11-30 永恒回响：升级改为获得「保留」（不再降费）
+
+design 改动：`永恒回响 - 2 - 稀有 - 能力 （保留。）选择你的1张手牌附魔：复奏。即毁。`
+（费用固定 2；升级给「保留」）
+
+实现（照「燃烧之魂」「镜像」/原版「独白」Monologue 的惯例）：
+
+```csharp
+protected override void OnUpgrade()
+{
+    AddKeyword(CardKeyword.Retain);
+}
+```
+
+- 删除原来的 `EnergyCost.UpgradeBy(-1)`；
+- 初始 **不** 在 `CanonicalKeywords` 里声明 Retain（`即毁` 仍在 CanonicalKeywords）；
+- **文案不改**：词条由引擎渲染成卡面标签，升级后「保留」自动出现
+  （不要在描述里手写"（保留）"—— 见 `BurningSoul` 类注释里的坑）。
+
+自检：0 编译错误；部署 pck `FFDDCAF0` / dll `87B4DABE`；启动无异常。
+待实机验证：升级后费用仍为 2，卡面多出「保留」词条；未升级时没有该词条。

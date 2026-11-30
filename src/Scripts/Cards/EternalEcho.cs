@@ -14,8 +14,9 @@ using Wizard.Scripts.Utils;
 namespace Wizard.Scripts.Cards;
 
 /// <summary>
-/// 永恒回响 - 2(1) 费 - 能力 - 稀有
-/// 选择你的 1 张手牌附魔：复奏（重放 2）。即毁。升级：2 费 → 1 费（不再获得「保留」）。
+/// 永恒回响 - 2 费 - 能力 - 稀有
+/// 选择你的 1 张手牌附魔：复奏（重放 2）。即毁。
+/// **升级：获得「保留」词条**（不再降费）。
 ///
 /// <para>
 /// ══════════════════════════════════════════════════════════════════
@@ -180,10 +181,17 @@ public class EternalEcho : WizardCardModel
     }
 
     /// <summary>
-    /// 升级：**费用 2 → 1**（2026-11-27 用户改版：不再给予「保留」）。
+    /// 升级：**获得「保留」词条**（2026-11-30 用户改版：不再降低费用）。
+    ///
+    /// <para>
+    /// 写法照抄「燃烧之魂」「镜像」（以及原版「独白」<c>Monologue</c>）：
+    /// 初始**不**在 <see cref="WizardCardModel.CanonicalKeywords"/> 里声明 Retain，
+    /// 升级时直接 <c>AddKeyword(CardKeyword.Retain)</c> —— 词条由引擎渲染成卡面标签，
+    /// **文案里不要手写"（保留）"**。
+    /// </para>
     /// </summary>
     protected override void OnUpgrade()
     {
-        EnergyCost.UpgradeBy(-1);
+        AddKeyword(CardKeyword.Retain);
     }
 }
