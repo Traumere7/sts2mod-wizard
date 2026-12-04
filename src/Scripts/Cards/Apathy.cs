@@ -41,10 +41,13 @@ public class Apathy : WizardCardModel
         new PowerVar<BufferPower>(BaseBuffer),
     ];
 
+    /// <summary>
+    /// ⚠️ 不挂 `FromPower&lt;ApathyPower&gt;()` —— 一张卡不解释与它**同名**的效果
+    /// （用户规范，与「凝神」「回忆」「水银」同一口径）；同名效果本身看卡面文字即可。
+    /// </summary>
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
     [
         HoverTipFactory.FromPower<BufferPower>(),
-        HoverTipFactory.FromPower<ApathyPower>(),
         HoverTipFactory.ForEnergy(this),
     ];
 

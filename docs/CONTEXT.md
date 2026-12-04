@@ -6850,3 +6850,35 @@ design：`（复奏：这张牌获得重放2，其耗能增加2[能量图标]。
 
 自检：0 编译错误；部署 pck `2B239C5B` / dll `FD439E54`；启动 22/22 补丁、无异常、无缺失文案；
 pck 核验两张新卡图、能力图标、新文案/新键均在包内。README 卡牌数 93。
+
+---
+
+## 74. 2026-12-04（三）文案规范：费用用能量图标；无动于衷不挂同名解释
+
+### 74.1 费用一律用能量图标
+
+用户规范（复述已有约定）：**设计文档里写"费"的地方，游戏内文案一律用能量图标**。
+本轮把新写的文案全部换成 `{energyPrefix:energyIcons(1)}`：
+
+| 位置 | 新文案 |
+|---|---|
+| 启示 `WIZARD-INSPIRATION` | `…耗能减少1{energyPrefix:energyIcons(1)}。` |
+| 无动于衷 `WIZARD-APATHY` | `…耗能增加1{energyPrefix:energyIcons(1)}。` |
+| 无动于衷能力 `WIZARD-APATHY_POWER` | `…耗能增加1{energyPrefix:energyIcons(1)}…`（描述 + smart） |
+| 复奏 `WIZARD-REPRISE` | `…其耗能增加{CostPenalty}{energyPrefix:energyIcons(1)}。` |
+
+英文同步：`reduced by 1 {energyPrefix:energyIcons(1)}` /
+`cost an additional {energyPrefix:energyIcons(1)}`（照原版「借来的时间」句式）。
+
+图标格式（`EnergyIconsFormatter`）：`energyIcons(n)` 在 n=1..4 时直接重复 n 个图标、
+>4 时显示"N"+1 个图标；所以数字由文案自己写、后面跟 `{energyPrefix:energyIcons(1)}`
+（同「流火」`减少1{energyPrefix:energyIcons(1)}`）。
+
+### 74.2 ⚠️ 一张卡不挂"与它同名效果"的解释（老约定）
+
+「无动于衷」原先挂了 `HoverTipFactory.FromPower<ApathyPower>()`（同名减益），
+按用户规范**移除**（同「凝神」「回忆」「水银」口径）。
+现在它的悬停只剩：`BufferPower`（缓冲）+ 能量图标。
+
+自检：0 编译错误；部署 pck `A48756D9` / dll `540EF1D0`；启动 22/22 补丁、无 LocException/缺失文案；
+pck 核验：三处能量图标新文案在、旧"减少1费"已消失。
