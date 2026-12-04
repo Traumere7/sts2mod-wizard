@@ -6742,3 +6742,30 @@ protected override void OnUpgrade()
 
 自检：0 编译错误；部署 pck `FFDDCAF0` / dll `87B4DABE`；启动无异常。
 待实机验证：升级后费用仍为 2，卡面多出「保留」词条；未升级时没有该词条。
+
+---
+
+## 71. 2026-12-04 启示 / 魔力爆发 改稿
+
+### 71.1 启示 `Inspiration`：获得 1 费 → 选中牌耗能 -1
+
+design：`从3张随机（升级过的）其他颜色的技能牌中选择1张加入你的手牌。那张牌在下次打出前耗能减少1[能量图标]。消耗。`
+
+- 删除 `PlayerCmd.GainEnergy(1, Owner)` 与 `EnergyGain` 常量；
+- 三选一**真的选中**时：`chosen.EnergyCost.AddUntilPlayed(-1)`
+  （与「流火」<c>Wildfire</c> 同一机制，`LocalCostModifierExpiration.UntilPlayed`）；
+- 点"跳过"⇒ 没有目标牌，也就没有减费（口径从"白给 1 费"变成"只减选中牌"）；
+- 文案：`…加入你的手牌。\n那张牌在下次打出前耗能减少1{energyPrefix:energyIcons(1)}。`
+
+### 71.2 魔力爆发 `ManaBurst`：基础带「消耗」，升级移除
+
+design：`2 - 稀有 - 攻击 …将你的法术增益翻倍。消耗。（升级移除消耗。）`
+
+- 费用固定 **2**（删除 `EnergyCost.UpgradeBy(-1)`）；
+- `CanonicalKeywords => [CardKeyword.Exhaust]`；
+- `OnUpgrade() => RemoveKeyword(CardKeyword.Exhaust)`（照「修行」Asceticism）；
+- 文案不动 —— 「消耗」由引擎渲染成卡面词条，升级后自动消失。
+
+自检：0 编译错误；部署成功；启动无异常；pck 核验启示新文案在、旧文案已消失。
+待实机验证：启示选中牌在下次打出前费用 -1（跳过则无）；魔力爆发未升级打出后进消耗堆，
+升级后打出正常进弃牌堆。

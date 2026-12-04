@@ -44,7 +44,9 @@ namespace Wizard.Scripts.Cards;
 /// </para>
 ///
 /// <para>
-/// <b>升级</b>：费用 2 → 1（设计文档的「2（1）」）。
+/// <b>词条</b>（2026-12-04 设计改稿）：基础带「消耗」；**升级移除「消耗」**，费用固定 2。
+/// 写法照「修行」<see cref="Asceticism"/>：<c>CanonicalKeywords</c> 声明 Exhaust，
+/// <c>OnUpgrade</c> 调 <c>RemoveKeyword</c>（词条由引擎渲染，文案不用写"消耗"）。
 /// </para>
 /// </summary>
 [Pool(typeof(WizardCardPool))]
@@ -53,6 +55,12 @@ public class ManaBurst : WizardSpellCard
     private const int Cost = 2;
 
     public override SpellSchool School => SpellSchool.Aether;
+
+    /// <summary>基础带「消耗」；升级后移除。</summary>
+    public override IEnumerable<CardKeyword> CanonicalKeywords =>
+    [
+        CardKeyword.Exhaust,
+    ];
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
@@ -131,7 +139,7 @@ public class ManaBurst : WizardSpellCard
 
     protected override void OnUpgrade()
     {
-        // 费用 2 → 1
-        EnergyCost.UpgradeBy(-1);
+        // 升级：移除「消耗」（费用固定 2，不再降费）。
+        RemoveKeyword(CardKeyword.Exhaust);
     }
 }

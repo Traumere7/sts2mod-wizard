@@ -98,12 +98,12 @@ namespace Wizard.Scripts.Cards;
 ///
 /// <para>
 /// ══════════════════════════════════════════════════════════════════
-/// 「获得 1 费」—— 2026-11-15 用户改稿（原方案"那张牌本回合耗能 -1"已废弃）
+/// 「选中牌耗能 -1」—— 2026-12-04 用户改稿（替代 2026-11-15 的"获得 1 费"）
 /// ══════════════════════════════════════════════════════════════════
-/// 口径：**只要这张牌被打出，就获得 1 费** —— 三选一点"跳过"也照给（用户 2026-11-15 明确）；
-/// 先结算生成、最后加费。
-/// 用 <c>PlayerCmd.GainEnergy</c>（与本 mod「速读」「迷思」一致），
-/// 而不是给那张牌改费（那会多一行长文案）。
+/// 口径：**只对三选一"真的选中的那张牌"**生效 —— 那张牌在**下次打出前**
+/// 耗能减少 1（<c>EnergyCost.AddUntilPlayed(-1)</c>，
+/// 与「流火」<see cref="Wildfire"/> 同一机制）；三选一点"跳过"时没有目标，也就没有减费。
+/// 先结算生成，再改选中牌的费用。
 /// </para>
 /// </summary>
 [Pool(typeof(WizardCardPool))]
@@ -113,9 +113,6 @@ public class Inspiration : WizardCardModel
 
     /// <summary>备选张数。</summary>
     private const int OfferCount = 3;
-
-    /// <summary>打出后获得的能量（设计固定 1，升级不改变；跳过选择也照给）。</summary>
-    private const int EnergyGain = 1;
 
     public override IEnumerable<CardKeyword> CanonicalKeywords =>
     [
@@ -168,12 +165,12 @@ public class Inspiration : WizardCardModel
             {
                 // ④ 加入手牌（走"生成"路径 ⇒ 会触发「催化」「创世之柱」等生成类效果）。
                 await CardPileCmd.AddGeneratedCardToCombat(chosen, PileType.Hand, Owner);
+
+                // ⑤ 那张牌在**下次打出前**耗能减少 1（2026-12-04 用户改稿）。
+                //    与「流火」同一机制：LocalCostModifierExpiration.UntilPlayed。
+                chosen.EnergyCost.AddUntilPlayed(-1);
             }
         }
-
-        // ⑤ **无论选没选、跳没跳过，都获得 1 费**（用户 2026-11-15 明确：
-        //    三选一点跳过也要正常给费）。放在最后，保证先结算完生成再加费。
-        await PlayerCmd.GainEnergy(EnergyGain, Owner);
     }
 
     /// <summary>
