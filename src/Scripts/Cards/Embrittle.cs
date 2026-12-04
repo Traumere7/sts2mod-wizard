@@ -21,7 +21,7 @@ namespace Wizard.Scripts.Cards;
 /// <list type="number">
 ///   <item>群体上麻痹 —— 用 <c>CombatState.HittableEnemies</c>（照抄「天火浩荡」「降雷」），
 ///         逐个 <c>PowerCmd.Apply&lt;ParalysisPower&gt;</c>；</item>
-///   <item>给自己挂 <see cref="EmbrittlementPower"/>（本回合的"寒冰伤害 ×2"），
+///   <item>给自己挂 <see cref="EmbrittlePower"/>（本回合的"寒冰伤害 ×2"），
 ///         它在**玩家回合结束时**自动移除（<c>AfterSideTurnEnd</c>）。</item>
 /// </list>
 /// </para>
@@ -42,7 +42,7 @@ namespace Wizard.Scripts.Cards;
 /// </para>
 /// </summary>
 [Pool(typeof(WizardCardPool))]
-public class Embrittlement : WizardCardModel
+public class Embrittle : WizardCardModel
 {
     private const int Cost = 1;
 
@@ -59,7 +59,7 @@ public class Embrittlement : WizardCardModel
         HoverTipFactory.FromPower<ParalysisPower>(),
     ];
 
-    public Embrittlement()
+    public Embrittle()
         : base(Cost, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
     }
@@ -95,7 +95,7 @@ public class Embrittlement : WizardCardModel
         }
 
         // ② 本回合的"寒冰伤害 ×2"（玩家回合结束时自动消失）。
-        await PowerCmd.Apply<EmbrittlementPower>(
+        await PowerCmd.Apply<EmbrittlePower>(
             choiceContext,
             Owner.Creature,
             1m,

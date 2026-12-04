@@ -45,7 +45,7 @@ namespace Wizard.Scripts.Powers;
 /// 若将来确认要"多层各给一次"，把 <c>BeforeSideTurnEndEarly</c> 改成按 <c>Amount</c> 循环即可。
 /// </para>
 /// </summary>
-public class ManaCondensePower : CustomPowerModel
+public class ManaCondensationPower : CustomPowerModel
 {
     public override PowerType Type => PowerType.Buff;
 
@@ -68,10 +68,10 @@ public class ManaCondensePower : CustomPowerModel
     public override PowerStackType StackType => PowerStackType.Counter;
 
     public override string? CustomPackedIconPath =>
-        "res://Wizard/images/powers/mana_condense_power.png";
+        "res://Wizard/images/powers/mana_condensation_power.png";
 
     public override string? CustomBigIconPath =>
-        "res://Wizard/images/powers/mana_condense_power_big.png";
+        "res://Wizard/images/powers/mana_condensation_power_big.png";
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
     [

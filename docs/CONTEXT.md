@@ -6769,3 +6769,35 @@ design：`2 - 稀有 - 攻击 …将你的法术增益翻倍。消耗。（升�
 自检：0 编译错误；部署成功；启动无异常；pck 核验启示新文案在、旧文案已消失。
 待实机验证：启示选中牌在下次打出前费用 -1（跳过则无）；魔力爆发未升级打出后进消耗堆，
 升级后打出正常进弃牌堆。
+
+---
+
+## 72. 2026-12-04 五张卡改名（类名 / 键名 / 英文名 / 素材名）
+
+用户要求批量改名，规则同「火苗 → Ember」：**类名、本地化键名、英文本地化、素材文件名全部同步**。
+
+| 中文 | 旧类名 | 新类名 | 旧英文名 | 新英文名 |
+|---|---|---|---|---|
+| 脆化 | `Embrittlement` | `Embrittle` | Embrittlement | **Embrittle** |
+| 结晶 | `Crystallization` | `Crystallize` | Crystallization | **Crystallize** |
+| 置换 | `Displacement` | `Displace` | Displacement | **Displace** |
+| 煅烧 | `Calcination` | `Calcine` | Calcination | **Calcine** |
+| 魔力凝聚 | `ManaCondense` | `ManaCondensation` | Mana Condense | **Mana Condensation** |
+
+**连带改名**（类名被 BaseLib 用作本地化键，必须一起改）：
+
+| 旧 | 新 |
+|---|---|
+| `EmbrittlementPower` / `WIZARD-EMBRITTLEMENT_POWER.*` / `embrittlement_power*.png` | `EmbrittlePower` / `WIZARD-EMBRITTLE_POWER.*` / `embrittle_power*.png` |
+| `ManaCondensePower` / `WIZARD-MANA_CONDENSE_POWER.*` / `mana_condense_power*.png` | `ManaCondensationPower` / `WIZARD-MANA_CONDENSATION_POWER.*` / `mana_condensation_power*.png` |
+
+- 卡牌键：`WIZARD-EMBRITTLEMENT/CRYSTALLIZATION/DISPLACEMENT/CALCINATION/MANA_CONDENSE.*`
+  → `WIZARD-EMBRITTLE/CRYSTALLIZE/DISPLACE/CALCINE/MANA_CONDENSATION.*`（**四语言**都改了，译文保留）。
+- 英文标题：卡牌按上表；`EmbrittlePower` 的标题保留 "Embrittlement"（debuff 名词），
+  `ManaCondensationPower` 标题改为 "Mana Condensation"。
+- 素材：A 版卡图/能力图标改名并删旧 `.import`；B 版 `art_alt` 里存在的那两张
+  （`Crystallization`、`Displacement`）改名；**B 包已重建**（MD5 `58A0A444`）。
+- 清掉 `src/.godot`、`art_alt/.godot` 里 26 个旧名字的导入缓存（否则会被打进 pck）。
+
+自检：0 编译错误；完整构建部署 pck `72D1B061` / dll `FD7F71F7`；启动 22/22 补丁、无异常、无缺失文案；
+pck 核验：5 张新卡图 + 2 套新能力图标 + 新键均在，旧图/旧图标/旧键全部消失。

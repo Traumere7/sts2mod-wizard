@@ -37,7 +37,7 @@ namespace Wizard.Scripts.Powers;
 /// （1 层 ×2、2 层 ×3、3 层 ×4 …），与卡面/buff 描述"增加 N 倍"一致。
 /// </para>
 /// </summary>
-public class EmbrittlementPower : CustomPowerModel
+public class EmbrittlePower : CustomPowerModel
 {
  
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
@@ -59,9 +59,9 @@ public class EmbrittlementPower : CustomPowerModel
     /// </summary>
     public override PowerStackType StackType => PowerStackType.Counter;
 
-    public override string? CustomPackedIconPath => "res://Wizard/images/powers/embrittlement_power.png";
+    public override string? CustomPackedIconPath => "res://Wizard/images/powers/embrittle_power.png";
 
-    public override string? CustomBigIconPath => "res://Wizard/images/powers/embrittlement_power_big.png";
+    public override string? CustomBigIconPath => "res://Wizard/images/powers/embrittle_power_big.png";
 
     public override decimal ModifyDamageMultiplicative(
         Creature? target,

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cmtyr448jvpns"
-path="res://.godot/imported/Crystallization.png-30fbb3a38a418182417f6248af591f2d.ctex"
+uid="uid://bguqll7c2pcpy"
+path="res://.godot/imported/Embrittle.png-cfc7bbad7ca3680330b02783a7a8d062.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Wizard/images/cards/Crystallization.png"
-dest_files=["res://.godot/imported/Crystallization.png-30fbb3a38a418182417f6248af591f2d.ctex"]
+source_file="res://Wizard/images/cards/Embrittle.png"
+dest_files=["res://.godot/imported/Embrittle.png-cfc7bbad7ca3680330b02783a7a8d062.ctex"]
 
 [params]
 

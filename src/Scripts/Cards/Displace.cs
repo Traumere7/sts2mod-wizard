@@ -31,7 +31,7 @@ namespace Wizard.Scripts.Cards;
 /// </para>
 /// </summary>
 [Pool(typeof(WizardCardPool))]
-public class Displacement : WizardCardModel
+public class Displace : WizardCardModel
 {
     private const int Cost = 1;
 
@@ -59,7 +59,7 @@ public class Displacement : WizardCardModel
         HoverTipFactory.Static(StaticHoverTip.Block),
     ];
 
-    public Displacement()
+    public Displace()
         : base(Cost, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
     }

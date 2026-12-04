@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bxrtwrlab05ms"
-path="res://.godot/imported/embrittlement_power.png-3ca358c9eab0ed7e83052c3029b1246f.ctex"
+uid="uid://d1an1lp34dfo3"
+path="res://.godot/imported/embrittle_power.png-73beff32e6d919382487085051c42133.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Wizard/images/powers/embrittlement_power.png"
-dest_files=["res://.godot/imported/embrittlement_power.png-3ca358c9eab0ed7e83052c3029b1246f.ctex"]
+source_file="res://Wizard/images/powers/embrittle_power.png"
+dest_files=["res://.godot/imported/embrittle_power.png-73beff32e6d919382487085051c42133.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b7fk25as0ggjd"
-path="res://.godot/imported/Displacement.png-921126ec49b71cb95d8013297ecfef64.ctex"
+uid="uid://dseyug1qw48hl"
+path="res://.godot/imported/Displace.png-b2ea534ac4a0b53ec3c76fa642005fd4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Wizard/images/cards/Displacement.png"
-dest_files=["res://.godot/imported/Displacement.png-921126ec49b71cb95d8013297ecfef64.ctex"]
+source_file="res://Wizard/images/cards/Displace.png"
+dest_files=["res://.godot/imported/Displace.png-b2ea534ac4a0b53ec3c76fa642005fd4.ctex"]
 
 [params]
 

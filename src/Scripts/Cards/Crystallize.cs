@@ -34,7 +34,7 @@ namespace Wizard.Scripts.Cards;
 /// </para>
 /// </summary>
 [Pool(typeof(WizardCardPool))]
-public class Crystallization : WizardCardModel
+public class Crystallize : WizardCardModel
 {
     private const int Cost = 1;
 
@@ -58,7 +58,7 @@ public class Crystallization : WizardCardModel
     /// </summary>
     protected override bool ShouldGlowGoldInternal => GeneratedCardThisTurn();
 
-    public Crystallization()
+    public Crystallize()
         : base(Cost, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
     }

@@ -164,7 +164,7 @@ public class EternalEcho : WizardCardModel
 
     /// <summary>
     /// 这张牌是不是**本场战斗生成出来的**（= 临时牌）。
-    /// 与「结晶」<c>Crystallization.GeneratedCardThisTurn</c>、「催化」同一套历史：
+    /// 与「结晶」<c>Crystallize.GeneratedCardThisTurn</c>、「催化」同一套历史：
     /// <c>CombatManager.Instance.History.Entries.OfType&lt;CardGeneratedEntry&gt;()</c>。
     /// 用引用相等判断，避免同名牌（多张观火）互相误判。
     /// </summary>

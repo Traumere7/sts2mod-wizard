@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ck323rlmoaon4"
-path="res://.godot/imported/mana_condense_power_big.png-d9c0e5f7a7278977afd959bc3925b06b.ctex"
+uid="uid://d1hgarrv4un1o"
+path="res://.godot/imported/Crystallize.png-862e12a5b05ec938b880b9717a12c455.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Wizard/images/powers/mana_condense_power_big.png"
-dest_files=["res://.godot/imported/mana_condense_power_big.png-d9c0e5f7a7278977afd959bc3925b06b.ctex"]
+source_file="res://Wizard/images/cards/Crystallize.png"
+dest_files=["res://.godot/imported/Crystallize.png-862e12a5b05ec938b880b9717a12c455.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dxpmth2p73wt5"
-path="res://.godot/imported/Embrittlement.png-fc8a527fdda6508ce888370ff0676616.ctex"
+uid="uid://dgfmttck2x31p"
+path="res://.godot/imported/mana_condensation_power_big.png-5e760e345a32ad159479e688f1581c12.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Wizard/images/cards/Embrittlement.png"
-dest_files=["res://.godot/imported/Embrittlement.png-fc8a527fdda6508ce888370ff0676616.ctex"]
+source_file="res://Wizard/images/powers/mana_condensation_power_big.png"
+dest_files=["res://.godot/imported/mana_condensation_power_big.png-5e760e345a32ad159479e688f1581c12.ctex"]
 
 [params]
 

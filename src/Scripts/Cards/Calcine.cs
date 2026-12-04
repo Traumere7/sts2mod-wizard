@@ -15,7 +15,7 @@ using Wizard.Scripts.Utils;
 namespace Wizard.Scripts.Cards;
 
 /// <summary>
-/// 煅烧 / Calcination - 1 费 - 普通 - 攻击
+/// 煅烧 / Calcine - 1 费 - 普通 - 攻击
 /// 造成 8(11) 点火焰伤害。升级手牌中所有**临时加入战斗**的牌。
 ///
 /// <para>
@@ -42,7 +42,7 @@ namespace Wizard.Scripts.Cards;
 /// </para>
 /// </summary>
 [Pool(typeof(WizardCardPool))]
-public class Calcination : WizardSpellCard
+public class Calcine : WizardSpellCard
 {
     private const int Cost = 1;
 
@@ -53,7 +53,7 @@ public class Calcination : WizardSpellCard
         new DamageVar(8m, ValueProp.Move | SpellProps.For(School)),
     ];
 
-    public Calcination()
+    public Calcine()
         : base(Cost, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
     {
     }
