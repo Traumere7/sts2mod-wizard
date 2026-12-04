@@ -6801,3 +6801,52 @@ design：`2 - 稀有 - 攻击 …将你的法术增益翻倍。消耗。（升�
 
 自检：0 编译错误；完整构建部署 pck `72D1B061` / dll `FD7F71F7`；启动 22/22 补丁、无异常、无缺失文案；
 pck 核验：5 张新卡图 + 2 套新能力图标 + 新键均在，旧图/旧图标/旧键全部消失。
+
+---
+
+## 73. 2026-12-04（二）新卡「禁锢」「无动于衷」+ 复奏耗能 +2
+
+### 73.1 禁锢 `Imprison`（0 费 · 稀有 · 技能 · 单体敌人）
+
+design：`目标敌人失去2（3）点力量、2（3）点敏捷。`（**永久**，不是当回合移除）
+
+- 直接用原版能力：`PowerCmd.Apply<StrengthPower>(ctx, target, -2m, …)`、
+  `PowerCmd.Apply<DexterityPower>(ctx, target, -2m, …)`；
+  两者都 `AllowNegative => true`，负层数即"永久降低"，且 `GetTypeForAmount`
+  会把负数值显示成**减益**（红图标）；
+- 减敏捷对格挡的作用：`DexterityPower.ModifyBlockAdditive` 覆盖"该生物自己获得的、
+  带 `Move` 且非 `Unpowered` 的格挡" ⇒ 怪物防御意图实际少拿格挡，
+  `Hook.ModifyBlock` 末尾 `Math.Max(0, …)` 保证最低到 0；
+- 变量 `PowerVar<StrengthPower>(2)` / `PowerVar<DexterityPower>(2)`，升级各 +1 → 3。
+
+### 73.2 无动于衷 `Apathy`（1 费 · 稀有 · 技能 · 自身）
+
+design：`获得1（2）层缓冲。本回合内你的攻击牌耗能增加1费。`
+
+- **缓冲**用原版 `BufferPower`（抵挡下一次失去生命），升级 1 → 2 层；
+- 代价用新能力 `ApathyPower`（`Powers/ApathyPower.cs`）：
+  - `PowerType.Debuff`（算负面效果）、`PowerStackType.Counter`；
+  - `TryModifyEnergyCostInCombat`：拥有者自己的**攻击牌**费用 +1
+    （照抄原版「借来的时间」`BorrowedTimePower`）；
+  - 叠层/持续（用户明确）：打一次叠 1 层，描述"你的攻击牌耗能增加1费，持续 n 回合"，
+    **拥有者回合结束时掉 1 层**（`PowerCmd.TickDownDuration`，归零自动移除）；
+  - 悬停 `HoverTipFactory.ForEnergy(this)`；图标占位 `apathy_power.png/_big.png`。
+
+### 73.3 复奏 `Reprise`：被附魔卡耗能 +2
+
+design：`（复奏：这张牌获得重放2，其耗能增加2[能量图标]。）`
+
+- `OnEnchant()` 里 `Card.EnergyCost.UpgradeBy(+2)` —— 与「特兹卡塔拉的余烬」
+  （把费用改成 0）同一套写法，改的是**基础费用**，所以卡组/牌堆界面也显示 +2；
+- 读档时 `ModifyCard()` 会重跑 `OnEnchant`，基础费用先按 canonical 重建再 +2，不会叠两次；
+- 文案（`enchantments.json`）：`这张牌获得重放2，其耗能增加2费。`（zhs/eng 已更新；
+  zht/jpn 仍是旧描述，等本地化团队同步）。
+
+### 73.4 其它
+
+- 「启示」文案按 design 改为"耗能减少 **1费**"（原来是能量图标写法）。
+- 能力图标 `apathy_power` 目前是占位图（脚本 `reference/tools/make_apathy_assets.py`）。
+- 卡图：`Imprison.png` / `Apathy.png` 为用户提供。
+
+自检：0 编译错误；部署 pck `2B239C5B` / dll `FD439E54`；启动 22/22 补丁、无异常、无缺失文案；
+pck 核验两张新卡图、能力图标、新文案/新键均在包内。README 卡牌数 93。

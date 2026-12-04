@@ -18,7 +18,7 @@
 
 | 项 | 数量 |
 |---|---|
-| 卡牌 | **91** 张（含初始「打击」「防御」、衍生牌与状态牌） |
+| 卡牌 | **93** 张（含初始「打击」「防御」、衍生牌与状态牌） |
 | 能力 | **38** 个 |
 | 遗物 | **10** 个 |
 | 药水 | 3 瓶 |
@@ -108,7 +108,7 @@ Slay the Spire 2\mods\Wizard\
     ├── icon.svg
     ├── Scripts/              C# 源码
     │   ├── Entry.cs          mod 入口（[ModInitializer]）
-    │   ├── Cards/            91 张卡牌
+    │   ├── Cards/            93 张卡牌
     │   ├── Powers/           38 个能力
     │   ├── Relics/ Potions/ 遗物与药水
     │   ├── Events/           事件

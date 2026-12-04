@@ -5,7 +5,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 namespace Wizard.Scripts.Enchantments;
 
 /// <summary>
-/// 复奏（Reprise）——**本 mod 新增附魔**：这张牌获得[gold]重放[/gold] 2。
+/// 复奏（Reprise）——**本 mod 新增附魔**：这张牌获得[gold]重放[/gold] 2，**其耗能增加 2**。
 ///
 /// <para>
 /// ══════════════════════════════════════════════════════════════════
@@ -27,6 +27,16 @@ namespace Wizard.Scripts.Enchantments;
 /// </para>
 ///
 /// <para>
+/// ══════════════════════════════════════════════════════════════════
+/// 耗能 +2（2026-12-04 设计改稿）
+/// ══════════════════════════════════════════════════════════════════
+/// 用 <c>OnEnchant</c> 里 <c>Card.EnergyCost.UpgradeBy(+2)</c> 直接改**基础费用** ——
+/// 与「特兹卡塔拉的余烬」<c>TezcatarasEmber</c>（把费用改成 0）同一套写法，
+/// 这样卡组界面/牌堆里显示的也是 +2 后的数值；读档时 <c>Enchantment.ModifyCard()</c>
+/// 会重跑 <c>OnEnchant</c>，基础费用先按 canonical 重建、再 +2，不会叠加两次。
+/// </para>
+///
+/// <para>
 /// 文案（<c>localization/{lang}/enchantments.json</c>）：
 /// <c>WIZARD-REPRISE.title</c> / <c>.description</c>。官方句式参照
 /// <c>SPIRAL.description = "这张牌获得[gold]重放[/gold][blue]1[/blue]。"</c>。
@@ -41,18 +51,32 @@ public class Reprise : CustomEnchantmentModel
     /// <summary>重放次数（设计固定 2，不可通过升级改变）。</summary>
     public const int ReplayCount = 2;
 
+    /// <summary>附魔带来的耗能增加值（设计固定 2）。</summary>
+    public const int CostPenalty = 2;
+
     /// <summary>官方附魔图标尺寸是 64×64（见 <c>images/enchantments/*.png</c>）。</summary>
     protected override string? CustomIconPath => "res://Wizard/images/enchantments/reprise.png";
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new IntVar(TimesKey, ReplayCount),
+        new IntVar(CostPenaltyKey, CostPenalty),
     ];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
     [
         HoverTipFactory.Static(StaticHoverTip.ReplayDynamic, DynamicVars[TimesKey]),
+        HoverTipFactory.Static(StaticHoverTip.Energy),
     ];
+
+    /// <summary>附魔时把这张牌的**基础耗能** +2（永久，随卡牌存档/读档重算）。</summary>
+    protected override void OnEnchant()
+    {
+        Card.EnergyCost.UpgradeBy(CostPenalty);
+    }
+
+    /// <summary>耗能增加值的动态变量名（文案里可引用）。</summary>
+    private const string CostPenaltyKey = "CostPenalty";
 
     /// <summary>重放：在原有次数上再加 <c>Times</c>（2）。</summary>
     public override int EnchantPlayCount(int originalPlayCount)
