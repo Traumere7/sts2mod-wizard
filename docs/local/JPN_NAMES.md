@@ -2,7 +2,7 @@
 
 > 初稿，供团队复核。原则：招式/专名用片假名，概念/状态用汉字；与原版撞名一律改名。
 
-## 卡牌（93）
+## 卡牌（95）
 
 | 英文 | jpn | 备注 |
 |---|---|---|
@@ -12,6 +12,7 @@
 | Amnesia | 記憶喪失 | — |
 | Ancient Fragment | 古代の断章 | — |
 | Animism | アニミズム | — |
+| Apathy | 無関心 | — |
 | Asceticism | 修行 | — |
 | Blazing Flame | 灼熱の炎 | — |
 | Blazing Punch | 爆炎拳 | 与上者成对 |
@@ -52,6 +53,7 @@
 | Ice Shard | アイスシャード | — |
 | Ice Wall | アイスウォール | — |
 | Ignite | 着火 | 避让 INFLAME「発火」 |
+| Imprison | 禁錮 | — |
 | Inspiration | ひらめき | — |
 | Intimidate | 威嚇 | 避让 DOMINATE「威圧」 |
 | Kindling | 焚き付け | — |
@@ -100,13 +102,14 @@
 | White Night | 白夜 | — |
 | Wildfire | 野火 | — |
 
-## 能力（39）
+## 能力（40）
 
 | 英文 | jpn |
 |---|---|
 | Alternating Current | 交流電流 |
 | Amnesia | 記憶喪失 |
 | Ancient Fragment | 古代の断章 |
+| Apathy | 無関心 |
 | Asceticism | 修行 |
 | Burning Soul | 燃える魂 |
 | Burn | 燃焼 |

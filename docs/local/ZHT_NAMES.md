@@ -2,7 +2,7 @@
 
 > 初稿，供团队复核。原则：2–4 字为主；法术牌可用「術」；与原版撞名一律改名。
 
-## 卡牌（93）
+## 卡牌（95）
 
 | 英文 | zht | 备注 |
 |---|---|---|
@@ -12,6 +12,7 @@
 | Amnesia | 失憶 | — |
 | Ancient Fragment | 遠古殘章 | — |
 | Animism | 泛靈論 | — |
+| Apathy | 無動於衷 | — |
 | Asceticism | 修行 | — |
 | Blazing Flame | 烈焰術 | 避让原版「熾焰」 |
 | Blazing Punch | 烈焰拳 | 与上者成对 |
@@ -52,6 +53,7 @@
 | Ice Shard | 冰礫 | 比「冰霰」通俗 |
 | Ice Wall | 冰牆 | — |
 | Ignite | 引燃 | — |
+| Imprison | 禁錮 | — |
 | Inspiration | 啟示 | — |
 | Intimidate | 震懾 | — |
 | Kindling | 薪柴 | — |
@@ -100,13 +102,14 @@
 | White Night | 白夜 | — |
 | Wildfire | 流火 | — |
 
-## 能力（39）
+## 能力（40）
 
 | 英文 | zht |
 |---|---|
 | Alternating Current | 交流電 |
 | Amnesia | 失憶 |
 | Ancient Fragment | 遠古殘章 |
+| Apathy | 無動於衷 |
 | Asceticism | 修行 |
 | Burning Soul | 燃燒之魂 |
 | Burn | **焚燒** |
