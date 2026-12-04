@@ -11,7 +11,7 @@
   "WIZARD-ANCIENT_FRAGMENT.title": "远古残章",
   "WIZARD-ANIMISM.description": "抽1张牌。\n[gold]嬗变[/gold]你的所有[gold]手牌[/gold]，这些牌获得[gold]虚无[/gold]。",
   "WIZARD-ANIMISM.title": "泛灵论",
-  "WIZARD-APATHY.description": "获得{BufferPower:diff()}层[gold]缓冲[/gold]。\n本回合内你的[gold]攻击牌[/gold]耗能增加1{energyPrefix:energyIcons(1)}。",
+  "WIZARD-APATHY.description": "获得{BufferPower:diff()}层[gold]缓冲[/gold]。\n本回合内你的攻击牌耗能增加1{energyPrefix:energyIcons(1)}。",
   "WIZARD-APATHY.title": "无动于衷",
   "WIZARD-ASCETICISM.description": "本次战斗结束时，额外获得1组卡牌奖励。",
   "WIZARD-ASCETICISM.title": "修行",
