@@ -163,19 +163,30 @@ public class MindFlow : WizardCardModel
             x = 0;
         }
 
-        // 格挡 = 系数 × X（系数未升级 6 / 升级后 7）。
-        decimal block = DynamicVars.Block.BaseValue * x;
-        if (block <= 0m)
+        // 系数（未升级 6 / 升级后 7）——**每段**单独结算，再重复 X 次。
+        //
+        // ⚠️ 2026-12-05 修复：原来是一次性 GainBlock(系数 × X)。
+        //    这样「灵巧」这类**加算**附魔（EnchantBlockAdditive）只会加一次
+        //    （6X + 2），但卡面预览走的是 BlockVar.UpdateCardPreview
+        //    → Hook.ModifyBlock(系数) ⇒ 显示的是 (6+2)X，两者对不上。
+        //    改为 X 次 GainBlock(系数)：每段都过一遍 Hook.ModifyBlock，
+        //    附魔加算、敏捷、脆弱等等都与卡面「8X」的口径一致。
+        decimal blockPerX = DynamicVars.Block.BaseValue;
+        if (blockPerX <= 0m || x <= 0)
         {
             return;
         }
 
-        await CreatureCmd.GainBlock(
-            Owner.Creature,
-            block,
-            ValueProp.Move,
-            cardPlay,
-            false);
+        for (int i = 0; i < x; i++)
+        {
+            // 第一段正常演出，其余 fast 加速，避免 X 大时播 X 次格挡动画。
+            await CreatureCmd.GainBlock(
+                Owner.Creature,
+                blockPerX,
+                ValueProp.Move,
+                cardPlay,
+                i > 0);
+        }
     }
 
     /// <summary>
