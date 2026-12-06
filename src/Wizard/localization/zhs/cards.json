@@ -58,7 +58,7 @@
   "WIZARD-DOUBLE_RICOCHET.title": "弹射",
   "WIZARD-ELECTRIC_ARC.description": "给予{CurrentOverflowPower:diff()}层[gold]电流外溢[/gold]。\n造成{Damage:diff()}点[purple]雷电伤害[/purple]。",
   "WIZARD-ELECTRIC_ARC.title": "电弧",
-  "WIZARD-ELECTROMAGNETIC_WAVE.description": "对所有敌人造成{Damage:diff()}点[purple]雷电伤害[/purple]。\n抽{Cards:diff()}张牌。",
+  "WIZARD-ELECTROMAGNETIC_WAVE.description": "对所有敌人造成{Damage:diff()}点[aqua]雷电伤害[/aqua]。\n抽{Cards:diff()}张牌。",
   "WIZARD-ELECTROMAGNETIC_WAVE.title": "电磁波",
   "WIZARD-EMBER.description": "造成{Damage:diff()}点[orange]火焰伤害[/orange]。\n给予{BurnPower:diff()}层[gold]燃烧[/gold]。",
   "WIZARD-EMBER.title": "火苗",
