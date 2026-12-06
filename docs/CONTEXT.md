@@ -7046,3 +7046,22 @@ public static bool IsDebuff(PowerModel power)
 **寒冰伤害**仍是 blue，未受影响。
 
 自检：0 编译错误；部署 pck `5EC02131` / dll `47BB5DF7`；启动无 LocException。
+
+---
+
+## 81. 2026-12-07 雷电关键词配色：purple → aqua
+
+用户最终定稿：所有语言的「雷电伤害」关键词用 **aqua**（`#2AEBBE`）。
+
+| 语言 | 替换 |
+|---|---|
+| zhs | `[purple]雷电伤害[/purple]` / `[purple]雷电[/purple]` → aqua |
+| eng | `[purple]Lightning damage[/purple]` / `[purple]Lightning[/purple]` → aqua |
+| zht | `[purple]雷電傷害[/purple]` / `[purple]雷電[/purple]` → aqua |
+| jpn | `[purple]雷[/purple]` → aqua |
+
+代码注释（DoubleRicochet / Maelstrom）里的同色文本也同步为 aqua。
+终态复查：四语言中雷电关键词 blue/purple 均为 0，aqua 为 20/20/19/19。
+**寒冰伤害**仍为 blue，未受影响。
+
+自检：0 编译错误；部署 pck `105989D4` / dll `653AD7C6`；启动无 LocException。

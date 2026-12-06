@@ -18,7 +18,7 @@ namespace Wizard.Scripts.Cards;
 
 /// <summary>
 /// 弹射 / Double Ricochet - 0 费 - 攻击 - 普通
-/// 造成 2(3) 点[orange]火焰伤害[/orange]。造成 2(3) 点[purple]雷电伤害[/purple]。
+/// 造成 2(3) 点[orange]火焰伤害[/orange]。造成 2(3) 点[aqua]雷电伤害[/aqua]。
 /// 每当你施加[gold]寒冷[/gold]时，从弃牌堆返回你的手牌。
 ///
 /// <para>
