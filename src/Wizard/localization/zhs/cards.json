@@ -110,6 +110,8 @@
   "WIZARD-LIGHTNING_FALL.title": "降雷",
   "WIZARD-LIGHT_THE_LAMP.description": "获得{Block:diff()}点[gold]格挡[/gold]。\n选1张[gold]手牌[/gold]变化为[gold]火花[/gold]。",
   "WIZARD-LIGHT_THE_LAMP.title": "点灯",
+  "WIZARD-MAELSTROM.description": "依次造成{Damage:diff()}点[orange]火焰伤害[/orange]、{Lightning:diff()}点[blue]雷电伤害[/blue]、{Ice:diff()}点[blue]寒冰伤害[/blue]。\n所有敌人具有的[gold]负面效果[/gold]每有1种类，此牌的耗能减少2{energyPrefix:energyIcons(1)}。",
+  "WIZARD-MAELSTROM.title": "狂澜",
   "WIZARD-MAGICAL_INDEX.description": "给予{VulnerablePower:diff()}层[gold]易伤[/gold]、{BurnPower:diff()}层[gold]燃烧[/gold]、{ParalysisPower:diff()}层[gold]麻痹[/gold]、{ChillPower:diff()}层[gold]寒冷[/gold]。",
   "WIZARD-MAGICAL_INDEX.title": "禁书目录",
   "WIZARD-MAGIC_BLADE.description": "造成{Damage:diff()}点[blue]寒冰伤害[/blue]。\n有[gold]附魔[/gold]状态的这张卡造成的伤害变为{EnchantMultiplier:diff()}倍。",

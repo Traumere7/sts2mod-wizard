@@ -110,6 +110,8 @@
   "WIZARD-LIGHTNING_FALL.title": "Lightning Fall",
   "WIZARD-LIGHT_THE_LAMP.description": "Gain {Block:diff()} [gold]Block[/gold].\nTransform a card in your [gold]Hand[/gold] into a [gold]Spark[/gold].",
   "WIZARD-LIGHT_THE_LAMP.title": "Light the Lamp",
+  "WIZARD-MAELSTROM.description": "Deal {Damage:diff()} [orange]Fire damage[/orange], {Lightning:diff()} [blue]Lightning damage[/blue], then {Ice:diff()} [blue]Ice damage[/blue] in order.\nThis card costs 2{energyPrefix:energyIcons(1)} less for each kind of [gold]debuff[/gold] on all enemies.",
+  "WIZARD-MAELSTROM.title": "Maelstrom",
   "WIZARD-MAGICAL_INDEX.description": "Apply {VulnerablePower:diff()} [gold]Vulnerable[/gold], {BurnPower:diff()} [gold]Burn[/gold], {ParalysisPower:diff()} [gold]Paralysis[/gold] and {ChillPower:diff()} [gold]Chill[/gold].",
   "WIZARD-MAGICAL_INDEX.title": "Magical Index",
   "WIZARD-MAGIC_BLADE.description": "Deal {Damage:diff()} [blue]Ice damage[/blue].\nIf this card has an [gold]Enchantment[/gold], it deals {EnchantMultiplier:diff()} times as much damage.",
