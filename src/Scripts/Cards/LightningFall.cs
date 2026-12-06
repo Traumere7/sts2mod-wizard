@@ -41,7 +41,7 @@ namespace Wizard.Scripts.Cards;
 /// </para>
 ///
 /// <para>
-/// <b>"1 种"的口径与「魔力汲取」一致</b>：过滤 <c>PowerType.Debuff</c>
+/// <b>"1 种"的口径与「魔力汲取」一致</b>：用 <c>DebuffUtil.IsDebuff</c>（按带符号层数判定）
 /// 后按 <c>PowerModel.Id</c> 去重 —— 同一个 power 叠多少层、
 /// 出现在几个敌人身上，都只算 1 种。
 /// （原版「撕裂」<c>Rend</c> 是直接数数量、不去重，这里沿用本 mod 已定的口径。）
@@ -170,7 +170,7 @@ public class LightningFall : WizardSpellCard
             .GetOpponentsOf(self)
             .Where(c => c.IsAlive)
             .SelectMany(c => c.Powers)
-            .Where(p => p.Type == PowerType.Debuff)
+            .Where(DebuffUtil.IsDebuff)
             .Select(p => p.Id)
             .Distinct()
             .Count();

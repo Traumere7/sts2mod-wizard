@@ -43,7 +43,7 @@ namespace Wizard.Scripts.Cards;
 /// </para>
 ///
 /// <para>
-/// <b>口径</b>：统计**所有存活敌人**身上 <see cref="PowerType.Debuff"/> 的**种类数**
+/// <b>口径</b>：统计**所有存活敌人**身上负面效果（<c>DebuffUtil.IsDebuff</c>，按带符号层数判定）的**种类数**
 /// （按 <c>PowerModel.Id</c> 去重：同一能力挂在多个敌人身上只算 1 种）。
 /// 每 1 种 ⇒ 费用 -2。
 /// </para>
@@ -106,7 +106,7 @@ public class Maelstrom : WizardSpellCard
             .GetOpponentsOf(Owner.Creature)
             .Where(c => c.IsAlive)
             .SelectMany(c => c.Powers)
-            .Where(p => p.Type == PowerType.Debuff)
+            .Where(DebuffUtil.IsDebuff)
             .Select(p => p.Id)
             .Distinct()
             .Count();

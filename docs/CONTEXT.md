@@ -6982,3 +6982,41 @@ design：`狂澜 - 6 - 稀有 - 攻击 依次造成10（13）点火焰伤害、1
 自检：0 编译错误；部署 pck `8A88CDDA` / dll `8C3DF3C7`；启动 22/22 补丁、无异常；
 pck 核验卡图/文案/键均在包内。待实机验证：敌人负面效果种类数 ×2 的减费显示与实际支付一致；
 三段伤害顺序与流派加成正确。
+
+---
+
+## 79. 2026-12-07 修复：负力量/负敏捷不算「负面效果」的统计
+
+**现象**（用户报告）：「禁锢」给的**负力量 / 负敏捷**不被「狂澜」「魔力汲取」等
+"数负面效果种类"的效果认作负面状态。
+
+**根因**：这些地方用的是静态 `power.Type == PowerType.Debuff`。
+但 `StrengthPower` / `DexterityPower` 是 `AllowNegative` 的 **Buff**，
+静态 `Type` 永远是 `Buff` —— 只有 **`GetTypeForAmount(带符号 Amount)`**
+才会把负数判成 `Debuff`（引擎 UI 上红框用的也是同一判据）。
+
+**修法**：`DebuffUtil` 新增统一判据：
+
+```csharp
+public static bool IsDebuff(PowerModel power)
+    => power.GetTypeForAmount(power.Amount) == PowerType.Debuff;
+```
+
+替换全部"数种类"的调用点：
+
+| 文件 | 用途 |
+|---|---|
+| `Cards/ManaDrain.cs` | 魔力汲取：目标身上负面种类数 → 能量 |
+| `Cards/LightningFall.cs` | 降雷：所有敌人负面种类数 → 额外结算次数 |
+| `Cards/Maelstrom.cs` | 狂澜：所有敌人负面种类数 → 费用 -2/种 |
+| `Cards/SterilizeByFire.cs` | 高温消毒：移除自身负面效果 |
+| `Powers/AncientFragmentPower.cs` | 远古残章：目标负面种类数 → 伤害乘区 |
+
+另外 `Powers/OmniscientFormPower.cs` 的"这次施加是不是负面"改为
+`power.GetTypeForAmount(amount) != PowerType.Debuff`（按**本次施加量**判），
+负力量/负敏捷现在也会被「全知形态」计入"本回合新给过的负面种类"。
+
+（`CurseTablet` / `Maleficarum` / `MagusRobePower` 早已用 `GetTypeForAmount(amount)`，无需改。）
+
+自检：0 编译错误；部署 pck `564E1AB0` / dll `467994FE`；启动 22/22 补丁、无异常。
+待实机验证：禁锢后狂澜费用按 +2 种负面下降；魔力汲取多给 2 能量；降雷多结算 2 次。

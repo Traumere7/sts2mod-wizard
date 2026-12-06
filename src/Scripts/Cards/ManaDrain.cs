@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using Wizard.Scripts.Cards.Vars;
 using Wizard.Scripts.Pools;
+using Wizard.Scripts.Spells;
 
 namespace Wizard.Scripts.Cards;
 
@@ -25,7 +26,7 @@ namespace Wizard.Scripts.Cards;
 /// <para>
 /// <b>"1 种"的口径</b>：按 <c>PowerModel.Id</c> 去重后计数。
 /// 引擎没有"负面效果种类"这个现成概念，只有一个个 power 实例，
-/// 所以过滤 <c>PowerType.Debuff</c> 再按 Id 去重 ——
+/// 所以用 <c>DebuffUtil.IsDebuff</c>（带符号判定：负力量/负敏捷也算）再按 Id 去重 ——
 /// 同一个 power 无论叠了多少层，都只算 1 种。
 /// </para>
 ///
@@ -87,7 +88,7 @@ public class ManaDrain : WizardCardModel
         }
 
         return target.Powers
-            .Where(p => p.Type == PowerType.Debuff)
+            .Where(DebuffUtil.IsDebuff)
             .Select(p => p.Id)
             .Distinct()
             .Count();

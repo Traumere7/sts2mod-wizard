@@ -1,4 +1,5 @@
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 
@@ -111,4 +112,23 @@ public static class DebuffUtil
     /// </summary>
     public static bool DebuffLandsOn(Creature? target)
         => target != null && target.IsAlive && !BlockedByArtifact(target);
+
+    /// <summary>
+    /// **现有**能力实例是否算「负面效果」——必须按**带符号层数**判定，不能用静态
+    /// <see cref="PowerModel.Type"/>。
+    ///
+    /// <para>
+    /// 原因：<c>StrengthPower</c> / <c>DexterityPower</c> 这些 <c>AllowNegative</c> 的能力，
+    /// 静态 <c>Type</c> 永远是 <c>Buff</c>；只有 <c>GetTypeForAmount(带符号 Amount)</c>
+    /// 才会把"负力量 / 负敏捷"判成 <c>Debuff</c>。
+    /// （<c>PowerModel.GetTypeForAmount</c> 就是引擎 UI 给减益上红框用的同一判据。）
+    /// </para>
+    ///
+    /// <para>
+    /// 凡是"数敌人身上有几种负面效果"的效果（魔力汲取 / 降雷 / 狂澜 / 远古碎片 /
+    /// 全知形态……）都该走这里，否则「禁锢」给的负力量、负敏捷不会被算进去。
+    /// </para>
+    /// </summary>
+    public static bool IsDebuff(PowerModel power)
+        => power.GetTypeForAmount(power.Amount) == PowerType.Debuff;
 }

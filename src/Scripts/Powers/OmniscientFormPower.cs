@@ -446,8 +446,10 @@ public class OmniscientFormPower : CustomPowerModel
             return;
         }
 
-        // 只认"负面效果"。
-        if (power.Type != PowerType.Debuff)
+        // 只认"负面效果" —— 必须用**这次施加的带符号量**判定：
+        // 负力量 / 负敏捷（StrengthPower/DexterityPower 的负数）静态 Type 仍是 Buff，
+        // 只有 GetTypeForAmount(amount) 才会把它们判成 Debuff。
+        if (power.GetTypeForAmount(amount) != PowerType.Debuff)
         {
             return;
         }

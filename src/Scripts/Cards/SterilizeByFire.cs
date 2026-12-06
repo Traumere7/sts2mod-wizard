@@ -37,7 +37,7 @@ namespace Wizard.Scripts.Cards;
 ///
 /// <para>
 /// <b>"移除自身所有负面效果"的实现细节：</b>
-/// 遍历 <c>Owner.Creature.Powers</c> 找出 <c>Type == PowerType.Debuff</c> 的，
+/// 遍历 <c>Owner.Creature.Powers</c> 找出 <c>DebuffUtil.IsDebuff</c> 为真的（带符号判定：负力量/负敏捷也算），
 /// 逐个调 <c>PowerCmd.Remove</c>。<b>必须先 <c>ToList()</c> 再删</b> ——
 /// <c>Remove</c> 会改动底层集合，边遍历边删会抛
 /// <c>InvalidOperationException</c>（集合已修改）。
@@ -86,7 +86,7 @@ public class SterilizeByFire : WizardCardModel
 
         // 先快照再删：Remove 会改底层集合。
         List<PowerModel> debuffs = self.Powers
-            .Where(p => p.Type == PowerType.Debuff)
+            .Where(DebuffUtil.IsDebuff)
             .ToList();
 
         foreach (PowerModel debuff in debuffs)

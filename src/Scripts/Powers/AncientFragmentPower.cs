@@ -6,6 +6,8 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
+using Wizard.Scripts.Spells;
+
 namespace Wizard.Scripts.Powers;
 
 /// <summary>
@@ -148,7 +150,7 @@ public class AncientFragmentPower : CustomPowerModel
     /// <summary>目标身上不同种类负面效果的数量（按 <c>Id</c> 去重）。</summary>
     private static int CountDistinctDebuffs(Creature target)
         => target.Powers
-            .Where(p => p.Type == PowerType.Debuff)
+            .Where(DebuffUtil.IsDebuff)
             .Select(p => p.Id)
             .Distinct()
             .Count();
