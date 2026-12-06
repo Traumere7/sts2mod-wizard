@@ -7020,3 +7020,29 @@ public static bool IsDebuff(PowerModel power)
 
 自检：0 编译错误；部署 pck `564E1AB0` / dll `467994FE`；启动 22/22 补丁、无异常。
 待实机验证：禁锢后狂澜费用按 +2 种负面下降；魔力汲取多给 2 能量；降雷多结算 2 次。
+
+---
+
+## 80. 2026-12-07 雷电关键词配色：blue → purple
+
+**结论（用户问：blue 与 purple 之间有没有合法颜色）**：没有。
+
+- 本地化里合法的颜色标签只有 8 个（`MegaCrit.Sts2.Core.RichTextTags` 的 `RichText*.cs`）：
+  `aqua #2AEBBE` / `blue #87CEEB` / `gold #EFC851` / `green #7FFF00` /
+  `orange #FFA518` / `pink #FF78A0` / `purple #EE82EE` / `red #FF5555` / `yellow #FFFA72`；
+- `StsColors.darkBlue #67AEEB` 存在，但**没有对应的 RichText 标签类** ⇒ 文案里用不了；
+- 原版文案也没有任何 `[color=...]` 十六进制写法（0 处），所以不走自定义色。
+
+按用户指令"没有就换成 purple"，把**雷电**相关关键词从 blue 改成 purple：
+
+| 语言 | 替换 |
+|---|---|
+| zhs | `[blue]雷电伤害[/blue]` / `[blue]雷电[/blue]` → purple（20 处） |
+| eng | `[blue]Lightning damage[/blue]` / `[blue]Lightning[/blue]` → purple（20 处） |
+| zht | `[blue]雷電傷害[/blue]` / `[blue]雷電[/blue]` → purple（19 处） |
+| jpn | `[blue]雷[/blue]` → purple（19 处） |
+
+（zht/jpn 只动了颜色标签，未改文字。）
+**寒冰伤害**仍是 blue，未受影响。
+
+自检：0 编译错误；部署 pck `5EC02131` / dll `47BB5DF7`；启动无 LocException。
