@@ -60,7 +60,7 @@ public class Displace : WizardCardModel
     ];
 
     public Displace()
-        : base(Cost, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
+        : base(Cost, CardType.Skill, CardRarity.Common, TargetType.Self)
     {
     }
 

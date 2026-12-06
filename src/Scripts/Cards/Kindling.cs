@@ -28,7 +28,7 @@ public class Kindling : WizardCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new PowerVar<KindlingPower>(1m),
+        new PowerVar<KindlingPower>(2m),
     ];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
@@ -53,7 +53,7 @@ public class Kindling : WizardCardModel
             this);
     }
 
-    /// <summary>升级：每次火焰伤害增加的燃烧层数 1 → 2。</summary>
+    /// <summary>升级：每次火焰伤害增加的燃烧层数 2 → 3。</summary>
     protected override void OnUpgrade()
     {
         DynamicVars[PowerKey].UpgradeValueBy(1m);

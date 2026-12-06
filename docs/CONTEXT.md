@@ -6940,3 +6940,19 @@ pck 核验：三处能量图标新文案在、旧"减少1费"已消失。
 
 自检：0 编译错误；部署 pck `5CABAD9D` / dll `947ACEA5`；启动 22/22 补丁、无异常。
 待实机验证：X=3 + 灵巧 ⇒ 24 格挡（8×3），升级后 27（9×3）。
+
+---
+
+## 77. 2026-12-06 四项平衡调整
+
+1. **魔力爆发 `ManaBurst`**：不再有「消耗」；**升级前后都带「虚无」Ethereal**，升级改为**降 1 费**（2 → 1）。
+   实现：`CanonicalKeywords => [CardKeyword.Ethereal]`，`OnUpgrade() => EnergyCost.UpgradeBy(-1)`。
+2. **薪柴 `Kindling`**：每次火焰伤害增加的燃烧层数 **1(2) → 2(3)**。
+   实现：`new PowerVar<KindlingPower>(2m)`（升级仍 +1）；文案用 `{KindlingPower:diff()}` 自动跟随。
+3. **复奏 `Reprise`**：被附魔卡耗能增加 **2 → 1**。
+   实现：`CostPenalty = 1`（`OnEnchant` 里 `EnergyCost.UpgradeBy(CostPenalty)`）；
+   附魔文案用 `{CostPenalty}` 自动跟随。
+4. **置换 `Displace`**：稀有度 **罕见 → 普通**（`CardRarity.Uncommon → Common`）。
+
+自检：0 编译错误；部署 pck `5713DC4B` / dll `BC460E6D`；启动 22/22 补丁、无异常。
+待实机验证：魔力爆发升级后 1 费且带虚无；薪柴基础 2 层；复奏 +1 费；置换出现在普通稀有度。
