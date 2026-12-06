@@ -19,7 +19,7 @@ namespace Wizard.Scripts.Cards;
 
 /// <summary>
 /// 狂澜 / Maelstrom - 6 费 - 稀有 - 攻击
-/// 依次造成 10(13) 点[orange]火焰伤害[/orange]、10(13) 点[blue]雷电伤害[/blue]、
+/// 依次造成 10(13) 点[orange]火焰伤害[/orange]、10(13) 点[purple]雷电伤害[/purple]、
 /// 10(13) 点[blue]寒冰伤害[/blue]。
 /// 所有敌人具有的[gold]负面效果[/gold]每有 1 种类，此牌的耗能减少 2{energyPrefix:energyIcons(1)}。
 ///
