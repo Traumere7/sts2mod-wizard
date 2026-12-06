@@ -4,6 +4,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using Wizard.Scripts.Spells;
@@ -87,6 +88,11 @@ public class PyromaniacPower : CustomPowerModel
 
     public override Task AfterApplied(Creature? applier, CardModel? cardSource)
     {
+        // ⚠️ 2026-12-06 修「纵火狂双倍给活力」：
+        // 同一条命/同一 Creature 上如果因为**存档读档（QuickLoad）/恢复**等原因
+        // 残留了旧实例的订阅（旧实例与本实例 Owner 相同），这里统一清掉。
+        PurgeStaleSubscriptions();
+
         // 先退订再订阅，保证不会重复挂同一个委托。
         WizardEvents.BurnApplied -= OnBurnApplied;
         WizardEvents.BurnApplied += OnBurnApplied;
@@ -116,6 +122,41 @@ public class PyromaniacPower : CustomPowerModel
         return Task.CompletedTask;
     }
 
+    /// <summary>
+    /// 清掉"同一个 Owner 上其它「纵火狂」实例"的订阅。
+    ///
+    /// <para>
+    /// 典型来源：读档/恢复时引擎可能重建能力实例，而旧实例的静态事件订阅不会被
+    /// 自动清掉；若旧实例的 <see cref="MegaCrit.Sts2.Core.Models.AbstractModel.Owner"/>
+    /// 与新实例是同一个 Creature 对象（QuickLoad 常见），两个实例都会响应同一次
+    /// 「给予燃烧」，表现为活力**双倍**。
+    /// </para>
+    /// </summary>
+    private void PurgeStaleSubscriptions()
+    {
+        foreach (Delegate handler in WizardEvents.BurnAppliedHandlers)
+        {
+            if (handler.Target is PyromaniacPower other
+                && !ReferenceEquals(other, this)
+                && ReferenceEquals(other.Owner, Owner)
+                && WizardEvents.RemoveBurnAppliedHandler(handler))
+            {
+                Log.Warn("[Wizard/纵火狂] 清理了一个陈旧实例的 BurnApplied 订阅（同 Owner），"
+                         + "避免双倍给予活力。");
+            }
+        }
+    }
+
+    /// <summary>
+    /// 本实例是否仍是 Owner 身上**当前生效**的「纵火狂」。
+    /// 陈旧实例（读档前残留的订阅）直接跳过，不再给活力。
+    /// </summary>
+    private bool IsLiveInstance()
+    {
+        Creature? owner = Owner;
+        return owner != null && ReferenceEquals(owner.GetPower<PyromaniacPower>(), this);
+    }
+
     private void Unsubscribe()
     {
         if (!_subscribed)
@@ -143,6 +184,12 @@ public class PyromaniacPower : CustomPowerModel
             return;
         }
 
+        // 陈旧实例（读档前的旧订阅）不再响应。
+        if (!IsLiveInstance())
+        {
+            return;
+        }
+
         // ★ 只有真的落上才给活力（2026-10-13 第二次修正）。
         //
         // ⚠️ 这里**不能**自己查 `target.HasPower<ArtifactPower>()`：
@@ -161,6 +208,8 @@ public class PyromaniacPower : CustomPowerModel
         }
 
         Flash();
+
+        Log.Info($"[Wizard/纵火狂] 给予活力 {Amount}（本次施加 {amount} 层燃烧，target={target.Monster?.Id.Entry ?? target.Player?.Character.Id.Entry ?? "?"}）");
 
         await PowerCmd.Apply<VigorPower>(
             new ThrowingPlayerChoiceContext(),

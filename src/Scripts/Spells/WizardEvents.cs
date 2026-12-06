@@ -1,6 +1,9 @@
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Models;
 
+using MegaCrit.Sts2.Core.Logging;
+using Wizard.Scripts.Powers;
+
 namespace Wizard.Scripts.Spells;
 
 /// <summary>
@@ -63,6 +66,23 @@ public static class WizardEvents
     /// 把判断权交给订阅者更灵活，且语义显式。
     /// </para>
     /// </summary>
+    /// <summary>当前 <see cref="BurnApplied"/> 的订阅者（诊断/去重用）。</summary>
+    public static IEnumerable<Delegate> BurnAppliedHandlers
+        => BurnApplied?.GetInvocationList() ?? Array.Empty<Delegate>();
+
+    /// <summary>去掉一个具体的 <see cref="BurnApplied"/> 订阅者（事件只能在声明类型内 -=）。</summary>
+    public static bool RemoveBurnAppliedHandler(Delegate handler)
+    {
+        if (handler is not Func<Creature, Creature?, decimal, bool, Task> typed
+            || BurnApplied is null)
+        {
+            return false;
+        }
+
+        BurnApplied -= typed;
+        return true;
+    }
+
     public static async Task RaiseBurnApplied(
         Creature target, Creature? applier, decimal amount, bool landed)
     {
@@ -72,9 +92,43 @@ public static class WizardEvents
             return;
         }
 
+        Func<Creature, Creature?, decimal, bool, Task>[] list = handlers.GetInvocationList()
+            .Cast<Func<Creature, Creature?, decimal, bool, Task>>()
+            .ToArray();
+
+        // ⚠️ 2026-12-06 「纵火狂双倍给活力」的兜底去重：
+        // 读档/恢复可能让同一个 Owner 上残留多个「纵火狂」实例的订阅，
+        // 那样一次施加会依次调用每个实例 ⇒ 活力翻倍。
+        // 这里按 **Owner 引用** 去重，只保留**最后一个**订阅者
+        // （最后一个 = 最近注册/最不陈旧的那个）；多人各自 Owner 不同，仍全部保留。
+        List<Func<Creature, Creature?, decimal, bool, Task>> deduped = new(list.Length);
+        HashSet<Creature> pyromaniacOwners = new();
+        int skipped = 0;
+        foreach (Func<Creature, Creature?, decimal, bool, Task> handler in list)
+        {
+            if (handler.Target is PyromaniacPower power)
+            {
+                Creature? owner = power.Owner;
+                if (owner != null && !pyromaniacOwners.Add(owner))
+                {
+                    skipped++;
+                    continue;
+                }
+            }
+
+            deduped.Add(handler);
+        }
+
+        if (skipped > 0)
+        {
+            Log.Warn($"[Wizard/纵火狂] BurnApplied 上有 {skipped} 个同 Owner 的重复「纵火狂」订阅，"
+                     + "本次已跳过（防止活力双倍）。");
+        }
+
+        list = deduped.ToArray();
+
         // 逐个 await，保证顺序确定（不并行），与游戏自身的钩子派发风格一致。
-        foreach (Func<Creature, Creature?, decimal, bool, Task> handler in handlers.GetInvocationList()
-                     .Cast<Func<Creature, Creature?, decimal, bool, Task>>())
+        foreach (Func<Creature, Creature?, decimal, bool, Task> handler in list)
         {
             await handler(target, applier, amount, landed);
         }

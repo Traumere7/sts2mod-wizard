@@ -7065,3 +7065,37 @@ public static bool IsDebuff(PowerModel power)
 **寒冰伤害**仍为 blue，未受影响。
 
 自检：0 编译错误；部署 pck `105989D4` / dll `653AD7C6`；启动无 LocException。
+
+---
+
+## 82. 2026-12-06 纵火狂偶发双倍活力：加去重兜底 + 诊断
+
+**现象**（用户报告）：纵火狂有时一次施加燃烧给 **12** 点活力（应为 6），
+在"低层数→高层数"和"高层数→低层数"两种施加下都可能出现。
+
+**排查**：
+
+- 现有唯一给活力的地方就是 `PyromaniacPower.OnBurnApplied`（全仓库仅此一处
+  `Apply<VigorPower>`），因此双倍 = **同一次 BurnApplied 事件被响应了两次**；
+- `SpellCmd.ApplyBurn` 对**一次调用**只 `RaiseBurnApplied` 一次；
+  `PyromaniacPower.AfterApplied` 用 `-=` / `+=` 幂等订阅；
+- 最可疑的是**读档/恢复（用户日志里有大量 QuickLoad）**：旧能力实例的
+  **static 事件订阅**不会被清理，若恢复后其 `Owner` 与新实例是同一个 Creature，
+  两个实例会同时响应同一次施加 ⇒ 活力翻倍。
+
+**本次改动**（两层防御 + 诊断）：
+
+1. `PyromaniacPower.AfterApplied`：先 `PurgeStaleSubscriptions()` ——
+   清掉**同 Owner** 的其它纵火狂实例订阅；
+2. `PyromaniacPower.OnBurnApplied`：`IsLiveInstance()` 检查
+   （`Owner.GetPower<PyromaniacPower>()` 必须是自己），陈旧实例直接跳过；
+3. `WizardEvents.RaiseBurnApplied`：派发前按 **Owner 引用去重**，
+   同一 Owner 只保留最后一个纵火狂订阅者（多人各自 Owner 不同，不受影响），
+   发生去重时打 WARN；
+4. 诊断日志：每次真的给活力打
+   `[Wizard/纵火狂] 给予活力 N（本次施加 M 层燃烧，target=…）`。
+
+自检：0 编译错误；部署 pck `ED6CF80B` / dll `A45AC87E`；启动无异常。
+**待验证**：请用户复现后查看日志 —— 若出现「同 Owner 的重复订阅」WARN，
+说明根因即订阅泄漏；若每次施加都只有一条「给予活力」但仍观察到翻倍，
+则需进一步查（例如多目标/多段施加本身算多次的设计口径问题）。
