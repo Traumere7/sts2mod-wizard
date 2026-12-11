@@ -7169,3 +7169,32 @@ Hook.ModifyHpLost(IRunState runState, ICombatState? combatState, Creature target
 自检：重新编译 0 错误；部署 pck `5FF50092` / dll `49B1D97C`；启动 22/22 补丁、无异常
 （BaseLib 3.4.9 的 287 个补丁也 0 failed）。
 待实机验证：燃烧目标血条上重新出现黄色预测段，且数值与下一回合实际掉血一致。
+
+---
+
+## 85. 2026-12-11 发布 v0.6.8（燃烧伤害预测修复）
+
+### 85.1 产物
+
+| 项 | 值 |
+|---|---|
+| 版本 | `src/Wizard.json` → `0.6.8` |
+| `Wizard.dll` | MD5 `625DA87B`（398,336 B） |
+| `Wizard.pck` | MD5 `11A1AC2B`（186,745,476 B） |
+| `Wizard.json` | MD5 `556A5268` |
+| `WizardAlt.pck` | MD5 `0E2B7376`（沿用，随条目上传） |
+| 工坊 | item 3807136195，21:46 更新，file_size 324,448,267 B（≈309.4 MB，含 B 包） |
+| 简介 | **7,883 B** / 8000 |
+| GitHub Release | v0.6.8（zip 仅 dll/json/pck） |
+
+### 85.2 简介改动
+
+- 仅「问题修复」加一条（中英）：
+  `修复了「燃烧」的伤害预测效果失效的问题。`
+- 为控字数删掉最旧的 1 对平衡条目（炽焰术）。
+- 备份：`WizardWorkspace/workshop.json.v068`
+
+### 85.3 版本内容
+
+- 适配原版 **0.115.0**：`Hook.ModifyHpLost` 新增 `DamagePreviewTiming` 参数，
+  燃烧血条预测（黄条）恢复；详见 §84。
