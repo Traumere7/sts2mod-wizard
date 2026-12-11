@@ -149,6 +149,10 @@ public class BurnPower : CustomPowerModel
                 CardPreviewMode.None,
                 out _);
 
+            // ⚠️ 0.115.0 起 Hook.ModifyHpLost 新增 DamagePreviewTiming 参数。
+            // 燃烧是"目标回合开始时结算"的 DoT，与毒伤预览同口径 ⇒ 用 Poison；
+            // （HardenedShellPower 只在 Poison 预览下按"整层甲"封顶，
+            //   而燃烧实际也是在回合初结算，届时 damageReceivedThisTurn 已重置。）
             decimal hpLoss = Hook.ModifyHpLost(
                 runState,
                 combatState,
@@ -157,6 +161,7 @@ public class BurnPower : CustomPowerModel
                 BurnDamageProps,
                 dealer: null,
                 cardSource: null,
+                DamagePreviewTiming.Poison,
                 HpLossHookPhase.All,
                 out _);
 

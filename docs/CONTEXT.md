@@ -7133,3 +7133,39 @@ public static bool IsDebuff(PowerModel power)
 - 薪柴 2(3)、复奏 +1 费、置换普通；
 - 心流 X 段格挡修复；负力量/负敏捷算负面（DebuffUtil.IsDebuff）；
 - 雷电关键词 aqua；纵火狂去重兜底与诊断日志。
+
+---
+
+## 84. 2026-12-11 适配原版 0.115.0：燃烧血条预测黄条失效
+
+**现象**（用户报告）：原版更新后，燃烧的"下一回合预计伤害"黄条消失。
+
+**原因**（重新反编译 `sts2.dll` 确认，版本 `v0.115.0`，commit `5b7e59a8`）：
+
+- 原版改了 `Hook.ModifyHpLost` 的签名：新增 `DamagePreviewTiming timing` 参数（在 `HpLossHookPhase` 之前）：
+
+```csharp
+// 0.115.0
+Hook.ModifyHpLost(IRunState runState, ICombatState? combatState, Creature target,
+    decimal amount, ValueProp props, Creature? dealer, CardModel? cardSource,
+    DamagePreviewTiming timing, HpLossHookPhase phases, out IEnumerable<AbstractModel> modifiers)
+```
+
+- 我们旧版（按 0.107 编译）的 `BurnPower.PredictTriggerDamage` 仍按旧签名调用
+  ⇒ 运行时会抛 `MissingMethodException`（JIT 解析方法体时就会抛出，**不在**我们自己的
+  try/catch 覆盖范围内）⇒ BaseLib 的 `HealthBarForecastRegistry.AppendTypedSegments`
+  捕获异常后**跳过该来源的全部段** ⇒ 黄条消失（日志里会有
+  `[HealthBarForecast] Source ... failed` 的 WARN）。
+- `NHealthBar` 本身在 0.115.0 **没有任何变化**（已 diff 新旧反编译源码确认），所以不是
+  BaseLib 的 UI 补丁失效。
+
+**修法**：给 `Hook.ModifyHpLost` 调用补上 `DamagePreviewTiming.Poison`
+（燃烧与毒伤同属"目标回合开始时结算的 DoT"，原版毒伤预览也是 `DamagePreviewTiming.Poison`；
+`HardenedShellPower` 只在 Poison 预览下按整层甲封顶，与燃烧实际结算时机一致）。
+
+**反编译树更新**：旧的 `reference/decompiled/game` 改名 `game-2026-11-13` 留档，
+新解出的 0.115.0 树放到 `reference/decompiled/game`（以后 diff 都以它为准）。
+
+自检：重新编译 0 错误；部署 pck `5FF50092` / dll `49B1D97C`；启动 22/22 补丁、无异常
+（BaseLib 3.4.9 的 287 个补丁也 0 failed）。
+待实机验证：燃烧目标血条上重新出现黄色预测段，且数值与下一回合实际掉血一致。
