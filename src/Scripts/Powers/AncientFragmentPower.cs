@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.ValueProps;
 
 using Wizard.Scripts.Spells;
 
@@ -17,6 +18,11 @@ namespace Wizard.Scripts.Powers;
 /// 触发点 <c>ModifyDamageMultiplicative</c>（返回<b>乘数</b>，1 表示不缩放）。
 /// 与「寒冷」<see cref="ChillPower"/> 同一个钩子，但判据不同：
 /// 寒冷看"伤害是不是火/雷法术"，本能力看"目标身上有几种负面效果"。
+///
+/// <para>
+/// ⚠️ 只对 <c>props.IsPoweredAttack()</c>（<c>Move</c> 且非 <c>Unpowered</c>）的伤害生效：
+/// 遗物（如「水蓝之心」3 点固定伤害）、燃烧等 <c>Unpowered</c> 固定伤害**不吃**增伤。
+/// </para>
 /// </para>
 ///
 /// <para>
@@ -114,13 +120,27 @@ public class AncientFragmentPower : CustomPowerModel
     public override decimal ModifyDamageMultiplicative(
         Creature? target,
         decimal amount,
-        MegaCrit.Sts2.Core.ValueProps.ValueProp props,
+        ValueProp props,
         Creature? dealer,
         CardModel? cardSource,
         CardPlay? cardPlay)
     {
         // 只加成"我方造成的"伤害。
         if (dealer != Owner)
+        {
+            return 1m;
+        }
+
+        // ⚠️ 2026-12-12 修：**固定值伤害不吃本能力的增伤**（用户报告）。
+        //
+        // 「水蓝之心」这类遗物伤害用的是 ValueProp.Unpowered —— 按原版语义，
+        // Unpowered 表示"不受力量/活力等加算、也不该被任何增伤乘区放大"的固定伤害。
+        // 之前这里只判 dealer == Owner，于是遗物的 3 点伤害会被乘成 4/5/…。
+        //
+        // IsPoweredAttack() = Move 且 !Unpowered：正是"可被增伤的（攻击）伤害"，
+        // 与「活力」「法术增益」等加算的判据一致；燃烧（Unpowered|Move）也自然被排除
+        // （它本来就是无来源伤害）。
+        if (!props.IsPoweredAttack())
         {
             return 1m;
         }

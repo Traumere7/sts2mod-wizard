@@ -7198,3 +7198,31 @@ Hook.ModifyHpLost(IRunState runState, ICombatState? combatState, Creature target
 
 - 适配原版 **0.115.0**：`Hook.ModifyHpLost` 新增 `DamagePreviewTiming` 参数，
   燃烧血条预测（黄条）恢复；详见 §84。
+
+---
+
+## 86. 2026-12-12 修复：远古残章错误放大了遗物的固定伤害
+
+**现象**（用户报告）：「水蓝之心」的 3 点伤害会吃到「远古残章」的增伤乘区。
+
+**根因**：`AncientFragmentPower.ModifyDamageMultiplicative` 只判了
+`dealer == Owner`，没排除 `ValueProp.Unpowered`。
+「水蓝之心」用 `CreatureCmd.Damage(..., ValueProp.Unpowered, ...)` 造成**固定 3 点**伤害，
+原版语义里 `Unpowered` = "不受加算"（力量/活力），也应当**不被任何增伤乘区放大**；
+但我们的乘区对 Unpowered 也返回了 >1 的倍率。
+
+**修法**：
+
+```csharp
+if (!props.IsPoweredAttack())   // Move 且 !Unpowered
+{
+    return 1m;
+}
+```
+
+- 与「活力」「法术增益」等加算的判据一致（它们也是看 `IsPoweredAttack()`）；
+- 顺带把**燃烧**（`Unpowered | Move`，无来源）也排除在乘区之外（它本来就是固定口径）；
+- 卡牌/法术伤害（`Move` 且非 `Unpowered`）照常吃增伤。
+
+自检：0 编译错误；部署 pck `4A63C22E` / dll `BF06A723`；启动 22/22 补丁、无异常。
+待实机验证：有水蓝之心 + 远古残章时，遗物伤害稳定为 3 点（不再变成 4/5/…）。
