@@ -2,7 +2,7 @@
 
 > 初稿，供团队复核。原则：2–4 字为主；法术牌可用「術」；与原版撞名一律改名。
 
-## 卡牌（96）
+## 卡牌（98）
 
 | 英文 | zht | 备注 |
 |---|---|---|
@@ -81,6 +81,7 @@
 | Pyro Judgment | 火刑 | — |
 | Quickening | 創生 | — |
 | Quick Chant | 快速詠唱 | — |
+| Railgun | 超電磁炮 | — |
 | Random debuff | 隨機弱化效果 | — |
 | Recollection | 回憶 | — |
 | Screen | 屏蔽 | — |
@@ -92,6 +93,7 @@
 | Strike | 打擊 | 与基础牌一致 |
 | Sunset | 落日 | — |
 | Superconduct | 超導 | — |
+| Take It All | 傾囊 | — |
 | Telepathy | 通靈 | — |
 | Temperance | 節制 | — |
 | The Fourth Element | 第四元素 | — |

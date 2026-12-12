@@ -2,7 +2,7 @@
 
 > 初稿，供团队复核。原则：招式/专名用片假名，概念/状态用汉字；与原版撞名一律改名。
 
-## 卡牌（96）
+## 卡牌（98）
 
 | 英文 | jpn | 备注 |
 |---|---|---|
@@ -53,7 +53,7 @@
 | Ice Shard | アイスシャード | — |
 | Ice Wall | アイスウォール | — |
 | Ignite | 着火 | 避让 INFLAME「発火」 |
-| Imprison | 禁錮 | — |
+| Imprison | 監禁 | — |
 | Inspiration | ひらめき | — |
 | Intimidate | 威嚇 | 避让 DOMINATE「威圧」 |
 | Kindling | 焚き付け | — |
@@ -81,6 +81,7 @@
 | Pyro Judgment | 火刑 | — |
 | Quickening | 創生 | — |
 | Quick Chant | クイックチャント | — |
+| Railgun | レールガン | — |
 | Random debuff | ランダムなデバフ | — |
 | Recollection | 追憶 | — |
 | Screen | 遮蔽 | 避让 BARRICADE「バリケード」 |
@@ -92,6 +93,7 @@
 | Strike | ストライク | 与基础牌一致 |
 | Sunset | 落日 | — |
 | Superconduct | 超伝導 | — |
+| Take It All | 全部持っていけ | — |
 | Telepathy | テレパシー | — |
 | Temperance | 節制 | — |
 | The Fourth Element | 第四元素 | — |
