@@ -2,7 +2,7 @@
 
 > 初稿，供团队复核。原则：2–4 字为主；法术牌可用「術」；与原版撞名一律改名。
 
-## 卡牌（95）
+## 卡牌（96）
 
 | 英文 | zht | 备注 |
 |---|---|---|
@@ -62,6 +62,7 @@
 | Light the Lamp | 點燈 | — |
 | Magical Index | 禁書目錄 | — |
 | Magic Blade | 魔刃 | — |
+| Maelstrom | 狂瀾 | — |
 | Magnum Opus | 畢生之作 | — |
 | Magus Robe | 偉大法袍 | — |
 | Mana Burst | 魔力爆發 | — |

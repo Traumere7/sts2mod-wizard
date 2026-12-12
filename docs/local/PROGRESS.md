@@ -6,7 +6,7 @@
 |---|---|---|
 | characters.json | ✅ 完成 | 15 条 |
 | powers.json | ✅ 完成 | 120 条；40 个能力 |
-| cards.json | ✅ 完成 | 199 条；95 张卡 + 临时附魔术语 |
+| cards.json | ✅ 完成 | 201 条；96 张卡 + 临时附魔术语 |
 | card_keywords.json | ✅ 完成 | 2 条；1 个关键词 |
 | enchantments.json | ✅ 完成 | 4 条；2 个附魔 |
 | card_selection.json | ✅ 完成 | 1 条 |
@@ -25,7 +25,7 @@
 |---|---|---|
 | characters.json | ✅ 完成 | 15 条 |
 | powers.json | ✅ 完成 | 120 条；40 个能力 |
-| cards.json | ✅ 完成 | 199 条；95 张卡 + 临时附魔术语 |
+| cards.json | ✅ 完成 | 201 条；96 张卡 + 临时附魔术语 |
 | card_keywords.json | ✅ 完成 | 2 条；1 个关键词 |
 | enchantments.json | ✅ 完成 | 4 条；2 个附魔 |
 | card_selection.json | ✅ 完成 | 1 条 |
@@ -52,6 +52,7 @@
 - [x] Calcination / Fireworks / Light the Lamp / Spark / Undying 及 Undying 能力已补；Displacement 改为移除一半格挡
 - [x] Magic Blade 与 Temporary Enchantment 术语已补；Bookmark / Mercury 描述已同步
 - [x] Apathy / Imprison 及 Apathy 能力已补；Inspiration / Reprise 描述已更新
+- [x] Maelstrom（狂瀾 / 大渦）已补
 - [ ] zht / jpn 全量自动 JSON 解析 / 标签逐 key diff（建议在 CI 或本地脚本跑）
 - [ ] zht / jpn 术语一致性抽查
 - [ ] 确认 `Burn` 能力改名「焚燒」后的文本一致性（zht）
@@ -92,3 +93,4 @@
 - 新增 `Apathy`（無動於衷 / 無関心）与 `Imprison`（禁錮 / 禁錮）；新增 `APATHY_POWER`（無動於衷 / 無関心）。
 - `INSPIRATION`（啟示 / ひらめき）：不再直接给能量，改为选中的牌在打出前耗能 -1。
 - `REPRISE`（復奏 / リプリーズ）：追加「耗能增加 {CostPenalty}」。
+- 新增 `Maelstrom`（狂瀾 / 大渦）：依序造成火焰、雷電、寒冰伤害；所有敌人的每种弱化效果使耗能 -2。

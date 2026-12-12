@@ -7,8 +7,8 @@
 
 | 语言 | 状态 | 说明 |
 |---|---|---|
-| zht（繁體中文） | **首轮完成** | 14 个文件已落盘；已补至 Magic Blade、Temporary Enchantment、Apathy / Imprison 等新内容，待全量校验 |
-| jpn（日本語） | **首轮完成** | 14 个文件已落盘；已补至 Magic Blade、Temporary Enchantment、Apathy / Imprison 等新内容，待全量校验 |
+| zht（繁體中文） | **首轮完成** | 14 个文件已落盘；已补至 Apathy / Imprison、Maelstrom 等新内容，待全量校验 |
+| jpn（日本語） | **首轮完成** | 14 个文件已落盘；已补至 Apathy / Imprison、Maelstrom 等新内容，待全量校验 |
 
 ## 权威顺序（重要）
 

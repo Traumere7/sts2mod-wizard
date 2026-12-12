@@ -110,6 +110,8 @@
   "WIZARD-LIGHTNING_FALL.title": "落雷",
   "WIZARD-LIGHT_THE_LAMP.description": "{Block:diff()}[gold]ブロック[/gold]を得る。\n[gold]手札[/gold]のカード1枚を[gold]火花[/gold]に変化させる。",
   "WIZARD-LIGHT_THE_LAMP.title": "点灯",
+  "WIZARD-MAELSTROM.description": "順に[orange]炎[/orange]属性の{Damage:diff()}ダメージ、[aqua]雷[/aqua]属性の{Lightning:diff()}ダメージ、[blue]氷[/blue]属性の{Ice:diff()}ダメージを与える。\nすべての敵が持つ[gold]デバフ[/gold]1種類につき、このカードのコストが2{energyPrefix:energyIcons(1)}減少する。",
+  "WIZARD-MAELSTROM.title": "大渦",
   "WIZARD-MAGICAL_INDEX.description": "[gold]弱体[/gold]{VulnerablePower:diff()}、[gold]燃焼[/gold]{BurnPower:diff()}、[gold]麻痺[/gold]{ParalysisPower:diff()}、[gold]冷気[/gold]{ChillPower:diff()}を付与する。",
   "WIZARD-MAGICAL_INDEX.title": "禁書目録",
   "WIZARD-MAGIC_BLADE.description": "[blue]氷[/blue]属性の{Damage:diff()}ダメージを与える。\nこのカードに[gold]エンチャント[/gold]が付与されている場合、与えるダメージが{EnchantMultiplier:diff()}倍になる。",

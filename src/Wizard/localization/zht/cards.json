@@ -110,6 +110,8 @@
   "WIZARD-LIGHTNING_FALL.title": "降雷",
   "WIZARD-LIGHT_THE_LAMP.description": "獲得 {Block:diff()} 點[gold]格擋[/gold]。\n選擇 1 張[gold]手牌[/gold]轉化為[gold]火花[/gold]。",
   "WIZARD-LIGHT_THE_LAMP.title": "點燈",
+  "WIZARD-MAELSTROM.description": "依序造成 {Damage:diff()} 點[orange]火焰傷害[/orange]、{Lightning:diff()} 點[aqua]雷電傷害[/aqua]，然後 {Ice:diff()} 點[blue]寒冰傷害[/blue]。\n所有敵人每具有 1 種[gold]弱化效果[/gold]，此牌的耗能減少 2{energyPrefix:energyIcons(1)}。",
+  "WIZARD-MAELSTROM.title": "狂瀾",
   "WIZARD-MAGICAL_INDEX.description": "施加 {VulnerablePower:diff()} 層[gold]易傷[/gold]、{BurnPower:diff()} 層[gold]焚燒[/gold]、{ParalysisPower:diff()} 層[gold]麻痺[/gold]與 {ChillPower:diff()} 層[gold]寒冷[/gold]。",
   "WIZARD-MAGICAL_INDEX.title": "禁書目錄",
   "WIZARD-MAGIC_BLADE.description": "造成 {Damage:diff()} 點[blue]寒冰傷害[/blue]。\n若此牌帶有[gold]附魔[/gold]，則造成的傷害變為 {EnchantMultiplier:diff()} 倍。",
