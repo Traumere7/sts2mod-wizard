@@ -155,7 +155,7 @@
   "WIZARD-QUICKENING.title": "创生",
   "WIZARD-QUICK_CHANT.description": "在本回合获得{SpellPowerPower:diff()}点[purple]法术增益[/purple]。",
   "WIZARD-QUICK_CHANT.title": "快速咏唱",
-  "WIZARD-RAILGUN.description": "造成{Damage:diff()}点[aqua]雷电伤害[/aqua]。\n给予{DebuffStacks:diff()}层[gold]随机负面效果[/gold]。\n将这张牌的复制品加入所有其他玩家的[gold]抽牌堆[/gold]。",
+  "WIZARD-RAILGUN.description": "造成{Damage:diff()}点[aqua]雷电伤害[/aqua]。给予{DebuffStacks:diff()}层[gold]随机负面效果[/gold]。\n在所有其他玩家的[gold]抽牌堆[/gold]中加入此牌的复制品。",
   "WIZARD-RAILGUN.title": "超电磁炮",
   "WIZARD-RANDOM_DEBUFF.description": "候选效果：燃烧、麻痹、电流外溢、寒冷、冻结、易伤、虚弱。优先给予敌人未拥有的负面效果。",
   "WIZARD-RANDOM_DEBUFF.title": "随机负面效果",
