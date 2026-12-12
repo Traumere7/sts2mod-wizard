@@ -7226,3 +7226,51 @@ if (!props.IsPoweredAttack())   // Move 且 !Unpowered
 
 自检：0 编译错误；部署 pck `4A63C22E` / dll `BF06A723`；启动 22/22 补丁、无异常。
 待实机验证：有水蓝之心 + 远古残章时，遗物伤害稳定为 3 点（不再变成 4/5/…）。
+
+---
+
+## 87. 2026-12-12 新增两张多人专属卡 + 魔刃/狂澜 数值调整
+
+### 87.1 倾囊 `TakeItAll`（1 费 · 罕见 · 技能 · 队友单体 · MultiplayerOnly）
+
+design：`将2（3）张随机牌添加到一位其他玩家的手牌中。那些牌在下次打出前耗能减少1费。`
+
+- 卡池 = **目标玩家自己角色的卡池**：
+  `target.Character.CardPool.GetUnlockedCards(target.UnlockState, target.RunState.CardMultiplayerConstraint)`
+  → `CardFactory.GetDistinctForCombat(target, poolCards, 2, CombatCardGeneration)`；
+- 卡牌 owner = 目标 ⇒ `AddGeneratedCardsToCombat(..., PileType.Hand, **Owner**)`
+  自动进**目标的手牌**；
+- **creator 统一算打出者**（用户 2026-12-12 敲定）⇒ 打出者的催化/创世之柱响应，接收者不响应；
+- 每张生成牌 `EnergyCost.AddUntilPlayed(-1)`（下次打出前耗能 -1，0 费保底）；
+- **塞手牌不播特殊演出** ⇒ 不调 `CardCmd.PreviewCardPileAdd`。
+- 升级 2 → 3 张。
+
+### 87.2 超电磁炮 `Railgun`（0 费 · 稀有 · 攻击 · 单体敌人 · MultiplayerOnly）
+
+design：`造成8（10）点雷电伤害。给予1（2）层随机负面效果。将这张牌的复制品加入所有其他玩家的抽牌堆。消耗。`
+
+- 雷电伤害：`Move | SpellProps.For(Lightning)`；
+- 随机负面：复用 `RandomDebuff.Pick(target, Rng.Niche)` + `RandomDebuff.Apply(...)`
+  （与「孔雀之尾」同一套；优先目标还没有的种类）；
+- 复制品：对每个存活队友 `CreateCloneForPlayer(mate.Player)` —— **完整克隆**，
+  升级状态/附魔实例都原样保留（用户明确）；
+- 加入 **抽牌堆**（`PileType.Draw`，随机位置）+ `CardCmd.PreviewCardPileAdd(result, 2.2f)`
+  播飞牌动画（用户明确：抽牌堆要播、手牌不播）；
+- **creator = 打出者**（同 Largesse/GlimpseBeyond/Outrage）；
+- 自带「消耗」；升级 8→10、随机负面 1→2 层。
+
+### 87.3 魔刃 / 狂澜
+
+- 魔刃：伤害 5(6) → **7(8)**（有附魔时 ×3(5) 不变）。
+- 狂澜：费用 6 → **7**；每段伤害 10(13) → **7(11)**；
+  文案改为"所有敌人的每一种类负面效果使此牌的耗能减少 2"。
+
+### 87.4 其它
+
+- 新卡文案只加 zhs/eng（zht/jpn 回退英文，等本地化团队补）。
+- README 卡牌数 96（可抽池 90）。
+- 两张新卡 `MultiplayerConstraint => MultiplayerOnly`（单人局不进奖励/生成池）。
+
+自检：0 编译错误；部署 pck `15F47125` / dll `65DB469B`；启动 22/22 补丁、无异常、无缺失文案；
+pck 核验两张新卡图/文案在包内。
+待实机验证（需双人局）：倾囊给目标职业牌 + 减费；超电磁炮复制品带着升级/附魔进队友抽牌堆并播飞牌动画。

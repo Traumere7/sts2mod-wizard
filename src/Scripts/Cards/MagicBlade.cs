@@ -15,7 +15,7 @@ namespace Wizard.Scripts.Cards;
 
 /// <summary>
 /// 魔刃 / Magic Blade - 1 费 - 普通 - 攻击
-/// 造成 5(6) 点寒冰伤害。**如果这张牌有附魔，造成的伤害变为 3(5) 倍**。
+/// 造成 7(8) 点寒冰伤害。**如果这张牌有附魔，造成的伤害变为 3(5) 倍**。
 ///
 /// <para>
 /// ══════════════════════════════════════════════════════════════════
@@ -48,8 +48,8 @@ public class MagicBlade : WizardSpellCard
 {
     private const int Cost = 1;
 
-    /// <summary>基础寒冰伤害（升级 +1 → 6）。</summary>
-    private const decimal BaseDamage = 5m;
+    /// <summary>基础寒冰伤害（升级 +1 → 8）。</summary>
+    private const decimal BaseDamage = 7m;
 
     /// <summary>有附魔时的伤害倍率（升级 +2 → 5）。</summary>
     private const decimal EnchantMultiplier = 3m;

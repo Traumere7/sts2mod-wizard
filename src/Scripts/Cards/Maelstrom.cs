@@ -56,12 +56,12 @@ namespace Wizard.Scripts.Cards;
 [Pool(typeof(WizardCardPool))]
 public class Maelstrom : WizardSpellCard
 {
-    private const int Cost = 6;
+    private const int Cost = 7;
 
-    /// <summary>每段基础伤害（升级 +3 → 13）。</summary>
-    private const decimal BaseDamage = 10m;
+    /// <summary>每段基础伤害（升级 +4 → 11）。</summary>
+    private const decimal BaseDamage = 7m;
 
-    private const decimal DamageUpgrade = 3m;
+    private const decimal DamageUpgrade = 4m;
 
     /// <summary>每种负面效果减少的费用。</summary>
     private const decimal CostReductionPerDebuffKind = 2m;
