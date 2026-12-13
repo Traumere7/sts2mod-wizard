@@ -16,7 +16,7 @@ namespace Wizard.Scripts.Cards;
 
 /// <summary>
 /// 雷光 - 2 费 - 攻击 - 罕见
-/// 造成 8(10) 点雷电伤害，给予 1(2) 层麻痹，给予 1 层电流外溢。
+/// 造成 9(11) 点雷电伤害，给予 1(2) 层麻痹，给予 1 层电流外溢。
 ///
 /// <para>
 /// <b>演出</b>：命中时借用原版故障机器人「闪电球<b>激发</b>」的打击特效 + 音效
@@ -36,7 +36,7 @@ public class LightningBolt : WizardSpellCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(8m, ValueProp.Move | SpellProps.For(School)),
+        new DamageVar(9m, ValueProp.Move | SpellProps.For(School)),
         new PowerVar<ParalysisPower>(1m),
         new PowerVar<CurrentOverflowPower>(1m),
     ];

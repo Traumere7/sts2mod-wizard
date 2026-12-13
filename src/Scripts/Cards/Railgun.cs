@@ -18,7 +18,7 @@ namespace Wizard.Scripts.Cards;
 
 /// <summary>
 /// 超电磁炮 / Railgun - 0 费 - 稀有 - 攻击（多人专属）
-/// 造成 8(10) 点雷电伤害。给予 1(2) 层随机负面效果。
+/// 造成 7(9) 点雷电伤害。给予 1(2) 层随机负面效果。
 /// 将这张牌的复制品加入**所有其他玩家**的抽牌堆（**排除打出者自己**）。消耗。
 ///
 /// <para>
@@ -46,7 +46,7 @@ public class Railgun : WizardSpellCard
     private const int Cost = 0;
 
     /// <summary>基础雷电伤害（升级 +2 → 10）。</summary>
-    private const decimal BaseDamage = 8m;
+    private const decimal BaseDamage = 7m;
 
     private const decimal DamageUpgrade = 2m;
 

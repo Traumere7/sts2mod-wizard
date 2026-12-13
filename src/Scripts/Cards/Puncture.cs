@@ -15,7 +15,7 @@ namespace Wizard.Scripts.Cards;
 
 /// <summary>
 /// 击穿 - 1 费 - 攻击 - 罕见
-/// 去除敌人身上的所有格挡值。造成 7(9) 点雷电伤害，给予 1(2) 层易伤。
+/// 去除敌人身上的所有格挡值。造成 8(10) 点雷电伤害，给予 1(2) 层易伤。
 ///
 /// <para>
 /// <b>「去除所有格挡」照抄原版「暴露」<c>Expose</c>：</b>
@@ -58,7 +58,7 @@ public class Puncture : WizardSpellCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(7m, ValueProp.Move | SpellProps.For(School)),
+        new DamageVar(8m, ValueProp.Move | SpellProps.For(School)),
         new PowerVar<VulnerablePower>(1m),
     ];
 

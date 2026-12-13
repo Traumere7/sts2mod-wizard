@@ -7335,3 +7335,22 @@ foreach (Creature teammate in combatState.GetTeammatesOf(Owner.Creature)
 
 自检：0 编译错误；部署 pck `3AE13449` / dll `DB572C3D`；启动 22/22 补丁、无异常。
 待实机验证：双人局打出超电磁炮，只有队友抽牌堆多出复制品，打出者自己不会。
+
+---
+
+## 90. 2026-12-13 design.md 数值微调（6 处）
+
+| 卡 | 旧 | 新 | 改动 |
+|---|---|---|---|
+| 决心 `Determination` | 灼伤加入**抽牌堆** | 加入**弃牌堆** | `PileType.Draw` → `PileType.Discard`；zhs/eng 文案同步 |
+| 屏蔽 `Screen` | 格挡 7(10) | 7(9) | 升级 +3 → +2 |
+| 雷光 `LightningBolt` | 8(10) 雷电 | 9(11) | `DamageVar(8)` → 9（升级仍 +2） |
+| 击穿 `Puncture` | 7(9) 雷电 | 8(10) | `DamageVar(7)` → 8（升级仍 +2） |
+| 白夜 `WhiteNight` | 虚弱 2(3)、寒冷 2(3) | 1(2)、1(2) | 两个 `PowerVar` 基础值 2 → 1（升级仍 +1） |
+| 超电磁炮 `Railgun` | 8(10) 雷电 | 7(9) | `BaseDamage` 8 → 7（升级仍 +2） |
+
+- 卡面数字都走 DynamicVar，**无需改 loc**（决心除外：抽牌堆→弃牌堆，zhs/eng 已改；
+  zht/jpn 的旧文案等本地化团队同步）。
+- 同步了 6 个文件的类注释数值。
+
+自检：0 编译错误；部署 pck `6A1AEA7F` / dll `7656073F`；启动 22/22 补丁、无异常、无缺失文案。

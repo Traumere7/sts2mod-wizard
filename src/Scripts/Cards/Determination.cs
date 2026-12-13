@@ -20,13 +20,13 @@ namespace Wizard.Scripts.Cards;
 
 /// <summary>
 /// 决心 / Determination - 0 费 - 技能 - 罕见
-/// 获得 3(4) 费。给予自身 2 层燃烧。将 1 张灼伤加入你的抽牌堆。
+/// 获得 3(4) 费。给予自身 2 层燃烧。将 1 张灼伤加入你的弃牌堆。
 ///
 /// <para>
 /// ⚠️ <b>2026-10-21 整张重做</b>（design.md:44）。旧版是
 /// "给予自身 1 层易伤、1 层脆弱、3 层燃烧。获得 3(4) 费。"
 /// 新版<b>去掉了易伤与脆弱</b>、燃烧 3 → <b>2</b> 层、
-/// 并新增"把 1 张灼伤放进抽牌堆"。
+/// 并新增"把 1 张灼伤放进弃牌堆"。
 /// </para>
 ///
 /// <para>
@@ -136,14 +136,14 @@ public class Determination : WizardCardModel
         // 演出（G01）：给自己上燃烧时，脚下也燃起一圈地火 —— 原版「燃烧」的 NGroundFireVfx。
         WizardVfx.GroundFire(self);
 
-        // ③ 把 1 张「灼伤」（原版状态牌）加入抽牌堆。
+        // ③ 把 1 张「灼伤」（原版状态牌）加入**弃牌堆**。
         for (int i = 0; i < BurnCards; i++)
         {
             CardModel burnCard = combatState.CreateCard<BurnCard>(Owner);
 
             CardCmd.PreviewCardPileAdd(
                 await CardPileCmd.AddGeneratedCardToCombat(
-                    burnCard, PileType.Draw, Owner));
+                    burnCard, PileType.Discard, Owner));
         }
 
         await Cmd.Wait(0.5f);

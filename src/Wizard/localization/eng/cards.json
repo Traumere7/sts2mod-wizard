@@ -48,7 +48,7 @@
   "WIZARD-DARK_MYSTICISM.title": "Dark Mysticism",
   "WIZARD-DEFEND_WIZARD.description": "Gain {Block:diff()} [gold]Block[/gold].",
   "WIZARD-DEFEND_WIZARD.title": "Defend",
-  "WIZARD-DETERMINATION.description": "Gain {Energy:energyIcons()}.\nApply {BurnPower:diff()} [gold]Burn[/gold] to yourself.\nAdd 1 [gold]Burn[/gold] to your [gold]Draw Pile[/gold].",
+  "WIZARD-DETERMINATION.description": "Gain {Energy:energyIcons()}.\nApply {BurnPower:diff()} [gold]Burn[/gold] to yourself.\nAdd 1 [gold]Burn[/gold] to your [gold]Discard Pile[/gold].",
   "WIZARD-DETERMINATION.title": "Determination",
   "WIZARD-DISPLACE.description": "Remove half your [gold]Block[/gold].\nFor every {PerBlock:diff()} Block removed, gain 1 [purple]Spell Power[/purple].",
   "WIZARD-DISPLACE.title": "Displace",

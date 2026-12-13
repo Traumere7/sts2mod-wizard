@@ -14,7 +14,7 @@ namespace Wizard.Scripts.Cards;
 
 /// <summary>
 /// 屏蔽 - 1 费 - 技能 - 普通
-/// 获得 7(10) 点格挡。给予所有敌人 1(2) 层电流外溢。
+/// 获得 7(9) 点格挡。给予所有敌人 1(2) 层电流外溢。
 ///
 /// <para>
 /// <b>电流外溢挂在"被打的敌人"身上</b>（对照本 mod 的「雷光」<see cref="LightningBolt"/>：
@@ -94,7 +94,7 @@ public class Screen : WizardCardModel
     protected override void OnUpgrade()
     {
         // 7 → 10 格挡；1 → 2 层电流外溢
-        DynamicVars.Block.UpgradeValueBy(3m);
+        DynamicVars.Block.UpgradeValueBy(2m);
         DynamicVars[OverflowKey].UpgradeValueBy(1m);
     }
 }

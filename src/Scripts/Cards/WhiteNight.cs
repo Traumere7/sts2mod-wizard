@@ -16,7 +16,7 @@ namespace Wizard.Scripts.Cards;
 
 /// <summary>
 /// 白夜 / WhiteNight - 1 费 - 罕见 - 攻击
-/// 造成 11(14) 点寒冰伤害。如果敌人有燃烧，则给予 2(3) 层虚弱和 2(3) 层寒冷。
+/// 造成 11(14) 点寒冰伤害。如果敌人有燃烧，则给予 1(2) 层虚弱和 1(2) 层寒冷。
 ///
 /// <para>
 /// 2026-11-26 改版（design.md）：原来"有燃烧再打一段"改为"有燃烧就上虚弱 + 寒冷"。
@@ -48,8 +48,8 @@ public class WhiteNight : WizardSpellCard
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(11m, ValueProp.Move | SpellProps.For(School)),
-        new PowerVar<WeakPower>(2m),
-        new PowerVar<ChillPower>(2m),
+        new PowerVar<WeakPower>(1m),
+        new PowerVar<ChillPower>(1m),
     ];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
