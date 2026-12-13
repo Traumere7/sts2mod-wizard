@@ -19,7 +19,7 @@ namespace Wizard.Scripts.Cards;
 /// <summary>
 /// 超电磁炮 / Railgun - 0 费 - 稀有 - 攻击（多人专属）
 /// 造成 8(10) 点雷电伤害。给予 1(2) 层随机负面效果。
-/// 将这张牌的复制品加入**所有其他玩家**的抽牌堆。消耗。
+/// 将这张牌的复制品加入**所有其他玩家**的抽牌堆（**排除打出者自己**）。消耗。
 ///
 /// <para>
 /// ══════════════════════════════════════════════════════════════════
@@ -110,10 +110,15 @@ public class Railgun : WizardSpellCard
             Owner.Creature,
             this);
 
-        // ③ 把这张牌的完整复制品塞进所有其他玩家的抽牌堆（播飞牌动画）。
+        // ③ 把这张牌的完整复制品塞进**其他**玩家的抽牌堆（排除打出者自己，播飞牌动画）。
+        //
+        // ⚠️ 2026-12-13 修：`CombatState.GetTeammatesOf(creature)` 的实现是
+        // `GetCreaturesOnSide(creature.Side)` —— **包含自己**（原版 BladeSymphony /
+        // GlimpseBeyond / Outrage 因此也会给自己）。本牌卡面写的是"其他所有玩家"，
+        // 必须显式排除打出者。
         foreach (Creature teammate in combatState
                      .GetTeammatesOf(Owner.Creature)
-                     .Where(c => c.IsAlive && c.IsPlayer))
+                     .Where(c => c.IsAlive && c.IsPlayer && !ReferenceEquals(c, Owner.Creature)))
         {
             Player mate = teammate.Player!;
             CardModel copy = CreateCloneForPlayer(mate);

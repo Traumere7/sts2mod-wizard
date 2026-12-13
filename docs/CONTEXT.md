@@ -7313,3 +7313,25 @@ pck 核验两张新卡图/文案在包内。
 - 水银对「倾囊」生成的牌会响应（creator = 打出者），但受水银每回合名额限制；
 - 超电磁炮复制品是完整克隆，升级/附魔（含迅速）原样保留；
   `EnchantInternal` 不会重跑 `OnEnchant`，不会二次加成。
+
+---
+
+## 89. 2026-12-13 修复：超电磁炮给自己也塞了复制品
+
+**现象**（多人实机反馈）：「超电磁炮」卡面写"加入**所有其他玩家**的抽牌堆"，
+实际却给包括打出者在内的所有玩家都加了一份。
+
+**根因**：`CombatState.GetTeammatesOf(creature)` 的实现是
+`GetCreaturesOnSide(creature.Side)` —— **包含自己**。
+（原版 BladeSymphony / GlimpseBeyond / Outrage 用同一 API，因此它们连自己也算，
+但那几张牌的文案本就写"所有玩家/队友"，与本牌"其他玩家"不同。）
+
+**修法**：复制循环显式排除打出者：
+
+```csharp
+foreach (Creature teammate in combatState.GetTeammatesOf(Owner.Creature)
+             .Where(c => c.IsAlive && c.IsPlayer && !ReferenceEquals(c, Owner.Creature)))
+```
+
+自检：0 编译错误；部署 pck `3AE13449` / dll `DB572C3D`；启动 22/22 补丁、无异常。
+待实机验证：双人局打出超电磁炮，只有队友抽牌堆多出复制品，打出者自己不会。
