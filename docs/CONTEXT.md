@@ -7354,3 +7354,33 @@ foreach (Creature teammate in combatState.GetTeammatesOf(Owner.Creature)
 - 同步了 6 个文件的类注释数值。
 
 自检：0 编译错误；部署 pck `6A1AEA7F` / dll `7656073F`；启动 22/22 补丁、无异常、无缺失文案。
+
+---
+
+## 91. 2026-12-13 发布 v0.7.0（超电磁炮修复）
+
+### 91.1 产物
+
+| 项 | 值 |
+|---|---|
+| 版本 | `src/Wizard.json` → `0.7.0` |
+| `Wizard.dll` | MD5 `E8629D1C`（402,432 B） |
+| `Wizard.pck` | MD5 `6A7B3ECF`（190,577,924 B） |
+| `Wizard.json` | MD5 `8F58E238` |
+| `WizardAlt.pck` | MD5 `0E2B7376`（沿用，随条目上传） |
+| 工坊 | item 3807136195，21:19 更新，file_size 328,284,811 B（≈313.1 MB，含 B 包） |
+| 简介 | **7,890 B** / 8000 |
+| GitHub Release | v0.7.0（zip 仅 dll/json/pck） |
+
+### 91.2 简介改动
+
+- **只**在「问题修复」追加一条（中英）：
+  `修复了「超电磁炮」会给打出者自己也加入复制品的问题。`
+- 按要求**不写**平衡性调整。
+- 为控字数删掉最旧的 1 对平衡条目（伟大法袍）。
+- 备份：`WizardWorkspace/workshop.json.v070`
+
+### 91.3 版本内容
+
+- 超电磁炮复制循环显式排除打出者（§89）；
+- 同时包含 §90 的 6 处 design 数值微调（简介未提及）。
