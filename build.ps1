@@ -406,6 +406,22 @@ if ($altSkipReason -ne $null) {
         $altSize = [math]::Round($altInfo.Length / 1MB, 1)
         Write-Host "  WizardAlt.pck 生成并部署成功（$altSize MB，MD5 $($altSrcHash.Substring(0,8))）" -ForegroundColor Green
         Write-Host '  （是否启用由游戏内设置项「使用替换美术」决定；勾选后需重启游戏）' -ForegroundColor DarkGray
+
+        # ⚠️⚠️ 2026-12-13 修：**必须**把新的 B 包同步到发布内容目录。
+        # 之前发布流程只用 `-SkipAltArt` 构建、且只复制 dll/pck/json 到 $UploaderDir，
+        # 于是工坊条目的 WizardAlt.pck 停留在 11/26 的旧包，之后新增/改名的卡
+        # （Apathy / Ember / Displace / Crystallize / LightTheLamp / Maelstrom / TakeItAll）
+        # 在 B 版下全部回退成 A 版卡图（用户实机发现「无动于衷」卡图不对）。
+        if (Test-Path $UploaderDir) {
+            $uploaderAlt = Join-Path $UploaderDir 'WizardAlt.pck'
+            Copy-Item $AltPckOut $uploaderAlt -Force
+            $uploaderAltHash = if (Test-Path $uploaderAlt) { (Get-FileHash $uploaderAlt -Algorithm MD5).Hash } else { '' }
+            if ($uploaderAltHash -eq $altSrcHash) {
+                Write-Host "  ✔ 已同步 B 包到发布内容目录：$uploaderAlt" -ForegroundColor Green
+            } else {
+                Write-Host "  ⚠ B 包同步到发布内容目录失败（$uploaderAltHash vs $altSrcHash）" -ForegroundColor Yellow
+            }
+        }
     }
 }
 

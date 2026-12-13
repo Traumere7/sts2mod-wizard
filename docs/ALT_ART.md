@@ -102,6 +102,13 @@ cd D:\Downloads\ModUploader-win-x64
 .\ModUploader.exe upload -w .\WizardWorkspace
 ```
 
+⚠️ **2026-12-13 踩坑：`-SkipAltArt` 发布 = 工坊 B 包一直是旧的。**
+   只复制 dll/pck/json、不重建也不覆盖 `content\WizardAlt.pck` 时，工坊条目的 B 包会停在旧版本：
+   之后新增/改名的卡（Apathy / Ember / Displace / Crystallize / LightTheLamp / Maelstrom / TakeItAll）
+   在 B 版下会静默回退成 A 版卡图。现在 `build.ps1` 在出 B 包的同一轮会**自动把 `WizardAlt.pck` 同步到
+   `$UploaderDir`**（`-SkipAltArt` 时不会），发布前请确认构建日志里有
+   `✔ 已同步 B 包到发布内容目录`。
+
 ⚠️ **每次更新都必须把 `WizardAlt.pck` 继续放在 `content\` 里**：
 Steam 用新内容替换条目的文件清单，漏传一次订阅者的 B 包就会被移除。
 ⚠️ 条目总大小 ≈ 295 MB（`Wizard.pck` 172 MB + `WizardAlt.pck` 131 MB）。

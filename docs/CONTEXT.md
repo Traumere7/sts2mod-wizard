@@ -7384,3 +7384,38 @@ foreach (Creature teammate in combatState.GetTeammatesOf(Owner.Creature)
 
 - 超电磁炮复制循环显式排除打出者（§89）；
 - 同时包含 §90 的 6 处 design 数值微调（简介未提及）。
+
+---
+
+## 92. 2026-12-13 B 版美术：工坊的 WizardAlt.pck 陈旧导致新卡回退 A 版
+
+**现象**（用户报告）：B 版美术下只有「无动于衷」卡图回退成 A 版；
+`art_alt/Wizard/images/cards/Apathy.png` 与 `.import` 都在、`.godot/imported` 里也有 ctex。
+
+**根因**：不是卡图丢失，而是**工坊条目里的 `WizardAlt.pck` 陈旧**。
+
+| 位置 | 大小 / MD5 | 时间 |
+|---|---|---|
+| 上传器 `content\WizardAlt.pck`（= 工坊内容） | 137,304,004 B / `0E2B7376` | 11/26 19:34 |
+| 本次重建的 `build\WizardAlt.pck` | 143,363,044 B / `2E189F15` | 12/13 |
+
+- `art_alt` 一共 51 张 B 版卡图；
+- 旧 B 包缺 **7 张**：`Apathy / Crystallize / Displace / Ember / LightTheLamp / Maelstrom / TakeItAll`
+  （都是 11/26 之后新增或改名的卡）；
+- 新 B 包缺 0 张。
+
+原因：11/26 之后所有发布构建都带 `-SkipAltArt`（跳过 B 包重建），而发布步骤只把
+`Wizard.dll / Wizard.pck / Wizard.json` 复制进 `content\`，**从未覆盖 `content\WizardAlt.pck`**
+⇒ 工坊一直分发 11/26 的旧 B 包 ⇒ 新卡在 B 版下找不到 `res://Wizard/images/cards/<Name>.png`，
+只能回退到主 pck 的 A 版卡图（旧卡图都正常，所以看起来"只有这张不对"）。
+
+**修法**：
+
+1. 完整重建 B 包（`build.ps1` 不加 `-SkipAltArt`）→ `2E189F15`，51/51 覆盖；
+2. 把新 B 包复制进 `WizardWorkspace\content\` 并重新上传 v0.7.0 条目；
+   线上 `file_size` 328,284,811 → **334,343,851 B**（+6,059,040 B，正好是 B 包增量）；
+3. **流程加固**：`build.ps1` 出 B 包后自动同步到 `$UploaderDir`（`-SkipAltArt` 时不动作），
+   日志出现 `✔ 已同步 B 包到发布内容目录` 才算发布就绪；`docs/ALT_ART.md` 已补这条坑。
+
+自检：完整构建 0 错误；本地部署 dll `50041A86` / pck `E23B680F` / alt `2E189F15`；
+工坊条目已重新上传（23:57），file_size 334,343,851 B。
