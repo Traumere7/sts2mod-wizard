@@ -7481,3 +7481,21 @@ foreach (Creature teammate in combatState.GetTeammatesOf(Owner.Creature)
  - 入口建议：最后选项持证走 `ActChangeSynchronizer.SetLocalPlayerReady()` → `EnterNextAct` 判 `VictoryRoom(TheArchitect)+全员持证+无 Backroom` → append Backroom 并 EnterAct(3)；
    Act4 Death 后同路径 `State.Act is Backroom` → `RunManager.WinRun()`（单人同一条路，需实机）。
  - 待定：本回合边界、Doormaker 显示名范围、Boss 奖励内容、模仿只计正向、临时力量到期、Artifact 计数等（报告 §7.8 7 条）。
+
+---
+
+## 95. 2026-12-18 ACT IV 工程路线规划 + 英文名/素材落位
+
+- 产出 **`docs/ACT4_IMPLEMENTATION_PLAN.md`**：命名冻结、目标架构、里程碑 M0–M6、M1 最小核心任务清单、风险登记。
+- **命名冻结（来自用户美术素材/art prompt）**：`VariantDemiseBoss`（`WIZARD-VARIANT_DEMISE_BOSS`）
+  → 地图 `src/Wizard/images/map/placeholder/wizard-variant_demise_boss_icon.png`（352×300）+
+  顶栏/历史 `src/Wizard/images/ui/run_history/wizard-variant_demise_boss.png`（88×88）；
+  三只怪 `VariantSlaughter` / `VariantOblivion` / `VariantDemise`；遗物 `ThePass`（`the_pass.png`）；Act `Backroom`。
+- 已把 `art/wizard-variant_demise_boss_icon.png`、`art/wizard-variant_demise_boss.png` 抄进正确路径；
+  缺的 `_outline` 用 alpha 剪影生成占位（`…_icon_outline.png` 352×300、`…_outline.png` 88×88）。
+- **用户新口径**（见 CONTEXT 94/规划 §3）：锁血每 side turn 重置、但「不死」X>0 的锁 1 血持续；
+  模仿只计正向、临时力量也触发且不回扣；标准 Boss 房奖励；Doormaker 显示名全改占位名；
+  13 状态池按新清单；Artifact 不落地不计、玩家给自身不计；**Doormaker 不上顶栏小图标，顶栏只显示 VariantDemiseBoss**。
+- 路线：**M1 最小核心竖切**（事件+通行证 → 建筑师持证分流 → 隐藏 Backroom/5 节点地图/双 Boss（占位遭遇）→ 入幕回血 → WinRun）
+  先走通；再 M2 精英战（杀戮+遗忘）→ M3 最终 Boss（死亡）→ M4 Doormaker 移植 → M5 UI/奖励/图标 → M6 回归发布。
+- 本轮只做 M0 的素材落位 + 规划；**未开始 M1 代码**。
