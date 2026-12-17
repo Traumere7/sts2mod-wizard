@@ -7419,3 +7419,32 @@ foreach (Creature teammate in combatState.GetTeammatesOf(Owner.Creature)
 
 自检：完整构建 0 错误；本地部署 dll `50041A86` / pck `E23B680F` / alt `2E189F15`；
 工坊条目已重新上传（23:57），file_size 334,343,851 B。
+
+---
+
+## 93. 2026-12-18 ACT IV 规划可行性调研
+
+用户把「新内容：ACT IV」写进 `docs/design.md`（工作区，未提交），要求先做全面可行性调研。
+产出：**`docs/ACT4_FEASIBILITY.md`**（详细报告，含各点源码索引）。要点：
+
+- **流程**：BaseLib `CustomActModel` 可做自定义幕+自定义 `ActMap`，但 `CustomActModel(4)`（Index=3）会进普通选幕
+  ⇒ 用 Index=-1 的隐藏幕，满足条件时运行时 append 到 `RunState.Acts` 再 `EnterAct(3)`；
+  `EnterAct` 不重新 GenerateRooms，要自己先准备 RoomSet/GenerateRooms；固定线性 `ActMap` 自己写
+  （BlitzActMap 式单列；最后 Boss 要放在 `BossMapPoint`，第一场「领袖」若是真 Boss 还需 patch `CreateRoom`/图标）。
+- **建筑师**：原版是**事件** `TheArchitect`（不是 Boss），最后选项回调私有 `WinRun`。在此按持通行证分流最自然；
+  ⚠️ 不能在事件选项任务里直接 await `EnterAct`（`EventRoom.Exit → AwaitPendingOptionTasks` 会自锁），要延迟到下一帧。
+- **旧门扉缔造者 = Doormaker**：v0.105.0 beta / v0.107.1 被删；本地三棵反编译树+archive 都无旧战斗代码/资源
+  （只剩 run_history 图标与迁移注释 `MONSTER.DOOR`）。**必须拿旧构建才能"不做机制修改"地移植**，且它有多个重做版本要锁定。
+- **回血**：源码找不到入幕自动回血（`RunManager.EnterAct`/`AfterActEntered` 无 Heal）→ 设计前提需确认，否则自己显式回血。
+- **前置事件**：原版事件池无优先级；`WAR_HISTORIAN_REPY` 是 LanternKey 任务牌经 `ModifyNextEvent` 强制召出
+  ⇒ Harmony postfix `Hook.ModifyNextEvent` 在 Act3+单人+未访问+结果不是 WarHistorian 时换自定义事件；多人必须显式
+  `Players.Count==1`（IsShared=false 不是多人排除！现有 OceanUnknown/RulesHorror 注释的假设不准确）。
+  四选项锁定=`OnChosen==null`；随机移除 5 筛 `IsRemovable`；LoseMaxHp；梦魇=mod `WIZARD-NIGHTMARE`（非原版 Nightmare=夜魇）；
+  随机遗物 `PullNextRelicFromFront(Owner, Rng)`；通行证=Event 稀有度无效果遗物（素材在，缺图集/tres/loc/代码）。
+- **三只异变体**：杀戮最简单；遗忘的「褪色」需自定义 Affliction（BaseLib 无 CustomAfflictionModel，引擎 ModelDb 自动注册 POC）
+  或兜底 `ExhaustOnNextPlay`；死亡=最复杂（阈值用 `ModifyHpLostAfterOsty*`、状态置位放 AfterCurrentHpChanged/AfterDamageReceived；
+  X/Y 用 Amount 偏移+DisplayAmount（Apply 0 no-op、Data 会在 clone 丢）；要处理重入、敌方回合内 SetMoveImmediate 被 Roll 跳过；
+  **`SpellPowerPower` 缺 AllowNegative→需先加**；13 状态牌硬编码 StatusCardPool 13 类（运行时池被 mod Amnesia 变 14）；
+  失忆同名两版要确认）。
+- 报告中列出 14 条待策划确认口径（回血、门扉旧版来源、第一场是否真 Boss、阈值边界、Y 多层、X 生成口径、
+  模仿累计、永久、褪色/失忆、多人等）。
