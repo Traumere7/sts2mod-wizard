@@ -7448,3 +7448,36 @@ foreach (Creature teammate in combatState.GetTeammatesOf(Owner.Creature)
   失忆同名两版要确认）。
 - 报告中列出 14 条待策划确认口径（回血、门扉旧版来源、第一场是否真 Boss、阈值边界、Y 多层、X 生成口径、
   模仿累计、永久、褪色/失忆、多人等）。
+
+---
+
+## 94. 2026-12-18 ACT IV 调研第二轮：Doormaker 快照 + 口径回填
+
+用户答复了第一轮问题并给出 Doormaker 快照来源；报告续写 **`docs/ACT4_FEASIBILITY.md` §7**（顶部加了「以 §7 为准」提示）。要点：
+
+- **Doormaker 快照**：创意工坊 `3747565151`（门扉Mod，作者 万恶的捣蛋猫，1.0.0，说明“V0.103”）。
+  已归档原包到 `reference/archive/doormaker-mod/source/`，解包到 `reference/archive/doormaker-mod/`，
+  反编译到 `reference/decompiled/DoormakerMod/`。
+  - `Doormaker`（HP 489/A8 512；开门前 999999999 血 + 无限符号；DRAMATIC_OPEN→HUNGER→SCRUTINY→GRASP 循环；伤害 30/35、24/26、10/11×2；力量 +3/+4）
+  - `DoormakerBoss`（Boss 房；BossNodePath 图标；BGM act3_boss_queen）；
+  - `HungerPower`→给攻击/技能牌挂 `Devoured`(附加消耗)；`ScrutinyPower` 禁止额外抽牌；`GraspPower`→给所有牌挂 `Weighted`(打出失能)；
+    `Devoured`/`Weighted` 两个 Affliction + overlay/shader；4 张怪物图、3 个 Power 图标、地图 boss 图标等全在包里。
+  - 0.115 需改：`AfterDeath` 多一个 `CardModel? source` 参数；其余所用 API 均在；旧 enum cast 数值都对得上；
+    不要移植 GloryDoormakerPatch/ModEntry；改 BaseLib CustomMonster/CustomEncounter 注册、资源路径改 `res://Wizard/...`、loc 重挂。
+- **入幕回血** 找到源码：`AncientEventModel.BeforeEventStarted` → `amount = MaxHp - CurrentHp; if HasAscension(WearyTraveler) amount *= 0.8m; CreatureCmd.Heal(..., playAnim:false)`。
+  第 4 幕没有先古之民也要照同一公式给**每个玩家**回一次。
+- **真 Boss 房 + 图标 + Boss 奖励**：用原版 **双 Boss** 通道 `ActMap.SecondBossMapPoint` / `ActModel.SecondBossEncounter` / `SetSecondBossEncounter`：
+  Doormaker 放 BossMapPoint，Death 放 SecondBossMapPoint；`NMapScreen` 会画两个 NBossMapPoint（用 encounter 的 BossNodePath 图标），
+  `NRewardsScreen` 第一 Boss 后 `ProceedFromTerminalRewardsScreen` 回地图、第二 Boss 后才 SetLocalPlayerReady；`CombatManager` 只认 SecondBossMapPoint 记 WinTime。
+  ⚠️ 地图像素布局：`NMapScreen.SetMap` 把两 Boss 点写死在最顶（-1980/-2280）；本设计 Boss 在中间 → 要在 Backroom 的 SetMap 后 patch 重排坐标/线。
+  ⚠️ `RewardsSet.WithRewardsFromRoom` 对最后一幕 Boss 抑制奖励 → 要给 Doormaker 奖励需补 patch（标准 Boss 房奖励=金+药水判定+3卡，不含遗物）。
+- **阈值锁血**：SkulkingColony 的 20/回合上限就是 `HardenedShellPower`（`ModifyHpLostBeforeOstyLate` 截断 + AfterDamageReceived 累加 + BeforeSideTurnStart 清零）。
+  死亡=动态阈值版：返回 `Math.Min(amount, CurrentHp - 阈值)`，本回合锁血；阶段 latch 不回流；下一回合切阶段；边界按 `<=`（HP≤592→二阶段；≤296→三阶段）。
+  Y 伤害 = `Move|Unpowered` + dealer null（可格挡；Vulnerable/Thorns/FlameBarrier 都只认 IsPoweredAttack，不吃）。
+- **口径回填**：Y=抓层数，Y+=层数后立刻打一次新 Y；杀戮同样「玩家给负面事件后 +1 力量」；X 只算玩家自己生成（怪塞的不算）、Ethereal 消耗也算；
+  模仿整场共池（Strength+SpellPower，mod 的）；遗忘每回合 6 张 0–5 循环；失忆用 WIZARD-AMNESIA；
+  13 状态 = Beckon,Burn,Dazed,Debris,Infection,Sadness,Slimed,Soot,Toxic,Void,Wither,Wound + WIZARD-AMNESIA（**去掉 FRANTIC_ESCAPE**）；
+  **多人不排除**（IsShared=false → 每人自由选；撤销上轮 Players.Count==1 的建议）；第4幕门槛 = **全员持 ThePass**；
+ - 入口建议：最后选项持证走 `ActChangeSynchronizer.SetLocalPlayerReady()` → `EnterNextAct` 判 `VictoryRoom(TheArchitect)+全员持证+无 Backroom` → append Backroom 并 EnterAct(3)；
+   Act4 Death 后同路径 `State.Act is Backroom` → `RunManager.WinRun()`（单人同一条路，需实机）。
+ - 待定：本回合边界、Doormaker 显示名范围、Boss 奖励内容、模仿只计正向、临时力量到期、Artifact 计数等（报告 §7.8 7 条）。

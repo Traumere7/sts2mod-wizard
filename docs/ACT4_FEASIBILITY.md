@@ -1,6 +1,8 @@
 # ACT IV 可行性调研
 
 > 对象：`docs/design.md` 末尾「新内容：ACT IV」（2026-12-18 工作区版）
+> ⚠️ **第二轮更新（2026-12-18）**：用户已答复多项口径并给出 Doormaker 快照来源，见文末 **§7**。与 §0–§6 冲突处，以 §7 为准（尤其：前置事件**不排除多人**、Doormaker 旧代码已找到、入幕回血已找到源码依据、锁血/双 Boss 方案有变动）。
+>
 > 依据：原版 **v0.115.0** 反编译树 `reference/decompiled/game`、**BaseLib 3.4.9** 反编译树
 > `reference/decompiled/BaseLib`、旧版本树 `game-2026-11-13` / `game-2026-09-19`、`reference/archive`。
 > 纯调研，未改任何设计/源码。结论用词：**可行** / **可行（需小 patch）** / **高风险** / **当前资料下不可行**。
@@ -334,3 +336,164 @@ HP 888/909（阈值 592/606、296/303）。设计含 4 组能力，**可行但�
 - 状态牌：`.../Models.CardPools/StatusCardPool.cs` 18-36；`.../Models.Cards/Amnesia.cs`（原版）vs `src/Scripts/Cards/Amnesia.cs`（mod）；`.../Models.Afflictions/*`；`.../Models/AfflictionModel.cs` 190-247；`.../Commands/CardCmd.cs` 626-724；`.../Entities.Cards/CardModel.cs` 665-676（ExhaustOnNextPlay）、2292-2304（GetResultLocationForCardPlay）。
 - BaseLib：`reference/decompiled/BaseLib/BaseLib.Abstracts/CustomActModel.cs`、`CustomEventModel.cs`、`CustomMonsterModel.cs`、`CustomEncounterModel.cs`、`CustomRelicModel.cs`、`CustomRestSiteOption.cs`；`Baselib.Patches.Content/AddActContent.cs`；`Baselib.Patches.Content/ModelDbCustomActsPatch.cs`；`Baselib.Patches.Content/CustomContentDictionary.cs`。
 - 旧 Doormaker 线索：`.../Saves.Migrations.SerializableRuns/SerializableRunV15ToV16.cs:10`、`SharedMigrationHelper.cs:16`、`CombatState.cs:262`、`reference/archive/game-recovery/localization/eng/patch_notes/2026_06_18.md` / `2026_05_07.md`、`reference/archive/sts2-pck-files-2026-11-13.txt`（`doormaker_boss*.png`）。
+
+---
+
+## 7. 第二轮（2026-12-18）：口径回填 + Doormaker 快照调研
+
+### 7.1 用户答复回填（取代 §4 的对应问题）
+
+| 项 | 用户答复 | 落地含义 |
+|---|---|---|
+| Doormaker 来源 | 创意工坊 mod `3747565151` 有「门扉」快照 | 已反编译+解包+归档（§7.2）。 |
+| 入幕回血 | 是原版设定：低进阶回复 **100% 已损失生命**，A2 `WearyTraveler` 回复已损失生命的 **80%** | 源码依据找到了：`AncientEventModel.BeforeEventStarted`（§7.3）。第 4 幕没有先古之民也要按同一公式回血。 |
+| Doormaker 房间 | 货真价实的**领袖房间，有图标有 boss 奖励** | 走原版「双 Boss」机制 `SecondBossMapPoint` + `SecondBossEncounter`（§7.4）；但**最后幕的 Boss 奖励被原版抑制**，要给 Doormaker 奖励需补一处 patch（§7.4.3）。 |
+| 锁血阈值 | 例：600 血时本回合最多只受 8 点 → 打到 **592 立刻停**（本回合不再掉血）；**下回合切阶段**；阶段**不可回流**（回血超过阈值也不回去） | 照 `HardenedShellPower`（SkulkingColony 的 20/回合上限就是这么做的）在 `ModifyHpLostBeforeOstyLate` 里把本次损失截到 `CurrentHp - 阈值`；同回合后续归 0；下一回合按锁存的阶段换招。**边界改为 `<=`**：HP 592 起算二阶段，296 起算三阶段。 |
+| Y 计数 | 玩家每做一次「给予负面效果」动作，**抓取该动作的层数**：Y += 层数，**之后立刻结算一次 Y 点伤害**（如 Y=2，给 2 层 → Y=4 → 打 4）。伤害是**无来源固定值**：不吃玩家易伤/增伤，也不触发荆棘等反伤 | 一次 `PowerCmd.Apply(Weak,2)` 的事件：+2 → 打一次（新）Y；不是逐层 1+2、不是每次只 +1。伤害 = `ValueProp.Unpowered \\| ValueProp.Move` + `dealer:null`（可格挡；易伤/力量/荆棘都只认 `IsPoweredAttack()`，已验证原版这三种都检查它）。 |
+| 「杀戮」口径 | **「玩家给予负面效果」事件结束后立刻触发**（+1 力量，不是按层） | 用户原文写「异变体：死亡」，应为笔误——死亡没有这条；按「异变体：杀戮」的初始能力理解（若有错请纠正）。 |
+| X 口径 | **怪塞的不算**，只算**玩家自己生成**；**虚无（Ethereal）烧掉的也算消耗** | `creator` 必须是玩家（如 `creator != null && creator.Creature.Side == CombatSide.Player`），怪物塞的状态牌/填手牌不吃 X；`AfterCardExhausted` 的 `causedByEthereal == true` 要计入「每消耗 2 张 X-1」。 |
+| 模仿 | **整场战斗累计**；力量与法术增益**共用一个池**；「法术增益」= 本 mod 的 `SpellPowerPower`（`SpellPowerPower`，不是原版 Focus 集中） | 正向有效增量累加，shared remainder；每 2 点 → 死亡怪 +1 力量、池减 2。 |
+| 遗忘 | 每 6 张是**每回合**：计数器 0–5 循环，每回合开始**固定清零**；「失忆」= **本 mod 的 `WIZARD-AMNESIA`** | 计数器的「归零」在（玩家）回合开始；**所有 buff 都要占位图标**（§7.7）。 |
+| 13 种状态牌 | `Beckon, Burn, Dazed, Debris, Infection, Sadness, Slimed, Soot, Toxic, Void, Wither, Wound` + **本 mod 的 `WIZARD-AMNESIA`**；后续「随机状态牌」也在这个池子里选 | 注意：**去掉了原版的 `FRANTIC_ESCAPE`**，加进了 mod 的 Amnesia；以后都按这个 13 张固定清单（不是原版 `StatusCardPool` 的 13 张）。 |
+| 多人 / IsShared | 「多人合作：否」= **`IsShared = false`**，多人下每人可自由选选项（**不是**把事件排除出多人局） | **撤销 §0/§2 的「必须 Players.Count==1」结论**：事件要正常允许多人（保持默认 `IsShared=false` 即可）；不要加单人 `IsAllowed` 过滤。 |
+| 第 4 幕门槛（多人） | **必须所有玩家都持有 `ThePass`** 才触发准入 | 入口判断 `runState.Players.All(p => p.GetRelic<ThePass>() != null)`（单人自然等同于自己持有）；否则走原版结局。 |
+
+### 7.2 Doormaker 快照：来源、归档、内容
+
+**来源**：`D:\SteamLibrary\steamapps\workshop\content\2868840\3747565151`
+
+- 元数据 `DoorMakerMod.json`：id `DoormakerMod`，name「门扉Mod」，author「万恶的捣蛋猫」，version `1.0.0`，
+  description「在第三层添加门扉（V0.103），从3选2改成4选2」。dependencies `[]`。
+- 文件（已复制到 `reference/archive/doormaker-mod/source/`）：
+  | 文件 | 大小 | MD5 |
+  |---|---|---|
+  | `DoormakerMod.dll` | 34,816 | `6AEBA175929577FBFD3FA90A76197804` |
+  | `DoormakerMod.pck` | 12,503,500 | `99B5DBBCB6B284A881042CD1DED0551D` |
+  | `DoorMakerMod.json` | 273 | `5129D8B4351099F49977C7E8CE1CA253` |
+- 反编译：`reference/decompiled/DoormakerMod/`（ilspycmd，12 个 .cs）
+- 解包 PCK：`reference/archive/doormaker-mod/`（`scenes/`、`images/`、`shaders/`、`DoormakerMod/localization/zhs|eng`、`.godot/imported` 等 54 文件）
+
+**代码组成**（`DoormakerMod.Models.Monsters.Doormaker` + `Models.Encounters.DoormakerBoss` + 3 个 Power + 2 个 Affliction + `GloryDoormakerPatch` + `ModEntry`）：
+
+- **`DoormakerBoss : EncounterModel`**：`RoomType.Boss`；`BossNodeSpineResource = null`（⇒ 0.115 用 `BossNodePath + ".png"` / `"_outline.png"` 的占位图标模式）；`BossNodePath = "res://images/map/placeholder/doormaker_boss_icon"`；`CustomBgm = "event:/music/act3_boss_queen"`；`HasCustomBackground = false`；`GetCameraScaling() = 0.9f`、`GetCameraOffset() = (0, 60)`；只有一个 `Doormaker`。
+- **`Doormaker : MonsterModel`**：
+  - HP `489`（A8 `ToughEnemies` → `512`）；伤害按 A9 `DeadlyEnemies`：Hunger 30/35、Scrutiny 24/26、Grasp 10/11（2 段）、Grasp 力量 +3/+4。
+  - `AfterAddedToRoom`：记 `_originalHp = Creature.MaxHp`，然后 `CreatureCmd.SetMaxAndCurrentHp(creature, 999999999)` + `Creature.HpDisplay = HpDisplay.InfiniteWithoutNumbers`（初始是"门"，标题用 `DOOR.name`「门扉」）。
+  - 状态机：`DRAMATIC_OPEN_MOVE`(SummonIntent) → `HUNGER_MOVE`(SingleAttack) → `SCRUTINY_MOVE`(SingleAttack) → `GRASP_MOVE`(MultiAttack 2 段 + BuffIntent) → `HUNGER…` 循环。
+  - `DramaticOpenMove`：`_isPortalOpen=true`；`SetMaxAndCurrentHp(_originalHp)`；移除全部 Power；`HpDisplay=Normal`；`SwapPhasePower<HungerPower>`；换图 `placeholder_3`；台词「我饥饿……」；音乐参数 `queen_progress=1`。
+  - `HungerMove`：攻击 → `ScrutinyPower` → 图 `placeholder_2`；`ScrutinyMove`：攻击 → `GraspPower` → 图 `placeholder_4`；`GraspMove`：2 段攻击 → 力量 → `HungerPower` → 图 `placeholder_3`。
+  - `AfterDeath`：音乐参数 `queen_progress=5`（并加 `Creature` 以外的 `CardModel? source` 参数）。
+- **Powers / Afflictions**：
+  - `HungerPower`：施加时给**所有玩家的攻击/技能牌**（新进战斗的 Attack/Skill 牌也）附 `Devoured`；移除时清掉所有 `Devoured`，并把由它加上的 `Exhaust` 关键词移除（有 `AppliedExhaust` 标记）。
+  - `Devoured : AfflictionModel`：`CanAfflictCardType` 只允许 Attack/Skill；效果"为这张牌加上消耗"。
+  - `ScrutinyPower`：`ShouldDraw(player, fromHandDraw)` → `fromHandDraw ? true : false`（玩家回合内不能额外抽牌）。
+  - `GraspPower`：施加时给所有玩家的所有牌附 `Weighted`；新进战斗的牌也附；移除清掉所有 `Weighted`。
+  - `Weighted : AfflictionModel`：`HasExtraCardText => true`，`OnPlay` → `PlayerCmd.LoseEnergy(Amount, Owner)`。
+  - 三个 Power 的 `Type` 都是 Buff（1）、`StackType` Counter（2）。
+- **资源**（pck 里都有）：4 张怪物图 `images/monsters/beta/door_maker_placeholder_1..4.png`（0.8–2.2 MB）；3 个 Power 图标 + `doormaker_power_atlas.png` + 3 个 `.tres`；地图 Boss 图标 `images/map/placeholder/doormaker_boss_icon(_outline).png`；run_history 图标；2 个 Affliction overlay 场景（`scenes/cards/overlays/afflictions/devoured|weighted.tscn`）+ shader `shaders/afflictions/devoured.gdshader`；`scenes/creature_visuals/doormaker.tscn` / `door.tscn`；`scenes/encounters/doormaker_boss.tscn`（Marker2D doormaker / door）；zhs/eng 四份 loc。
+- **移植注意**（第一手 API 对照）：
+  - **`GloryDoormakerPatch` 不要抄**（是把它塞进 Act3 的 boss 池）；我们的 Doormaker 只在 Act4 出现。`ModEntry` 的 `Harmony.PatchAll` 也不需要——改用 BaseLib `CustomMonsterModel` / `CustomEncounterModel` 注册。
+  - `AfterDeath` 在 0.115 的签名是 `(PlayerChoiceContext, Creature, CardModel? source, bool wasRemovalPrevented, float deathAnimLength)`，旧快照是 4 参数 → 要补 `source`（已发现的唯一硬编译差异；其余用到的成员字符串都在 0.115 存在：`HpDisplay`、`SetMaxAndCurrentHp`、`CustomScaledWait`、`WithAttackerAnim`、`PowerCmd.Apply/Remove`、`CardCmd.Afflict/ApplyKeyword/RemoveKeyword/ClearAffliction`、`AfterCardEnteredCombat`、`ShouldDraw`、`AfflictionModel.CanAfflictCardType`、`EncounterModel.BossNode* / GetCameraScaling/Offset / ExtraAssetPaths`、`NRunMusicController.UpdateMusicParameter`、`NCombatRoom.GetCreatureNode`、`NCreature.Visuals.GetCurrentBody`）。旧把枚举 cast 的数值在 0.115 对得上（`PowerType.Buff=1`、`Counter=2`、`Exhaust=1`、`ToughEnemies=8`、`DeadlyEnemies=9`、`HpDisplay.InfiniteWithoutNumbers=2`）。
+  - 包内路径要改到 `res://Wizard/...`（旧路径是 `res://images/...`、`res://scenes/...`），并重写命名空间 / ModelId（BaseLib `ICustomModel` → `WIZARD-...` 前缀），loc 全部重挂。
+  - 旧视觉 scene 的 script 引用 `res://src/Core/Nodes/Combat/NCreatureVisuals.cs`（当前游戏是否仍是这个路径要先查/实机确认）；`UpdateVisual` 是直接拿 `NCombatRoom.Instance.GetCreatureNode(creature).Visuals.GetCurrentBody()` 当 `Sprite2D` 换 `Texture`（`PreloadManager.Cache.GetTexture2D(ImageHelper.GetImagePath(path))`）+ tween。Visual 用 BaseLib 的自定义怪物视觉注册（`CustomVisualPath` + `CreateCustomVisuals`，参考 VolcanicBeast）还是照旧 scene，需要在 POC 里定。
+  - 旧 `Doormaker.Title` 在门未开时用 `DOOR.name`（「门扉」）、开后用 `DOORMAKER.name`。设计要求的「显示名 □□□□□（已删除）」要改哪几个 loc 名（怪/Boss/遭遇/开门前后）需确认；建议全改同一显示名。
+
+### 7.3 入幕回血：源码依据
+
+`MegaCrit.Sts2.Core.Models.Events.AncientEventModel.BeforeEventStarted(bool isPreFinished)`（约 :165-185）：
+
+```csharp
+if (!isPreFinished) {
+    if (this is Neow) Owner.Creature.SetCurrentHpInternal(0m);
+    int oldHp = Owner.Creature.CurrentHp;
+    decimal amount = Owner.Creature.MaxHp - Owner.Creature.CurrentHp;
+    if (RunManager.Instance.HasAscension(AscensionLevel.WearyTraveler)) amount *= 0.8m;
+    await CreatureCmd.Heal(Owner.Creature, amount, playAnim: false);
+    ...
+    HealedAmount = Owner.Creature.CurrentHp - oldHp;
+}
+```
+
+- A2 = `AscensionLevel.WearyTraveler`（枚举第 2 个）→ `HasAscension` 命中时 ×0.8；否则 100%。
+- 回的是「**已损失生命值**」的 100%/80%，不是固定数值；`Neow` 另有血量清零的前置特殊处理（与我们无关）。
+- 第 4 幕没有先古之民事件，**必须自己**在进入 Act IV 时对**每个玩家**照同一公式回一次血：
+  `amount = MaxHp - CurrentHp; if (HasAscension(WearyTraveler)) amount *= 0.8m; CreatureCmd.Heal(playerCreature, amount, playAnim:false)`。
+- 实机验证点：A0/A2 两种；满血（0 回复）；多人每个玩家各自算。
+
+### 7.4 「真·领袖房间 + 图标 + Boss 奖励」：原版双 Boss 机制
+
+**发现**：`ActMap.SecondBossMapPoint`（virtual，默认 null）与 `ActModel.SecondBossEncounter` / `HasSecondBoss` / `SetSecondBossEncounter()` 就是原版 Ascension 10「Double Boss」用的双 Boss 通道；配套逻辑全在 0.115 里：
+
+- `RunManager.GenerateRooms` 在 `i == Acts.Count-1 && HasLevel(DoubleBoss)` 时 `act.SetSecondBossEncounter(NextItem(AllBossEncounters.Where(e => e.Id != act.BossEncounter.Id)))`（:826-830）；我们可手动 `SetBossEncounter(DoormakerEncounter)` + `SetSecondBossEncounter(DeathEncounter)`，不必走 GenerateRooms 的随机。
+- `StandardActMap` 有 `hasSecondBoss` 构造参数：`SecondBossMapPoint = new MapPoint(col, row+2)`，`BossMapPoint.AddChildPoint(SecondBossMapPoint)`，并把两者 `PointType = MapPointType.Boss`（:100-102、230-232、307-309）。`BlitzActMap`/`SavedActMap` 同理保存/还原 `SecondBossPoint`。
+- `NMapScreen.SetMap`：`_bossPointNode = NBossMapPoint.Create(map.BossMapPoint, …, act.BossEncounter)`；若 `map.SecondBossMapPoint != null` 再建 `_secondBossPointNode = NBossMapPoint.Create(map.SecondBossMapPoint, …, act.SecondBossEncounter)`（:774-787）。`NBossMapPoint.Create` 在 `BossNodeSpineResource == null` 时读 `BossNodePath + ".png"` / `_outline.png` 的占位图标（:195-196）——和旧 Doormaker 快照的字段吻合。`NTopBarBossIcon`、`NTopBarRoomIcon` 也都识别 SecondBoss。
+- `NRewardsScreen.OnProceedButtonPressed`（:566-589）：
+  - `flag = SecondBossMapPoint != null && CurrentMapPoint == BossMapPoint` → `RunManager.ProceedFromTerminalRewardsScreen()`（回地图，不去转幕）；
+  - `flag2 = … CurrentMapPoint == (SecondBossMapPoint ?? BossMapPoint)` → `ActChangeSynchronizer.SetLocalPlayerReady()`（全部 ready → `EnterNextAct`）。
+  即：**把死神 Boss 放 SecondBossMapPoint（最后）**，Doormaker 放 BossMapPoint（第一），就能白嫖原版"打完第一 Boss 继续回地图，再打完第二 Boss 才结局"的流程。
+- `CombatManager.EndCombatInternal`（:1418-1423）最后幕 `WinTime` 仅在 `CurrentMapCoord == SecondBossMapPoint.coord` 时记录 → 再次要求**Death 是 SecondBossMapPoint**（`BossEncounter` 是 Doormaker）。`AchievementsHelper.AfterBossDefeated` 对任意 Boss room 都跑。
+- `ActModel.AssetPaths` 会 preload `_rooms.Boss.MapNodeAssetPaths` 和 `_rooms.SecondBoss.MapNodeAssetPaths`（:110-121）。
+- `SetBossEncounter` / `SetSecondBossEncounter` 要 `AssertMutable()` 且 encounter 必须 `RoomType.Boss`（:497-515）。
+
+**⚠️ 两个要补的点**
+
+1. **地图排版**：`NMapScreen.SetMap` 把两个 Boss 点写死在最顶（`Position = (-200, -1980 * spacingScale)` 和 `-2280 * spacingScale`），而 `LayOutPoints` 只排 `GetAllMapPoints()`（`Grid` 里的点，**不含** Boss/SecondBoss）。这沿用"双 Boss 紧挨着在最后"的 vanilla 布局。而本设计的顺序是
+   `Doormaker → 休息处 → 商店 → 精英 → Death`（Boss 在中间）⇒ 直接用 native 布局，Doormaker 会被画在最高处，然后才是其余点，顺序不对。
+   可行的做法：自定义 `ActMap` 里按需求连图（`StartingMapPoint → … → BossMapPoint(Doormaker) → Rest → Shop → Elite → SecondBossMapPoint(Death)`），然后在 `NMapScreen.SetMap` 的 postfix 里针对 Backroom 重排 `_bossPointNode` / `_secondBossPointNode` 的位置（以及 `DrawPaths` 的线、`LayOutPoints` 的高度/滚动范围）。这需要 POC 调坐标（中等工作量，非阻塞）。
+2. **Boss 奖励被抑制**：`RewardsSet.WithRewardsFromRoom`（:93）的条件是
+   `room.RoomType != RoomType.Boss || CurrentActIndex < Acts.Count - 1` ⇒ 在**最后一幕**，所有 Boss 房（包括第一只 Doormaker）都不生成默认奖励（原版双 Boss 在最后一幕同样如此）。`GenerateRewardsFor` 的 `case RoomType.Boss` 原本是 `GoldReward + 可能 PotionReward + 3 张 CardReward`（**没有** Boss 遗物；本作遗物来自先古之民），并会在 `Hook.ModifyRewards` 后呈现。
+   → 若要"Doormaker 有 boss 奖励"：patch `RewardsSet.WithRewardsFromRoom`（或在 `Hook.TryReplaceDefaultRoomRewards` 里给）——仅对 `State.Act is Backroom && CurrentMapPoint == map.BossMapPoint && SecondBossMapPoint != null` 放开 Boss 奖励；最终 Death 仍保持抑制。
+   需要你确认「boss 奖励」是指标准的**金币+药水判定+3 选 1 卡牌**；是否还要给 Boss 遗物（原版 Boss 房本身没有遗物奖励）。
+
+**另外**：走双 Boss 后，Act3 结束进入 Act4 的入口需要避免 `GenerateRooms` 的 A10 DoubleBoss 逻辑（若玩家恰是 A10，它会在 `GenerateRooms` 给 Backroom 随第二个 Boss）；我们不调用 `GenerateRooms`，而是 `SetRooms` 手动构造。`RoomSet` 的 `normalEncounters` / `eliteEncounters` / `Boss` / `SecondBoss` 都要是我们自己的。
+
+### 7.5 阈值锁血（按 SkulkingColony / HardenedShellPower 模板）
+
+- SkulkingColony 的"每回合 20 点上限"就是 `AfterAddedToRoom` 里 `PowerCmd.Apply<HardenedShellPower>(..., 20m)`（`SkulkingColony.cs:53-57`）。
+  `HardenedShellPower`（`...Powers/HardenedShellPower.cs`）：
+  - `ModifyHpLostBeforeOstyLate(target, amount, props, dealer, cardSource, timing)`：`Math.Min(amount, Amount - damageReceivedThisTurn)`；`timing == Poison` 预览时用 `Math.Min(amount, Amount)`；
+  - `AfterDamageReceived` 累加 `result.UnblockedDamage`，到上限后 `Owner.HpDisplay = InfiniteWithNumbers`；
+  - `BeforeSideTurnStart`（**每个 side turn 都重置**，注释说明是设计如此）清 `damageReceivedThisTurn`、恢复 `HpDisplay.Normal`。
+- 我们的「坚不可摧」= **动态阈值**版：`ModifyHpLostBeforeOstyLate` 里 `target==Owner` 时 return `Math.Min(amount, CurrentHp - 当前阶段阈值)`（P1 阈值 592/606；P2 阈值 296/303；P3 且 X>0 时阈值 1）。到达阈值后本回合后续伤害：由于 `Math.Min(amount, 0) = 0` 自然为 0（或显式 `_lockedThisTurn` 返 0）。`ModifyDamageCap` 也可在锁血那回合返 0（原版 `IntangiblePower` 为了格挡/预览也这么做），以避免后续伤害继续吃格挡（设计"本回合不会再受到伤害"——是否连格挡也不掉需要确认）。
+- 触发/置位放在 `AfterDamageReceived` / `AfterCurrentHpChanged` 之后读 `CurrentHp`（modifier 必须纯函数，预览会反复调，别在里面改状态）；锁存 `phase`（**不可回流**）到 Power 的 Amount 或其他持久字段；上例阈值边界按用户口径用 `<=`：HP≤592 → 二阶段、HP≤296 → 三阶段；到阈值「本回合锁血 → 下回合切阶段」（换 `MoveState`/`SetMoveImmediate`）。同回合的后续伤害按 `Math.Min(amount, CurrentHp - 阈值)` 自然为 0。
+- 注意 `HardenedShellPower` 的 `timing == Poison` 预览分支与 `DamagePreviewTiming`；以及 `ModifyHpLostAfterOsty` vs `BeforeOsty` 的区别（有 Osty 召唤物时的顺序）：SkulkingColony 模板用的是 `BeforeOstyLate`，我们就照它。`CurrentHp` 在 dry-run 预览时不改。
+- 「不受增伤」的 Y 伤害验证：原版 `VulnerablePower.ModifyDamageMultiplicative`、`FlameBarrierPower.AfterDamageReceived`、`ThornsPower.AfterDamageReceived` 都有 `props.IsPoweredAttack()` / `dealer != null` 检查 ⇒ `ValueProp.Unpowered | ValueProp.Move`（+ `dealer: null`）不会被易伤放大，也不触发荆棘/火焰屏障（mod 的 FrostWall 也检查 IsPoweredAttack）。可格挡（`Unblocked` 才掉血）→ 符合"可格挡的固定值"。
+
+### 7.6 其它修正/补充
+
+- **前置事件不再排除多人**：撤销 §2 的 `Players.Count==1` 结论；保持 `IsShared=false` 默认（各人选各的）。`Hook.ModifyNextEvent` 注入也不要加单人判断。
+- **13 状态固定清单**改成：Beckon、Burn、Dazed、Debris、Infection、Sadness、Slimed、Soot、Toxic、Void、Wither、Wound、`WIZARD-AMNESIA`（共 13；原版 `FRANTIC_ESCAPE` 不在内）。「随机状态牌填手牌」也从这 13 里抽。
+- **X 计数**：只统计「玩家自己生成」的卡（`creator` 是玩家；怪塞的不算），所以死亡怪自己的阶段 1 塞 13 状态 / 阶段 2 填手牌**不会**涨 X（传 `creator:null` 或不给玩家 creator）。虚无(Ethereal) 自然消耗的 `AfterCardExhausted(..., causedByEthereal:true)` 也要计入「每消耗 2 张 X-1」。
+- **Y / 杀戮**：都以「玩家给予负面效果」这次有效 `Apply` 动作的事件为口径，按实际落地层数（Y += 层数；杀戮 +1 力量）。Artifact 抵消 = 不落地，不应计（After 钩子不发）；mod 燃烧的特例（BurnPower 层数不变但 landed）也要照 `WizardEvents.BurnApplied` 计。伤害按用户口径：无来源（dealer null）+ 固定值（`Move|Unpowered`）→ 可格挡，不吃易伤/力量，不触发荆棘/火焰屏障/FrostWall。
+- **模仿**：整场战斗累计、力量+SpellPower 共池、每 2 点 → 死亡怪 +1 力量（池减 2）。`SpellPowerPower` 是 mod 的；之前提的 `AllowNegative` 仍待补（永久减 3 法术增益要用）。建议按「正向有效增量（After 钩子 amount>0）」计入。
+- **遗忘的每回合 6 张计数器**：0–5 循环、每回合开始清零；`AfterCardPlayed` 计数。所有 buff 需要占位图标（下一节）。
+- **回血**：公式见 §7.3；第 4 幕进入时按每玩家算。
+- **入场全持证**：`runState.Players.All(p => p.GetRelic<ThePass>() != null)`。
+
+**多人同步的实现建议**（研究）：`TheArchitect` 是 `IsShared=false` 的逐玩家事件，它的最终选项回调 `WinRun` 里 `if (LocalContext.IsMe(Owner))` 才调 `RunManager.WinRun`。为了不在事件 pending task 里 await 切幕、又要多人同步，可在最后选项的路径（如 prefix `TheArchitect.WinRun`）判断：
+- `allPlayersHavePass == false` → 原版 WinRun（各客户端本地，与 vanilla 一致）；
+- `true` → 不让它调 WinRun；改为 `RunManager.Instance.ActChangeSynchronizer.SetLocalPlayerReady()`（在 `TheArchitect` 的 `IsVictoryRoom` 里第一次 act-index 守卫会放行）→ 全体 ready → `MoveToNextAct` → `RunManager.EnterNextAct()`（所有人一起）→ 在那里识别「当前 room 是 TheArchitect 的 VictoryRoom + 全员持证 + Acts 里还没有 Backroom」→ append Backroom、`SetBossEncounter(Doormaker)`、`SetSecondBossEncounter(Death)`、装 RoomSet/自定义 ActMap、`EnterAct(3)`。
+- Act IV 死亡 Boss 的战后继续 → 正常 `ActChangeSynchronizer → EnterNextAct`：此时 `State.Act is Backroom` → 改调 `RunManager.WinRun()`（不再进一次建筑师）。
+- 单人走同一条路（SetLocalPlayerReady 在单人应同样生效；需实机验证）。
+- `ActChangeSynchronizer.OnPlayerReady` 有 `_lastTransitioningActIndex` 同幕重复转换守卫，但当前房间 `.IsVictoryRoom` 时被豁免（:61-77），所以从 TheArchitect 再投一次票可行。**要实机双人验证**。
+
+### 7.7 「所有 buff 占位图标」：待补素材清单（调研）
+
+- 新可见 Power（建议各自：`CustomPackedIconPath` / `CustomBigIconPath`，以及 `powers.json` 的 `WIZARD-<ID>.title/.description/.smartDescription`）：
+  - 杀戮：给负面→+1 力量 的计数 Power（`SlaughterPower`，可显示力量获得次数/占位）
+  - 遗忘：每 6 张牌计数器 Power（`OblivionPower`，0–5 计数）
+  - 死亡：阈值/阶段 + 不死 的 Power（`DeathWardPower` 类，或拆成"坚不可摧/不死"）、`DeathXPower`（增生，0–20）、`DeathYPower`（仇恨，0–∞）、`DeathMimicPower`（模仿，池 0/1）
+  - （可选）`Faded` 是 Affliction：`AfflictionModel` 可配牌面文字/overlay（`scenes/cards/overlays/afflictions/...`），不是 Power 图标；但"占位图标"若包含它要另画 overlay。
+- 已有：三个 variant 怪物立绘（`variant_slaughter/oblivion/demise.png`，untracked）、`the_pass.png`/`the_pass_outline.png`（256×256）；还缺 `relic_atlas` 第 11 格、`the_pass.tres` / `the_pass_outline.tres`、`.import`、`ThePass.cs`、relic loc。
+- 旧 Doormaker 快照自带 3 个 Power 图标 + atlas + tres、地图 boss 图标、run_history 图标、2 个 Affliction overlay + shader、4 张怪物大图 + 2 个 creature scene + encounter scene + 中英 loc —— 移植时一并搬（改成 Wizard 路径/前缀）。
+
+### 7.8 本轮仍需确认的小问题
+
+1. 答复第 5 条写「异变体：死亡」的"每次给予负面效果获得1力量"——死亡没有此条，**按「杀戮」的初始能力理解**对吗？
+2. 「本回合锁血」的"本回合"边界：是到**下个玩家回合开始**（期间荆棘/冰墙等敌对回合内的伤害也封 0），还是像 HardenedShellPower 一样**每个 side turn 重置**？有锁血的那一下允许正常耗掉格挡吗（还是连格挡也不掉）？
+3. 死亡一阶段 1 招 1「13 种状态牌各 1 张洗入玩家抽牌堆」是否也在新 13 张池（含 WIZARD-AMNESIA、不含 FRANTIC_ESCAPE）？「随机状态牌填满手牌」同池对吧？
+4. 模仿的"累计获得"是否只算**正向实际到账**的力量/SpellPower 增量？临时力量/法术增益到期扣回不减少累计，对吧？`SpellPowerPower AllowNegative` 加不加（永久 -3 法术增益需要）？
+5. 「Boss 奖励」具体是标准 Boss 房奖励（金币 + 药水判定 + 3 选 1 卡牌；本作 Boss 房本来就没有 Boss 遗物）吗？——原版最后一幕会抑制 Boss 奖励，所以 Doormaker 的奖励需要我们单独 patch 出来。
+6. Doormaker 的显示名：本来门未开时标题叫「门扉」、开门后「门扉缔造者」；设计只写"显示名 □□□□□（已删除）"——是**怪物名+遭遇名+开门前后全部**都改成这个吗？
+7. Y / 杀戮的「玩家给予负面效果」：被 Artifact 抵消的不算（不落地）；玩家自己给自己上减益算不算？（我们倾向只算给"死亡/杀戮"本体且实际落地的负面。）
+8. 杀戮是否也只算**玩家**给的负面（用户说"玩家给予负面效果"这个事件）？——按用户口径理解为是。
