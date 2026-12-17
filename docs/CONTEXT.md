@@ -7499,3 +7499,49 @@ foreach (Creature teammate in combatState.GetTeammatesOf(Owner.Creature)
 - 路线：**M1 最小核心竖切**（事件+通行证 → 建筑师持证分流 → 隐藏 Backroom/5 节点地图/双 Boss（占位遭遇）→ 入幕回血 → WinRun）
   先走通；再 M2 精英战（杀戮+遗忘）→ M3 最终 Boss（死亡）→ M4 Doormaker 移植 → M5 UI/奖励/图标 → M6 回归发布。
 - 本轮只做 M0 的素材落位 + 规划；**未开始 M1 代码**。
+
+---
+
+## 96. 2026-12-18 M1 最小核心竖切落地（编译/启动自检通过）
+
+用户又给了 `art/backroom_background.png`（→ `src/Wizard/images/backgrounds/backroom_background.png`）、首事件图
+`events/tickets_machine.png`、以及 `variant_demise.png`（1024×512，三阶段），并让开始 M1。
+
+### 96.1 新增代码/资产
+
+- `src/Scripts/Relics/ThePass.cs`（Event 稀有度无效果）；`relics.json` + relic 图集在末尾补了第 11 格
+  （atlas 850×85→935×85，新 `the_pass.tres` / `the_pass_outline.tres`）。
+- `src/Scripts/Events/TicketsMachine.cs`（事件内部名=艺术图定的 **TicketsMachine**）：4 选项 + 锁定（IsLocked=无回调）；
+  `IsAllowed => false`（不进普通随机池，靠 hook）；本地化占位（zhs/eng）。
+- `src/Scripts/Patches/Act4FlowPatches.cs`：3 个 Harmony 补丁 ——
+  `Hook.ModifyNextEvent` postfix（Act3 + 未访问 + 非 WarHistorian → TicketsMachine）；
+  `RunManager.WinRun` prefix（TheArchitect 最后继续、全员持 ThePass → SetLocalPlayerReady 并返已完成 Task）；
+  `RunManager.EnterNextAct` prefix（ Architects → append Backroom+回血+EnterAct(3)；Backroom 后 → WinRun）。
+- `src/Scripts/Acts/Backroom.cs`（CustomActModel, base(0)→Index=-1 隐藏幕；AllAncients/AllEvents/GenerateAllEncounters 空；
+  map/rest 背景暂复用 glory）；`BackroomMap.cs`（Starting→Boss(Doormaker占位)→Rest→Shop→Elite→SecondBoss(VariantDemiseBoss占位)，
+  单线；两 Boss 不在 Grid）。
+- `src/Scripts/Encounters/VariantDemiseBoss.cs`、`VariantEliteEncounter.cs`、`Act4PlaceholderDoormakerEncounter.cs`
+  （M1 占位，全借用 VolcanicBeast 当木桩；IsValidForAct=false）。
+- `src/Scripts/Acts/Act4Flow.cs`（state 反射访问；AllPlayersHavePass=全 `Player.Relics is ThePass`；造 Backroom + RoomSet
+  [Boss=Act4PlaceholderDoormaker…, SecondBoss=VariantDemiseBoss, elite=VariantElite…]；入幕回血失血×1 / A2 ×0.8 每玩家）。
+- loc：新增 zhs/eng `acts.json`（WIZARD-BACKROOM）；events/relics/encounters 条目。
+- 素材：`variant_demise.png` 按三阶段裁成 `variant_demise_phase1..3.png`（512×512，按 alpha 列窗口 0-352/352-656/656-1024 居中）；
+  `tickets_machine.png` 作为事件立绘；backroom 背景已放但 M1 未接线（M5）。
+  （原 variant_*.png / the_pass*.png 也一并纳入本次提交。）
+
+### 96.2 自检
+
+- `dotnet build` 0 errors（仅 nullable Owner/等 warning，与既有事件一致量级）。
+- `build.ps1 -SkipAltArt -NoCommit` → pck `BBC5D60C` / dll `38C0462C`。
+- 启动：**25/25 补丁成功**（原 22 + Act4EventInjectionPatch / Act4ArchitectGatePatch / Act4EnterNextActPatch），
+  BaseLib 载入 ACT.WIZARD-BACKROOM，无 Missing localization / Exception。
+- ⚠️ **实机流程尚未验证**（需 dev console 给 ThePass 或打一条 Act3 存档）：
+  事件出现/选项、建筑师投票 → EnterNextAct 分支、入幕回血、5 节点、两 Boss Placeholder 战、WinRun、读档。
+- M1 已知临时：地图上两 Boss 点位置/顶栏双 Boss 图标原版 double-boss 行为（M5 修）；休息处/商店原版文案；
+  Boss 奖励仍被抑制（M5 开）；三怪与 Doormaker 都是 VolcanicBeast 占位。
+
+### 96.3 修改的文件
+
+见本次 commit（new: Acts/*, TicketsMachine, ThePass, 3 encounters, Act4FlowPatches, acts.json, 新图与 .import/.uid；
+modified: relic atlas 2 张、zhs/eng events|relics|encounters、ACT4_IMPLEMENTATION_PLAN 命名改 TicketsMachine）。
+未动用户 WIP：docs/design.md / docs/local / localization jpn|zht 等。

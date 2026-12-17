@@ -20,7 +20,7 @@
 | 怪物（精英） | `VariantOblivion` | `WIZARD-VARIANT_OBLIVION` | 异变体：遗忘 | `src/Wizard/images/monsters/variant_oblivion.png` |
 | 精英遭遇 | `VariantEliteEncounter`（暂名） | `WIZARD-VARIANT_ELITE_ENCOUNTER` | 一组小型异变体（占位名） | — |
 | 遗物 | **`ThePass`** | **`WIZARD-THE_PASS`** | 通行证 | `src/Wizard/images/relics/the_pass.png`、`the_pass_outline.png`（256×256；图集/`.tres` 待补） |
-| 前置事件 | `Act4PassEvent`（内部占位名） | `WIZARD-ACT4_PASS_EVENT` | 占位名称（待定） | 待补立绘 |
+| 前置事件 | `TicketsMachine`（由艺术图 `tickets_machine.png` 定名） | `WIZARD-TICKETS_MACHINE` | 售票机（占位） | `src/Wizard/images/events/tickets_machine.png` |
 | 「褪色」 | `Faded`（Affliction） | `WIZARD-FADED` | 褪色 | overlay/占位待补 |
 | Doormaker | `Doormaker` / `DoormakerBoss` / `HungerPower` / `ScrutinyPower` / `GraspPower` / `Devoured` / `Weighted`（沿用快照类名） | `WIZARD-DOORMAKER` 等 | 显示名统一 `□□□□□（已删除）` | 快照自带的 4 张怪物图、3 Power 图标、地图 boss 图标、run_history（**不用**）、2 个 Affliction overlay/shader、scene、loc |
 
@@ -93,7 +93,7 @@ src/Scripts/
 
 1. **M1-a 定义 + 事件 + 遗物**
    - `ThePass`：`ArcaneRelicModel`、`[Pool(typeof(WizardRelicPool))]`、`RelicRarity.Event`、无效果；loc + 先把头像指到 `the_pass.png`（图集补齐前可用临时覆盖）。
-   - `Act4PassEvent`：4 个选项 + 锁定（`EventOption.IsLocked == OnChosen==null`）：
+   - `TicketsMachine`：4 个选项 + 锁定（`EventOption.IsLocked == OnChosen==null`）：
      - 选项 1：可移除牌数 >5；`StableShuffle(Rng).Take(5)` → `CardPileCmd.RemoveFromDeck`；→ `RelicCmd.Obtain<ThePass>`；
      - 选项 2：`MaxHp > 15`；`CreatureCmd.LoseMaxHp(ctx, Owner.Creature, 15m, null)`；
      - 选项 3：`GetRelic<DustyTome>() != null || GetRelic<TouchOfOrobas>() != null`；`AddCurseToDeck<Wizard.Scripts.Cards.Nightmare>`；
