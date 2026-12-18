@@ -7924,3 +7924,16 @@ modified: relic atlas 2 张、zhs/eng events|relics|encounters、ACT4_IMPLEMENTA
   （BaseLib CustomActModel 的默认 CustomGenerateBackgroundAssets 之前返回 `new BackgroundAssets("glory", rng)` → 还是第三幕背景。）
 - pck 已验证包含新背景场景/贴图。启动自检无异常。**未实机看画面**。
 - 注意：地图 Top/Mid/Bot 背景仍是 glory 复用图；本次只把用户说的「第4幕背景图」接到战斗背景。
+
+---
+
+## 106. 2026-12-18 第4幕战斗背景缩放 70% 并上移 60px
+
+用户反馈：背景图比例太大，人物和怪都浮在空中；要求缩放30%并略上移（不行则上移≈角色高度）。
+
+- 改 `src/Wizard/scenes/backgrounds/backroom/layers/backroom_bg_00_a.tscn`（anchor center 0.5 的 TextureRect）：
+  原 offset ±1440.77 × ±675.36（2880×1350，即 glory 的画幅）→ **×0.7**：±1008.539 × ±472.752（2016×945）；
+  中心再上移 60px → offset_left/right = ∓1008.539，offset_top=-532.752，offset_bottom=412.752。
+  等比缩放不裁切（2048×960 仍 2.1333 比例）；上移 60 让墙脚线约从 y≈779 到 719，贴近角色/怪的脚底（遭遇站位 y≈695–710）。
+- 未实机截图验证，等用户看效果（若还浮可继续调 offset 两值同时 -N）。
+- 部署 pck `CB8B4B54` / dll `08408CC9`（build 0 error）。
