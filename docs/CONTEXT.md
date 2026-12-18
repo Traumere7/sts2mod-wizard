@@ -7691,3 +7691,25 @@ modified: relic atlas 2 张、zhs/eng events|relics|encounters、ACT4_IMPLEMENTA
 
 - dotnet build 0 error；build → pck `D28329DA` / dll `349FF0B1`；启动 29/29 补丁、无 ERROR/Missing。
 - 未实机进 M3 战斗（等待用户试玩）。待验证：阶段切换、阈值锁血、X/Y 事件、模仿池、P3 强制招与贴图、13状态池。
+
+---
+
+## 100. 2026-12-18 控制台测试入口（act 快捷进隐藏幕 + fight 新遭遇）
+
+- 原版 `fight <id> [seed]` 可用，无需补丁：`FightConsoleCmd` 用 `new ModelId("encounter", arg.ToUpperInvariant())` 查 `ModelDb.GetById<EncounterModel>`，
+  `EnterRoomDebug(..., encounterModel)` 会按 encounter.RoomType 进房。ID：
+  - `fight WIZARD-VARIANT_ELITE_ENCOUNTER`（杀戮+遗忘；我方自定义双站 encounter scene 会加载）
+  - `fight WIZARD-VARIANT_DEMISE_BOSS`（异变体：死亡）
+  - `fight WIZARD-ACT4_PLACEHOLDER_DOORMAKER_ENCOUNTER`（M1 占位 Doormaker 木桩）
+  - `event WIZARD-TICKETS_MACHINE`（事件）
+  说明：fight 是调试用，绕过 IsValidForAct/进度；Boss 房进入可能按 Boss 房结算。
+- 原版 `act 4` 之前不可用：`ActConsoleCmd` 用 `RunState.Acts.Count`（那时 3）限制 1..count；`act WIZARD-BACKROOM` 走 `SetActDebug + GenerateRooms`，
+  会覆盖我们手工 RoomSet 且 Backroom 的 AllEncounters 为空→GenerateRooms 崩。
+- 新增 `Patches/Act4ConsolePatches.cs`（`Act4ConsoleActPatch`，[HarmonyPatch(typeof(ActConsoleCmd), nameof(ActConsoleCmd.Process))] prefix）：
+  - `act 4`：当 Acts.Count==3（还没追加 Backroom）→ 调 `Act4Flow.EnterBackroomAsync(RunManager.Instance, state)`：追加 Backroom → 回血 → EnterAct(3) → 进起点 MapRoom → 起点 visited。已追加后（count4）走原版 EnterAct(3)。
+  - `act WIZARD-BACKROOM`（也接受 `act BACKROOM`）：始终等价于上面的 EnterBackroomAsync（幂等，不会走原版 GenerateRooms）。
+  - 建议在非战斗界面（地图）用；`EnterAct` 内部会 FadeOut/ExitCurrentRooms。
+- 打开控制台：NDevConsole 的 `_Input` 响应 ` quoteleft / apostrophe / asterisk / asciicircum / Shift+8`（即键盘左上 `` ` ``/`~` 键）；
+  Modded 运行时 `shouldAllowDebugCommands = ... || ModManager.IsRunningModded()` 为真，debug 命令可用。
+- Build: 0 error；pck `E279D8F7` / dll `90C95073`；启动 30/30 补丁成功（新增 1），无 ERROR/Missing。
+- 未实机测试控制台输入（只静态核对 + 启动自检）。
