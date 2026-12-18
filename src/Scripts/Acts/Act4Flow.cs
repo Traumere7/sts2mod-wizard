@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Events;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
+using MegaCrit.Sts2.Core.Runs.History;
 using Wizard.Scripts.Encounters;
 using Wizard.Scripts.Events;
 using Wizard.Scripts.Relics;
@@ -119,16 +120,67 @@ internal static class Act4Flow
         }
     }
 
+    private static int FindBackroomIndex(RunState state)
+    {
+        for (int i = 0; i < state.Acts.Count; i++)
+        {
+            if (state.Acts[i] is Backroom)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>
+    /// 控制台反复 act 4 时必须把这一轮的进度清回「刚进幕」。只清已访问坐标是不够的：
+    ///  · RoomSet.bossEncountersVisited 残留 → NextBossEncounter 返回 SecondBoss（Death）而不是 Boss（Doormaker）；
+    ///  · elite/normal/events 的 visited 计数也可能残留；
+    ///  · map_point_history 按行索引，上一轮条目残留会让历史/悬停错位。
+    /// </summary>
+    private static void ResetBackroomProgress(RunState state, int actIndex)
+    {
+        if (actIndex < 0 || actIndex >= state.Acts.Count || state.Acts[actIndex] is not Backroom act)
+        {
+            return;
+        }
+
+        RoomSet rooms = act.GetRoomsDebug();
+        rooms.bossEncountersVisited = 0;
+        rooms.eliteEncountersVisited = 0;
+        rooms.normalEncountersVisited = 0;
+        rooms.eventsVisited = 0;
+
+        FieldInfo? historyField = typeof(RunState).GetField(
+            "_mapPointHistory", BindingFlags.Instance | BindingFlags.NonPublic);
+        if (historyField?.GetValue(state) is List<List<MapPointHistoryEntry>> histories
+            && actIndex < histories.Count)
+        {
+            histories[actIndex].Clear();
+        }
+    }
+
     public static async Task EnterBackroomAsync(RunManager manager, RunState state)
     {
         AppendBackroom(state);
+        int backroomIndex = FindBackroomIndex(state);
+        if (backroomIndex < 0)
+        {
+            return;
+        }
+
+        // 每次进入（正常进幕 or 控制台重进）都重置本幕一轮的进度 + 清空该幕地图历史。
+        ResetBackroomProgress(state, backroomIndex);
         await HealOnBackroomEntryAsync(state);
-        await manager.EnterAct(state.Acts.Count - 1);
+        await manager.EnterAct(backroomIndex);
 
         // Backroom 的 StartingMapPoint 是 Unassigned（原版后面几幕的起点是 Ancient 事件）。
         // Act4StartingRoomTypePatch 把 Backroom 的 Unassigned → RoomType.Map：
         // 自动走一次起点（空 MapRoom），visited 记上起点，Boss 节点（第一个子节点）就变为可走。
-        if (state.Act is Backroom && state.VisitedMapCoords.Count == 0)
+        // EnterAct 内部 ClearVisitedMapCoordsDebug() 每次都会清空 visited，因此重进也会重新走这一步。
+        if (state.Act is Backroom && state.CurrentActIndex == backroomIndex
+            && state.VisitedMapCoords.Count == 0)
         {
             await manager.EnterMapCoord(state.Map.StartingMapPoint.coord);
         }

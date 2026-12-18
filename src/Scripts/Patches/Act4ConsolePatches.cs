@@ -31,10 +31,10 @@ internal static class Act4ConsoleActPatch
 
         string arg = args[0].Trim().ToUpperInvariant();
         bool named = arg is "WIZARD-BACKROOM" or "BACKROOM";
-        bool needsRoomMigration = state.Acts.OfType<Backroom>().Any(a =>
-            a.BossEncounter.Id.Entry == "WIZARD-ACT4_PLACEHOLDER_DOORMAKER_ENCOUNTER");
-        bool numeric4 = arg == "4" && (state.Acts.Count == 3 || needsRoomMigration);
-        // 未追加 Backroom 前，原版 act 4 会拒绝；旧开发存档里 Backroom 的 Boss 还是 M1 占位时，也走这里做迁移。
+        // 只要已有 Backroom，act 4 也必须走我们自己的重进逻辑（原版 ActConsoleCmd.NextAct 只会 EnterAct(3)：
+        // 不清 RoomSet boss 计数、不自动走起点 → 第一次 Boss 会变成 SecondBoss 的 Death，且地图只剩起点可走）。
+        bool hasBackroom = state.Acts.OfType<Backroom>().Any();
+        bool numeric4 = arg == "4" && (state.Acts.Count == 3 || hasBackroom);
         if (!named && !numeric4)
         {
             return true;

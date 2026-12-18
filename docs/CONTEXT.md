@@ -7812,3 +7812,41 @@ modified: relic atlas 2 张、zhs/eng events|relics|encounters、ACT4_IMPLEMENTA
 - 部署 pck `E115C46F` / dll `36232089`（build.ps1 校验通过）；启动 42/42 补丁成功，无 ERROR/Missing。
 - 用 GDRE --list-files 验证 pck 确实含 res://scenes/cards/overlays/afflictions/wizard-{devoured,weighted}.tscn 与 Doormaker 资源。
 - **未实机**：M4 战斗（Doormaker 无限血/开门/三 power/affliction overlay）、M5 休息处/商店/奖励、HoverTip 反射标题。待用户实测；问题看 godot.log。
+
+---
+
+## 103. 2026-12-18 修复：控制台重复 act 4 后 Boss 顺序/起点错误
+
+用户实测：本局第二次（及以后）`act 4`，起点问号变成可点（而不是自动已访问）；点完问号再点 Doormaker 直接进 VariantDemise 战斗；
+打完后能点休息处，但休息后不能去商店，又只能点开头问号。
+
+### 103.1 根因（从用户存档 + godot.log 确认）
+
+- `ActConsoleActPatch` 当时只在 `Acts.Count == 3`（还没追加 Backroom）或旧占位迁移时接管；第一次进幕后再 `act 4` 会落到原版 `ActConsoleCmd.NextAct(3)`：
+  **只 EnterAct(3)，不调用我们的 `EnterBackroomAsync`** → 不会自动 `EnterMapCoord(start)`；EnterAct 内 `ClearVisitedMapCoordsDebug()` 把 visited 清空 → 起点“?”成为唯一 Travelable 的节点。
+- 更关键：`RoomSet.bossEncountersVisited` 没重置（用户存档里已是 **5**）。`RoomSet.NextBossEncounter`：`bossEncountersVisited != 0 && SecondBoss != null → 返回 SecondBoss`。
+  所以重置 visited 后再点 BossMapPoint(3,4) → `PullNextEncounter(Boss)` 拿到的是 SecondBoss「VariantDemiseBoss」而不是 Boss「DoormakerBoss」。
+  （`eliteEncountersVisited` / `normalEncountersVisited` / `eventsVisited` 同理可能残留；本幕精英只有一个，模数恰好不显。）
+- `map_point_history` 也残留多次重复轮：它是按 act 的 List，用 `GetHistoryEntryFor(location.coord.row)` 按行索引；多条旧轮/`MapRoom` 的 unassigned+map 历史条目造成错位。
+  实机日志还有一次 `NMapPointHistoryHoverTip._Ready` 的 `ArgumentNullException: key`（hover 一个 `MapPointType.Unassigned + RoomType.Map` 的旧 entry → SaveUtil.EncounterOrDeprecated(null)）。
+- 休息后不能去商店：`NMapScreen.Open()` 在 `IsOpen` 时 early return，可能没再走 RecalculateTravelability（另加一道保险 postfix）；同时上面的残留状态让整体顺序已乱。
+
+### 103.2 修复
+
+- `Act4Flow.EnterBackroomAsync`：
+  1. `AppendBackroom`（含旧占位 → DoormakerBoss 迁移）后 `FindBackroomIndex`；
+  2. 新增 `ResetBackroomProgress(state, index)`：`act.GetRoomsDebug()` 把 `bossEncountersVisited / eliteEncountersVisited / normalEncountersVisited / eventsVisited` 全置 0；
+     通过反射 `_mapPointHistory`（List<List<MapPointHistoryEntry>>）**只清空本 act index 的历史**（不清前3幕）；
+  3. `HealOnBackroomEntryAsync` → `EnterAct(backroomIndex)`（内部 ClearVisitedMapCoordsDebug→visited 空）→ 每次都 `EnterMapCoord(StartingMapPoint.coord)`（已保证 visited==0）→ 起点已访问→BossMapPoint(Doormaker) Travelable。
+- `Act4ConsoleActPatch`：**只要 `arg == "4"` 且（Acts.Count==3 或已有 Backroom）就一律接管**，不再落原版 `NextAct(3)`；named `act WIZARD-BACKROOM/BACKROOM` 照旧。
+- `Act4UiPatches`：把 `Act4MapTravelabilityPatch` 主体提成 `internal static bool Reapply(NMapScreen)`；原 RecalculateTravelability postfix 调它；
+  新增 `Act4MapOpenRefreshPatch`（`NMapScreen.Open` postfix）→ 若 Map 是 BackroomMap 则再 Reapply + `RefreshAllPointVisuals()`：
+  从休息处/商店回到地图时即使 Open early-return 没执行原版 recalc，也按当前 `VisitedMapCoords` 重算「已访问的最后一个点的 Children → Travelable」（休息处 → 商店）。
+- 补丁数 42 → 43（Act4MapOpenRefreshPatch）。
+
+### 103.3 自检 / 待测
+
+- dotnet build 0 error；pck `B17DF93E` / dll `D46ED7D0`；启动 43/43 补丁、无异常。
+- 待用户重测：同一局第二次 `act 4` → 起点自动已访问（问号无需点，也不显示为可选起点）；直接能点 Doormaker → 进 WIZARD-DOORMAKER_BOSS；
+  boss 奖励→休息→Proceed 后能点商店→精英→VariantDemise；再次 act 4 能循环重置（Boss 计数归 0，历史清空）。
+- 未实机验证修复后的完整循环。旧存档直接加载仍可能是已乱的 visited/计数；用新的 `act 4` 一次即可 ResetBackroomProgress 清掉。

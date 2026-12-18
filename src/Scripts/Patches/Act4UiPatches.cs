@@ -46,20 +46,27 @@ internal static class Act4StartingRoomTypePatch
 internal static class Act4MapTravelabilityPatch
 {
     [HarmonyPostfix]
-    private static void Postfix(NMapScreen __instance)
+    private static void Postfix(NMapScreen __instance) => Reapply(__instance);
+
+    /// <summary>
+    /// 也供 NMapScreen.Open 的 postfix 调：从火堆/商店返回地图时若 Open 早退（IsOpen）没再走到原版
+    /// RecalculateTravelability，仍可强制把 Backroom 的节点按「最后已访问节点的 Children」刷新。
+    /// 返回 true 表示这是 Backroom 图且已经重算。
+    /// </summary>
+    internal static bool Reapply(NMapScreen __instance)
     {
         Traverse tr = Traverse.Create(__instance);
         IRunState? state = tr.Field("_runState").GetValue<IRunState>();
         if (state?.Map is not BackroomMap map)
         {
-            return;
+            return false;
         }
 
         Dictionary<MapCoord, NMapPoint>? dict =
             tr.Field("_mapPointDictionary").GetValue<Dictionary<MapCoord, NMapPoint>>();
-        if (dict == null)
+        if (dict == null || dict.Count == 0)
         {
-            return;
+            return false;
         }
 
         foreach (NMapPoint point in dict.Values)
@@ -83,12 +90,12 @@ internal static class Act4MapTravelabilityPatch
                 start.State = MapPointState.Travelable;
             }
 
-            return;
+            return true;
         }
 
         if (!dict.TryGetValue(visited[visited.Count - 1], out NMapPoint? current))
         {
-            return;
+            return true;
         }
 
         foreach (MapPoint child in current.Point.Children)
@@ -97,6 +104,25 @@ internal static class Act4MapTravelabilityPatch
             {
                 next.State = MapPointState.Travelable;
             }
+        }
+
+        return true;
+    }
+}
+
+/// <summary>
+/// 回到地图（火堆/商店之后）时 NMapScreen.Open 会早退（IsOpen）而不重算 travelability 的兜底：
+/// 打开后的 postfix 强制按 VisitedMapCoords 再套一次 Backroom 的可走性并刷新视觉。
+/// </summary>
+[HarmonyPatch(typeof(NMapScreen), nameof(NMapScreen.Open))]
+internal static class Act4MapOpenRefreshPatch
+{
+    [HarmonyPostfix]
+    private static void Postfix(NMapScreen __instance)
+    {
+        if (Act4MapTravelabilityPatch.Reapply(__instance))
+        {
+            __instance.RefreshAllPointVisuals();
         }
     }
 }
