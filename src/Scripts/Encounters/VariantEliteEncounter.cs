@@ -27,7 +27,7 @@ public class VariantEliteEncounter : CustomEncounterModel
 
     protected override IReadOnlyList<(MonsterModel, string?)> GenerateMonsters() =>
     [
-        (ModelDb.Monster<VariantSlaughter>().ToMutable(), "first"),
-        (ModelDb.Monster<VariantOblivion>().ToMutable(), "second"),
+        (ModelDb.Monster<VariantOblivion>().ToMutable(), "first"),
+        (ModelDb.Monster<VariantSlaughter>().ToMutable(), "second"),
     ];
 }

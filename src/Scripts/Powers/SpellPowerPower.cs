@@ -22,6 +22,9 @@ public class SpellPowerPower : CustomPowerModel
 
     public override PowerStackType StackType => PowerStackType.Counter;
 
+    /// <summary>允许负数：死亡 Boss 的「永久 -3 法术增益」需要负数保留（与力量/敏捷/集中一致）。</summary>
+    public override bool AllowNegative => true;
+
     public override string? CustomPackedIconPath => "res://Wizard/images/powers/spell_power_power.png";
 
     public override string? CustomBigIconPath => "res://Wizard/images/powers/spell_power_power_big.png";

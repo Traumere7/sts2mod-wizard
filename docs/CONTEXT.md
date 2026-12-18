@@ -7633,3 +7633,61 @@ modified: relic atlas 2 张、zhs/eng events|relics|encounters、ACT4_IMPLEMENTA
   遗忘每 6 张的手牌随机 Faded、Faded 打出后消耗、回合结束消除、每回合计数清零。
   ⚠️ Faded 在 OnPlay 里 CardCmd.Exhaust（playing card）这条路径为首次实装，若异常看 godot.log。
 - 下一步：M3「异变体：死亡」。
+
+---
+
+## 99. 2026-12-18 M2 站位/缩放微调 + M3 异变体：死亡（实现，未实机验证）
+
+### 99.1 M2 微调
+
+- `VariantEliteEncounter.GenerateMonsters`：`VariantOblivion` 用 `"first"`（场景左侧 1180,695），`VariantSlaughter` 用 `"second"`（右侧 1520,710）。
+- `variant_slaughter.tscn` / `variant_oblivion.tscn`：Visuals Sprite2D 加 `scale = Vector2(0.7, 0.7)`（缩小约 30%）；
+  IntentPos y -395 → -455（意图图标上移）。Bounds 未动。
+- 用户口径：其余 M2 内容基本无问题（说明 Faded/计数/位置 / 2 怪场景实机可用）。
+
+### 99.2 M3 VariantDemise / VariantDemiseBoss（HP 888 / A8 909）
+
+- `Monsters/VariantDemise.cs`：`AfterAddedToRoom` 挂 4 个 power：
+  `VariantDemiseWardPower`（Stacks Single，Phase 1/2/3）、`VariantDemiseXPower`（Amount=值+1，DisplayAmount=Value）、
+  `VariantDemiseYPower`（同偏移）、`VariantDemiseMimicPower`。
+  状态机全用 ConditionalBranchState 读 `Ward.Phase`（不 SetMoveImmediate，除 P3 致命强制招）：
+  - P1：`P1_1` → `P1_2` → `P1_3` → `P1_4` → `P1_2` …
+    P1_1 给每玩家塞 13 种状态各 1 张进抽牌堆（creator:null）、打 36、99 易伤；
+    P1_2 打 6×(2+X)；P1_3 清自身所有 debuff（按 Id 种数 +力量）→ 玩家 -3 力量/-3 敏捷/-3 集中/-3 SpellPowerPower；
+    P1_4 打 31。
+  - P2：`P2_2_FILL`（把随机状态牌填满玩家手牌，缺几张就补几张；然后力量 +1）→ R1 随机(P2_1_A/P2_3_A) → R2 随机(P2_1_B/P2_3_B) → P2_2_FILL。
+    P2_1 打 3×(6+X)；P2_3 治疗 33 + 打 33。
+  - P3：`P3_RANDOM` 随机 P3_1 / P3_2。P3_1 打 9×(RoundNumber + X)（T=CombatState.RoundNumber）；P3_2 打 99；
+    P3_3（不死挡下致命一击时 `SetMoveImmediate(..., forceTransition:true)` 替换当前意图）：X<4 → 治疗 10X 并 X=0；否则 X-=4 并治疗 40。
+  - `GenerateMoveStateMachine` 的 ConditionalBranch 为每阶段每招后面建：Phase==1 → 下一 P1；Phase==2 → P2_2_FILL；Phase>=3 → P3_RANDOM。
+    阈值阶段在 Ward.Phase 里命中时立刻推进（只进不退，治疗不回退）；「下回合切阶段」= 下一次 RollMove（玩家回合开始）通过 conditional 选新阶段招。
+    前一招已 Roll 好仍会用旧阶段招执行完这次敌方回合。
+- `Powers/VariantDemiseWardPower.cs`：
+  `ModifyHpLostBeforeOstyLate` 截断（P1 592/A8 606，P2 296/A8 303，P3 X>0 时最低 1，X=0 不锁）；
+  `AfterCurrentHpChanged` 检测到达阈值（_phase=2/3、_lockedThisTurn=true）并调 `demise.OnPhaseChanged` 换阶段贴图；
+  `BeforeSideTurnStart` 每 side turn 重置 `_lockedThisTurn`（用户口径），X>0 的锁 1 不重置（动态 floor=1）；
+  P3 X>0 且真实伤害 amount>=CurrentHp → `_lethalBlocked=true` → AfterCurrentHpChanged 里 `ForcePhase3DesperationMove()`。
+  （⚠️ 若致命一击发生在**敌方回合**（e.g. 荆棘），SetMoveImmediate 后下次玩家回合开始的 RollMove 可能先走 followup——已知潜在边角）
+  `Phase` 只进不退。Ward StackType.Single。
+- `Powers/VariantDemiseXPower.cs`（增生）：Value=Amount-1；`AfterCardGeneratedForCombat` creator!=null → AddAsync(+1)；
+  `AfterPowerAmountChanged`：power.Owner==Owner、applier.IsPlayer、GetTypeForAmount(amount)==Debuff、且本 side turn HashSet<ModelId> 未记录该类型 Id → +1；
+  BurnPower 由 WizardEvents.BurnApplied(landed) 补；`BeforeSideTurnStart` 清种类集合；`AfterCardExhausted` 玩家牌（含 Ethereal）计数 n%2，归零 → AddAsync(-1)；
+  `Math.Clamp(Value+delta,0,20)`；`AddAsync` 通过 PowerCmd.ModifyAmount 写回（Amount 保持 ≥1）。
+- `Powers/VariantDemiseYPower.cs`（仇恨）：Value=Amount-1；AfterPowerAmountChanged/BurnApplied → `Math.Abs(amount)` 层数 → ModifyAmount(+layers)
+  → `CreatureCmd.Damage(ctx, applier, newValue, ValueProp.Move|ValueProp.Unpowered, dealer:null, cardSource:null, cardPlay:null)`；
+  `BeforeSideTurnStart` 每 side turn 清零；`_resolving` 重入直接 return；target=applier 那名玩家。
+- `Powers/VariantDemiseMimicPower.cs`（模仿）：AfterPowerAmountChanged：`power.Owner.IsPlayer`、amount>0、power 是 **StrengthPower 或本 mod SpellPowerPower**
+  → `_pool += amount`，while >=2 → `_pool-=2` + 给 Owner(死亡) `PowerCmd.Apply<StrengthPower>(+1)`；整场累计，池共享，只正增量（负不扣；临时力量到期回扣不计）。
+  DisplayAmount=(int)_pool；内部池不存档。⚠️ 法术增益路径要求 SpellPowerPower 支持负数：已给它加 `AllowNegative => true`。
+- `Encounters/VariantDemiseBoss.cs` 改为真正的 `VariantDemise`；已存在图标 override 照旧。
+- `Utils/Act4StatusPool.cs`：固定 13 种状态表（Beckon, Burn, Dazed, Debris, Infection, Sadness, Slimed, Soot, Toxic, Void, Wither, Wound + Wizard Amnesia；
+  注意 Void 需全限定 `MegaCrit.Sts2.Core.Models.Cards.Void`，因为与关键字冲突）。P1_1 与 P2_2 用。
+- `src/Wizard/scenes/monsters/variant_demise.tscn`（template 用 variant_demise_phase1.png）；阶段变化 `UpdateVisual(phase)` 尝试
+  `NCombatRoom.Instance?.GetCreatureNode(Creature)?.Visuals?.GetCurrentBody() as Sprite2D` 换 phase2/3 图片（失败只 Warn）。
+- 4 个 power 占位图标（64/128，从 phase1 图缩放）：ward/x/y/mimic。loc：monsters.json 加 VARIANT_DEMISE 名称与全部 moves.*.title；
+  powers.json 加 4 个 POWER 的 title/description/smartDescription（X/Y 的 {Amount} 会读 DisplayAmount，对吗？PowerModel 文本 Amount 变量可能取 DisplayAmount，未实测）。
+
+### 99.3 自检
+
+- dotnet build 0 error；build → pck `D28329DA` / dll `349FF0B1`；启动 29/29 补丁、无 ERROR/Missing。
+- 未实机进 M3 战斗（等待用户试玩）。待验证：阶段切换、阈值锁血、X/Y 事件、模仿池、P3 强制招与贴图、13状态池。

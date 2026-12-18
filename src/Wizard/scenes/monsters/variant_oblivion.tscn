@@ -7,6 +7,7 @@
 [node name="Visuals" type="Sprite2D" parent="."]
 unique_name_in_owner = true
 position = Vector2(0, -205)
+scale = Vector2(0.7, 0.7)
 texture = ExtResource("1_beast")
 
 [node name="Bounds" type="Control" parent="."]
@@ -29,4 +30,4 @@ position = Vector2(0, -158)
 
 [node name="IntentPos" type="Marker2D" parent="."]
 unique_name_in_owner = true
-position = Vector2(0, -395)
+position = Vector2(0, -455)
