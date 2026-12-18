@@ -7593,3 +7593,43 @@ modified: relic atlas 2 张、zhs/eng events|relics|encounters、ACT4_IMPLEMENTA
 0 编译错误；部署 pck `A70A9058` / dll `47607D89`；启动 29/29 补丁成功（新增 4 个 UI patch），无异常/缺失。
 待用户实机：进入 Act4 无需点起点；地图竖排紧凑；第一节点显示 Doormaker 图标（Boss 图标），进战斗不再黑屏；
 顶栏只显示 Death 小图标；存档/读档（含 Act4）不崩。若仍异常，看 godot.log 的 ERROR 行。
+
+---
+
+## 98. 2026-12-18 地图横坐标居中修复 + M2 精英战（杀戮 + 遗忘）开工
+
+### 98.1 地图歪到最左外
+
+`Act4UiPatches` 自定义 layout 的 x=0 是 1920×1080 layout 坐标系的左上角，不是中心。标准第 3 列中心 x=910
+（460+3*150）。改为 x=910 并用私有 `NMapScreen.ToCenterAnchoredPosition(layout, _points.Size)` 适配实际容器。
+（y 坐标沿用上次竖排 420/245/65/-125/-315/-500。）
+
+### 98.2 M2 精英战（实现完毕，未实机验证）
+
+- `Monsters/VariantSlaughter.cs`：HP 333/A8 366；`AfterAddedToRoom` 挂 `VariantSlaughterPower`；
+  意图 FLAY（打5×4）→ HEX（2易伤/2虚弱/2脆弱）→ SMASH（打28 + 力量+2）→ FLAY；3 张图即 variant_slaughter.png；
+  场景 `src/Wizard/scenes/monsters/variant_slaughter.tscn`（由火山巨兽模板替换）。
+- `Powers/VariantSlaughterPower.cs`：AfterPowerAmountChanged（power.Owner==Owner、applier.IsPlayer、
+  GetTypeForAmount(amount)==Debuff）→ PowerCmd.Apply<StrengthPower>(Owner,+1)；BurnPower 走 WizardEvents.BurnApplied(landed)；
+  人工制品不落地不发 After ⇒ 不计；玩家给自身不计；重入闩。
+- `Monsters/VariantOblivion.cs`：HP 333/366；挂 `VariantOblivionPower`；意图 AMNESIA（3 张 WIZARD-AMNESIA → 弃牌堆，站内预览）→
+  STRIKE（24）→ GUARD（20 格挡 + 打12）→ AMNESIA。
+- `Powers/VariantOblivionPower.cs`：BeforeSideTurnStart(Player) 清零；AfterCardPlayed 玩家出牌计数 `(n+1)%6`，
+  DisplayAmount=_playedThisTurn；到 6 → `ModelDb.Affliction<Faded>().PickRandomTargets(owner.RunState.Rng, 手牌, 1)` →
+  `CardCmd.Afflict<Faded>(card,1)`；AfterSideTurnEnd(Player) 清掉所有玩家 AllCards 上的 Faded。
+- `Afflictions/Faded.cs`：AfflictionModel + ICustomModel（引擎 ModelDb 自动注册）；Attack/Skill、非 Unplayable、无 Exhaust/ExhaustOnNextPlay 才可附；
+  HasExtraCardText=true；OnPlay → `await CardCmd.Exhaust(choiceContext, Card)`。loc 新建 zhs/eng afflictions.json；Model 注册成功
+  （BaseLib 载入两份自定义 afflictions.json）。
+- `Encounters/VariantEliteEncounter.cs`：改为两怪（杀戮 "first" / 遗忘 "second"）；CustomScenePath →
+  `src/Wizard/scenes/encounters/variant_elite_encounter.tscn`（两个 Marker2D，坐标照 bowlbugs 双怪 ~1180/1520,695/710）。
+- 占位 Power 图标：由 variant 立绘裁 64×64 / 128×128 生成 `variant_slaughter_power(_big).png` / `variant_oblivion_power(_big).png`。
+- loc：monsters.json（两名 + moves title）、powers.json（两 Power）、afflictions.json（FADED）。
+
+### 98.3 自检
+
+- dotnet build 0 error；`build.ps1 -SkipAltArt -NoCommit` → pck `E06657B5` / dll `5FBA9C35`。
+- 启动：29/29 补丁、无 ERROR/Missing；BaseLib 注册了两个新 monster scene；载入 eng/zhs afflictions.json。
+- 待用户实测：地图节点居中；精英战两怪站位、意图；杀戮给负面 +1 力量（含易伤虚弱脆弱/其他来源）；
+  遗忘每 6 张的手牌随机 Faded、Faded 打出后消耗、回合结束消除、每回合计数清零。
+  ⚠️ Faded 在 OnPlay 里 CardCmd.Exhaust（playing card）这条路径为首次实装，若异常看 godot.log。
+- 下一步：M3「异变体：死亡」。

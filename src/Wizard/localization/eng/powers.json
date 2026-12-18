@@ -118,5 +118,11 @@
   "WIZARD-THE_FOURTH_ELEMENT_POWER.title": "The Fourth Element",
   "WIZARD-UNDYING_POWER.description": "At the start of next turn, gain Energy equal to the number of cards you created this turn.",
   "WIZARD-UNDYING_POWER.smartDescription": "At the start of next turn, gain [blue]{Generated}[/blue] [gold]Energy[/gold], resolved [blue]{Amount}[/blue] {Amount:plural:time|times}.",
-  "WIZARD-UNDYING_POWER.title": "Undying"
+  "WIZARD-UNDYING_POWER.title": "Undying",
+  "WIZARD-VARIANT_OBLIVION_POWER.description": "Every 6 cards a player plays each turn, a random card in their hand becomes Faded this turn.",
+  "WIZARD-VARIANT_OBLIVION_POWER.smartDescription": "You have played {Amount} cards this turn. Every 6 cards played, a random card in hand becomes Faded this turn.",
+  "WIZARD-VARIANT_OBLIVION_POWER.title": "Oblivion",
+  "WIZARD-VARIANT_SLAUGHTER_POWER.description": "Whenever a player applies a debuff to this enemy, it gains 1 Strength.",
+  "WIZARD-VARIANT_SLAUGHTER_POWER.smartDescription": "Whenever a player applies a debuff to this enemy, it gains 1 Strength.",
+  "WIZARD-VARIANT_SLAUGHTER_POWER.title": "Slaughter"
 }

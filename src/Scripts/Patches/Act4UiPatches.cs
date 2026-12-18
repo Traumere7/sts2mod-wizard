@@ -126,6 +126,12 @@ internal static class Act4MapLayoutPatch
             return;
         }
 
+        // ⚠️ 坐标是 1920×1080 layout 空间：x=0 会在屏幕最左外（实测节点整个歪到地图外）。
+        // 标准图第 3 列的中心 x = 460 + 3*150 = 910；用 ToCenterAnchoredPosition 适配实际容器。
+        Control? points = tr.Field("_points").GetValue<Control>();
+        MethodInfo? toCenterAnchored = typeof(NMapScreen).GetMethod(
+            "ToCenterAnchoredPosition", BindingFlags.Static | BindingFlags.NonPublic);
+
         foreach (KeyValuePair<MapCoord, NMapPoint> kv in dict)
         {
             MapCoord coord = kv.Key;
@@ -153,7 +159,13 @@ internal static class Act4MapLayoutPatch
                 };
             }
 
-            kv.Value.Position = new Vector2(0f, y);
+            Vector2 target = new Vector2(910f, y);
+            if (points != null && toCenterAnchored != null)
+            {
+                target = (Vector2)toCenterAnchored.Invoke(null, new object[] { target, points.Size })!;
+            }
+
+            kv.Value.Position = target;
         }
 
         // 旧连线是按原来的远点画的 → 清掉重建。

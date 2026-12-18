@@ -13,15 +13,21 @@ public class VariantEliteEncounter : CustomEncounterModel
     {
     }
 
+    /// <summary>双怪精英战的站位（场景里 Marker2D first / second）。</summary>
+    public override string? CustomScenePath =>
+        "res://Wizard/scenes/encounters/variant_elite_encounter.tscn";
+
     public override IEnumerable<MonsterModel> AllPossibleMonsters =>
     [
-        ModelDb.Monster<VolcanicBeast>(),
+        ModelDb.Monster<VariantSlaughter>(),
+        ModelDb.Monster<VariantOblivion>(),
     ];
 
     public override bool IsValidForAct(ActModel act) => false;
 
     protected override IReadOnlyList<(MonsterModel, string?)> GenerateMonsters() =>
     [
-        (ModelDb.Monster<VolcanicBeast>().ToMutable(), null),
+        (ModelDb.Monster<VariantSlaughter>().ToMutable(), "first"),
+        (ModelDb.Monster<VariantOblivion>().ToMutable(), "second"),
     ];
 }

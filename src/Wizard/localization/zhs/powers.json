@@ -118,5 +118,11 @@
   "WIZARD-THE_FOURTH_ELEMENT_POWER.title": "第四元素",
   "WIZARD-UNDYING_POWER.description": "下个回合开始时，获得等同于你在本回合生成卡牌数量的能量。",
   "WIZARD-UNDYING_POWER.smartDescription": "下个回合开始时，获得[blue]{Generated}[/blue]点[gold]能量[/gold][blue]{Amount}[/blue]次。",
-  "WIZARD-UNDYING_POWER.title": "不灭"
+  "WIZARD-UNDYING_POWER.title": "不灭",
+  "WIZARD-VARIANT_OBLIVION_POWER.description": "每回合玩家打出6张牌时，使随机一张手牌本回合被附着「褪色」。",
+  "WIZARD-VARIANT_OBLIVION_POWER.smartDescription": "本回合已打出{Amount}张牌。每打出6张牌，随机一张手牌本回合被附着「褪色」。",
+  "WIZARD-VARIANT_OBLIVION_POWER.title": "遗忘",
+  "WIZARD-VARIANT_SLAUGHTER_POWER.description": "每当玩家给予该敌人一次负面效果时，其获得1点力量。",
+  "WIZARD-VARIANT_SLAUGHTER_POWER.smartDescription": "每当玩家给予该敌人一次负面效果时，其获得1点力量。",
+  "WIZARD-VARIANT_SLAUGHTER_POWER.title": "杀戮"
 }
