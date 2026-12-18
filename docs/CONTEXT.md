@@ -7850,3 +7850,45 @@ modified: relic atlas 2 张、zhs/eng events|relics|encounters、ACT4_IMPLEMENTA
 - 待用户重测：同一局第二次 `act 4` → 起点自动已访问（问号无需点，也不显示为可选起点）；直接能点 Doormaker → 进 WIZARD-DOORMAKER_BOSS；
   boss 奖励→休息→Proceed 后能点商店→精英→VariantDemise；再次 act 4 能循环重置（Boss 计数归 0，历史清空）。
 - 未实机验证修复后的完整循环。旧存档直接加载仍可能是已乱的 visited/计数；用新的 `act 4` 一次即可 ResetBackroomProgress 清掉。
+
+---
+
+## 104. 2026-12-18 真根因：RestSiteCharacter 补丁写 CurrentActIndex setter 清空 visited（火堆后只能回问号）
+
+用户再次实测：act 4 → Doormaker（已正确）→ 火堆 → 交互（选卡）后，下一个可进入节点又变成开头问号，不是商店。
+（§103 修的 RoomSet 计数/重进自动起点是对的，但没抓到这一条，所以火堆这步仍会复发。）
+
+### 104.1 根因（存档 + godot.log 证实）
+
+- 存档 `visited_map_coords = [start(3,0), boss(3,4)]`（**rest(3,1) 不见了**），但 `map_point_history[3]` 有
+  `[unassigned(map), boss DOORMAKER, rest_site, unassigned(map)]`：
+  说明点击休息处时确实执行了 EnterMapCoord(rest)，随后 visited 被清空；回地图只剩起点 Travelable，
+  用户点了问号（开始新一轮 map 记录，From save 的 visited 就只剩 start,boss 重演）。
+- 真凶是 M5 加的 `Act4RestSiteCharacterPatch`（原为了修 `Unexpected act`）：
+  ```csharp
+  int saved = state.CurrentActIndex;
+  state.CurrentActIndex = 2;   // ← RunState.CurrentActIndex setter 的副作用！
+  __instance._Ready();
+  state.CurrentActIndex = saved; // 又一次 setter
+  ```
+  0.115 的 `RunState.CurrentActIndex` setter 在值变化时执行：
+  `_visitedMapCoords.Clear(); ActFloor = 0; NextRoomId = 0; _currentActIndex = value;`
+  → 进休息处（NRestSiteCharacter._Ready）第一次就把 visited（含 rest）清空；写回 3 又清一次。
+  之后 NMapScreen.Open 的 RecalculateTravelability 看到 visited.Count==0 → 只把 StartingPoint 设 Travelable（问号）。
+- 另外 bossEncountersVisited 在 Doormaker 后为 1，所以点问号 → 起点 EnterMapCoord → 可点 Doormaker → PullNextEncounter 又拉 SecondBoss（VariantDemise）——用户上一轮描述也一致。
+- §103 的 Act4Flow 重置（重进 act4 时清 boss 计数/本幕历史/自动起点）仍是必要的（否则同局第二次 act4 拉第二 Boss）；它们没造成此 bug。
+
+### 104.2 修复（`Act4RestSitePatches.cs`）
+
+- **不再走 CurrentActIndex 属性 setter**。加 `FieldInfo CurrentActIndexField = typeof(RunState).GetField("_currentActIndex", NonPublic|Instance)`；
+  `CurrentActIndexField.SetValue(state, 2)` → 调 `__instance._Ready()`（switch 读 backing field → 选 glory_loop）→ finally 写回原值（字段），
+  **不触发 setter 的 _visitedMapCoords.Clear / ActFloor=0 / NextRoomId=0**。
+- 已搜索 MOD 源码，只有这一处会对 RunState.CurrentActIndex 赋值；无其它清 visited 的路径。
+- 保留 §103 的 Reentry 修复（Act4ConsoleActPatch 一律 EnterBackroomAsync；重置 boss/elite 计数+清本幕历史；EnterAct 后自动走起点）与 Act4MapOpenRefreshPatch。
+
+### 104.3 自检
+
+- dotnet build 0 error；pck `BE6841DB` / dll `FE3FBB93`；启动 43/43 补丁、无异常。
+- 待用户重测：act 4 → 起点已访问 → Doormaker → 胜利/奖励 → 休息处（不再 Unexpected act 也不清 visited）→ 回地图商店 Travelable → 商店→精英→Death；
+  再次 act 4 也按 §103 的 Reset 重新开始。
+- 之前 §103 对“火堆后只能回起点”的“Open early-return”推测不是主因（保留了 Open postfix 作保险）。
