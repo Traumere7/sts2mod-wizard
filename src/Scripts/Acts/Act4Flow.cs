@@ -44,11 +44,16 @@ internal static class Act4Flow
     private static Backroom CreateBackroomModel()
     {
         Backroom act = (Backroom)ModelDb.Act<Backroom>().ToMutable();
+        act.SetRooms(CreateBackroomRooms());
+        return act;
+    }
 
+    private static RoomSet CreateBackroomRooms()
+    {
         // 手动装 RoomSet（不走 GenerateRooms → 避开 A10 DoubleBoss 的随机第二 Boss）。
         RoomSet rooms = new();
-        rooms.Boss = ModelDb.Encounter<Act4PlaceholderDoormakerEncounter>(); // M4 换成 DoormakerBoss
-        rooms.SecondBoss = ModelDb.Encounter<VariantDemiseBoss>();             // 最终 Boss
+        rooms.Boss = ModelDb.Encounter<DoormakerBoss>();             // M4：真 Doormaker（旧版快照移植）
+        rooms.SecondBoss = ModelDb.Encounter<VariantDemiseBoss>();   // 最终 Boss
         rooms.eliteEncounters.Add(ModelDb.Encounter<VariantEliteEncounter>());
 
         // ⚠️ events 与 normalEncounters 必须非空：
@@ -59,15 +64,21 @@ internal static class Act4Flow
         rooms.events.Add(ModelDb.Event<TicketsMachine>());
         rooms.normalEncounters.Add(ModelDb.Encounter<Act4PlaceholderNormalEncounter>());
 
-        act.SetRooms(rooms);
-        return act;
+        return rooms;
     }
 
     /// <summary>幂等：把 Backroom append 到 RunState.Acts；返回是否刚刚追加。</summary>
     public static bool AppendBackroom(RunState state)
     {
-        if (HasBackroom(state))
+        Backroom? existing = state.Acts.OfType<Backroom>().FirstOrDefault();
+        if (existing != null)
         {
+            // 开发存档迁移：旧占位 Doormaker（M1 的 Act4PlaceholderDoormakerEncounter）换成 M4 真 Doormaker。
+            if (existing.BossEncounter is Act4PlaceholderDoormakerEncounter)
+            {
+                existing.SetRooms(CreateBackroomRooms());
+            }
+
             return false;
         }
 

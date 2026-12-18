@@ -1,5 +1,7 @@
 {
   "WIZARD-ACT4_PLACEHOLDER_DOORMAKER_ENCOUNTER.title": "The Doormaker",
+  "WIZARD-DOORMAKER_BOSS.loss": "[gold]NaughtyCat[/gold] didn't take kindly to {character}'s disturbance.",
+  "WIZARD-DOORMAKER_BOSS.title": "□□□□□ (Deleted)",
   "WIZARD-VARIANT_DEMISE_BOSS.title": "Variant: Demise",
   "WIZARD-VARIANT_ELITE_ENCOUNTER.title": "A Group of Small Variants",
   "WIZARD-VOLCANIC_BEAST_ENCOUNTER.loss": "{character} was struck down by the power slumbering within the volcano...",

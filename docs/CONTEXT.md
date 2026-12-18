@@ -7758,3 +7758,57 @@ modified: relic atlas 2 张、zhs/eng events|relics|encounters、ACT4_IMPLEMENTA
 - 编译 0 error。中间 build（加 RestSite/name/计数器/动画）pck `5CC3151A` / dll `2CE16052`：启动 31/31 补丁（新增 Act4RestSiteCharacterPatch），无 ERROR。
 - 最终把 Ward.Phase 从字段改派生后再 build：pck `EC1A7212` / dll `39CDEA44`（build.ps1 校验通过；未再启动自检，改动仅是纯 getter）。补丁数应仍 31。
 - 未实机验证新版计数器文案/动画/休息处（用户可测）；休息处补丁依赖临时改 RunState.CurrentActIndex，如 multiplayer 连续创建角色在单次 _Ready 不 yield，理论安全。
+
+---
+
+## 102. 2026-12-18 M4 Doormaker 移植 + M5 UI / 展示 / 奖励
+
+（用户口径：商店“乱码” = 长度 3–7 的随机可显示 ASCII；火堆改的是默认提示那句“下一步该做什么”）
+
+### 102.1 M4 Doormaker（从 v0.103 快照 DoormakerMod 移植）
+
+- `Monsters/Doormaker.cs`（CustomMonsterModel）：
+  HP 489 / A8 512（ToughEnemies），伤害/力量用 DeadlyEnemies（A9+）：Hunger 30→35、Scrutiny 24→26、Grasp 10×2→11×2、力量 +3→+4。
+  `AfterAddedToRoom`: 记 `_originalHp=Creature.MaxHp` → `CreatureCmd.SetMaxAndCurrentHp(Creature, 999999999m)` → `HpDisplay = InfiniteWithoutNumbers`（开场无限血）。
+  状态机：DRAMATIC_OPEN_MOVE → HUNGER_MOVE → SCRUTINY_MOVE → GRASP_MOVE → HUNGER_MOVE → …
+  招式（逐快照）：DRAMATIC_OPEN 改回原血量、HpDisplay Normal、移除所有 power、SwapPhasePower<HungerPower>、贴图3、TalkCmd（WIZARD-DOORMAKER.moves.DRAMATIC_OPEN.speakLine，Purple/Forever）、音乐 `queen_progress`=1；
+  Hunger 打 → ScrutinyPower → 贴图2；Scrutiny 打 → GraspPower → 贴图4；Grasp 打2次+力量 → HungerPower → 贴图3。
+  `SwapPhasePower<T>` 按快照：移除 Hunger/Scrutiny/Grasp → PowerCmd.Apply<T>(1)。UpdateVisual 换 `door_maker_placeholder_{1..4}.png`（Sprite2D + tween scale 0.5→1 / 黑色→白色 1.2s，同快照）。
+  `AfterDeath(ctx, creature, CardModel? source, ...)` 新签名；音乐参数 5f。
+  Title 沿用默认（WIZARD-DOORMAKER.name = `□□□□□（已删除）` / 英文 `□□□□□ (Deleted)`；开场/开门后同一个名，不再走旧 DOOR.name）。
+- `Encounters/DoormakerBoss.cs`（CustomEncounterModel，RoomType.Boss）：BossNodeSpineResource=null；BossNodePath=`res://Wizard/images/map/placeholder/doormaker_boss_icon`；
+  CustomBgm=`event:/music/act3_boss_queen`；HasCustomBackground=false；GetCameraScaling=0.9f；GetCameraOffset=Vector2.Down*60；单怪 `Doormaker`（slot null，无需 encounter scene）；
+  CustomRunHistoryIconPath/Outline 仍指向已拷的 doormaker_boss(.outline).png（防其它 UI 缺图；顶栏小图标仍被 Act4TopBarBossIconPatch 隐藏）。
+- `Powers/HungerPower.cs`：Attack/Skill 牌获得 Devoured（CanAfflict Attack/Skill）；若本来没 Exhaust → `CardCmd.ApplyKeyword(Exhaust)` + `Devoured.AppliedExhaust=true`。
+  AfterApplied 遍历各玩家 `PlayerCombatState.AllCards` 指定类型；AfterCardEnteredCombat 同；AfterRemoved 清 Devoured 并只还原自己加的 Exhaust。ExtraHoverTips=FromAffliction<Devoured>(Amount)。图标 hunger_power(.big)。
+- `Powers/GraspPower.cs`：所有玩家牌获得 Weighted（AfterApplied/AfterCardEnteredCombat/Afflict），AfterRemoved 清 Weighted；ExtraHoverTips=ForEnergy(this)；图标 grasp_power。
+- `Powers/ScrutinyPower.cs`：ShouldDraw(Player, fromHandDraw) 非手抽 → Flash + false；图标 scrutiny_power。
+- `Afflictions/Devoured.cs` + `Weighted.cs`（+ICustomModel）：按快照；Weighted.OnPlay → PlayerCmd.LoseEnergy(Amount, Card.Owner)；HasExtraCardText；ExtraHoverTips。
+  覆盖层：把快照 devoured.gdshader 拷到 `src/Wizard/shaders/afflictions/devoured.gdshader`；生成 `src/scenes/cards/overlays/afflictions/wizard-devoured.tscn` / `wizard-weighted.tscn`
+  （AfflictionModel.OverlayPath = res://scenes/cards/overlays/afflictions/{Id.Entry.ToLowerInvariant()}.tscn → 必须放 src/scenes 下才能随 pck 成 res://scenes）。
+  loc：WIZARD-DEVOURED/WIZARD-WEIGHTED；powers：WIZARD-HUNGER_GRASP_SCRUTINY(_POWER)；monsters 名字、moves.*.title、speakLine；encounters WIZARD-DOORMAKER_BOSS.title 都改成删除名。旧占位类 Act4PlaceholderDoormakerEncounter 保留供旧存档。
+- 图标/图片：`src/Wizard/images/monsters/doormaker/door_maker_placeholder_1..4.png`（原 979×1419 等，场景 scale 0.2903 同快照几何）；三套 64/128 power 图标（由快照原图缩放）；`src/Wizard/scenes/monsters/doormaker.tscn`（无脚本 auto-convert：Visuals(scale .2903,pos 1,-278)/Bounds/CenterPos(5,-304)/IntentPos(4,-673)）。
+- `Act4Flow.CreateBackroomModel` 改 `rooms.Boss = ModelDb.Encounter<DoormakerBoss>()`；新增 CreateBackroomRooms 共用。`AppendBackroom` 若已有 Backroom 且 `BossEncounter is Act4PlaceholderDoormakerEncounter` → `SetRooms(CreateBackroomRooms())` 迁移旧开发存档；
+  `Act4ConsoleActPatch`：`act 4` 在 Acts.Count==3 **或旧占位需要迁移** 时走 EnterBackroomAsync（named `act WIZARD-BACKROOM` 同）。
+
+### 102.2 M5 UI / 展示 / 奖励（新 `Patches/Act4M5Patches.cs`，共 11 个新 Harmony 类 → 总 42）
+
+- **休息处文案** `Act4RestSiteHeaderPatch`：`NRestSiteRoom._Ready` postfix，state.Act is Backroom → `GetNodeOrNull<MegaLabel>("%Header").SetTextAutoSize(new LocString("acts","WIZARD-BACKROOM.restSitePrompt"))`。
+  loc zhs =「太安静了。这里什么人都没有。」eng=“It's so quiet here. There is nobody at all.”（只换 Header 那句，不动选项）。
+- **商人沉默** `Act4MerchantDialoguePatch`：`NMerchantDialogue.ShowRandom` postfix，Backroom → `_label.Text = "......."`。
+  静音 `Act4MerchantSfxPatch`：Harmony prefix SfxCmd.Play(string,float)（带 typeof 参数定位重载）；Backroom 时 path 以 `event:/sfx/npcs/merchant/` 开头 → return false（欢迎/感谢/失望/被动语音全静）。
+- **价格乱码**：`Act4ShopText.Gibberish(entry, "price")` 长度 3–7，字符池为可显示 ASCII 0x21–0x7E 去掉方括号/花括号/反斜杠（防 MegaLabel BBCode 误解析；不含空格）；种子 = entry.Id + GetHashCode + entry 类型 + purpose，确定性不闪。
+  `Act4ShopPriceDisplay.Apply` 用 AccessTools 取 NMerchantSlot._costLabel → `SetTextAutoSize(乱码)`；postfix 分别挂 NMerchantCard / NMerchantRelic / NMerchantPotion / NMerchantCardRemoval 的 `UpdateVisual`（四个新 Harmony 类）。
+  不碰 `MerchantEntry.Cost`、`EnoughGold`、`_costLabel.Modulate`（原颜色照旧，扣款真实）。
+- **商品名乱码**：`Act4ShopCardTitlePatch`（NCard.UpdateTitleLabel postfix）：沿父级找 NMerchantCard，仅 Backroom 商店卡 → `_titleLabel.SetTextAutoSize(Gibberish(entry,"name"))`（不动 CardModel.Title，买下后正常）。
+  `Act4ShopRelicTooltipPatch` / `Act4ShopPotionTooltipPatch`（CreateHoverTip prefix）：Backroom 时取 model.HoverTips，先 `NHoverTipSet.CreateAndShow(slot, tips)`，其中第一条 HoverTip 的 Title 反射改成同一 Gibberish("name")；然后复制原 alignment 逻辑（GetViewport 一半左/右 + private GetHoveredHitboxGlobalRect() 反射 + SetFollowOwner）。
+  （用反射给 boxed HoverTip 的 private Title 赋值——未实机验证；若异常看 godot.log。）
+- **第一个 Boss 奖励** `Act4FirstBossRewardsPatch`（RewardsSet.WithRewardsFromRoom postfix）：仅当 room.RoomType==Boss、State.Act is Backroom、CurrentMapPoint==Map.BossMapPoint、Map.SecondBossMapPoint!=null 且 Rewards 里还没有 GoldReward → 反射调用 private `GenerateRewardsFor(player, room)` 把标准 Boss 奖励加进 Rewards（金币 + 药水判定 + 3 选 1 卡；无 Boss 遗物）。第二 Boss（SecondBossMapPoint）不补，保持原版最终 Boss 抑制→继续→胜利。
+- 之前 M1/M2/M3/M4 已自带：地图紧凑竖排、可走性、起始点、顶栏只显示 Death（NTopBarBossIcon patch）、图标路径。
+
+### 102.3 自检
+
+- dotnet build 0 error。
+- 部署 pck `E115C46F` / dll `36232089`（build.ps1 校验通过）；启动 42/42 补丁成功，无 ERROR/Missing。
+- 用 GDRE --list-files 验证 pck 确实含 res://scenes/cards/overlays/afflictions/wizard-{devoured,weighted}.tscn 与 Doormaker 资源。
+- **未实机**：M4 战斗（Doormaker 无限血/开门/三 power/affliction overlay）、M5 休息处/商店/奖励、HoverTip 反射标题。待用户实测；问题看 godot.log。

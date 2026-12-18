@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.DevConsole;
@@ -30,7 +31,10 @@ internal static class Act4ConsoleActPatch
 
         string arg = args[0].Trim().ToUpperInvariant();
         bool named = arg is "WIZARD-BACKROOM" or "BACKROOM";
-        bool numeric4 = arg == "4" && state.Acts.Count == 3; // 未追加 Backroom 前，原版会拒绝 4
+        bool needsRoomMigration = state.Acts.OfType<Backroom>().Any(a =>
+            a.BossEncounter.Id.Entry == "WIZARD-ACT4_PLACEHOLDER_DOORMAKER_ENCOUNTER");
+        bool numeric4 = arg == "4" && (state.Acts.Count == 3 || needsRoomMigration);
+        // 未追加 Backroom 前，原版 act 4 会拒绝；旧开发存档里 Backroom 的 Boss 还是 M1 占位时，也走这里做迁移。
         if (!named && !numeric4)
         {
             return true;

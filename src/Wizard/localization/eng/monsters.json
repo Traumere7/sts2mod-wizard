@@ -1,4 +1,12 @@
 {
+  "WIZARD-DOORMAKER.moves.DRAMATIC_OPEN.speakLine": "I hunger...",
+  "WIZARD-DOORMAKER.moves.DRAMATIC_OPEN.title": "Dramatic Open",
+  "WIZARD-DOORMAKER.moves.DRAMATIC_OPEN_MOVE.speakLine": "I hunger...",
+  "WIZARD-DOORMAKER.moves.DRAMATIC_OPEN_MOVE.title": "Dramatic Open",
+  "WIZARD-DOORMAKER.moves.GRASP_MOVE.title": "Grasp",
+  "WIZARD-DOORMAKER.moves.HUNGER_MOVE.title": "Hunger",
+  "WIZARD-DOORMAKER.moves.SCRUTINY_MOVE.title": "Scrutiny",
+  "WIZARD-DOORMAKER.name": "□□□□□ (Deleted)",
   "WIZARD-VARIANT_DEMISE.moves.P1_1.title": "OMEN",
   "WIZARD-VARIANT_DEMISE.moves.P1_2.title": "CLEAVE",
   "WIZARD-VARIANT_DEMISE.moves.P1_3.title": "RESET",

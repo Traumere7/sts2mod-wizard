@@ -1,4 +1,12 @@
 {
+  "WIZARD-DOORMAKER.moves.DRAMATIC_OPEN.speakLine": "我饥饿……",
+  "WIZARD-DOORMAKER.moves.DRAMATIC_OPEN.title": "戏剧性开启",
+  "WIZARD-DOORMAKER.moves.DRAMATIC_OPEN_MOVE.speakLine": "我饥饿……",
+  "WIZARD-DOORMAKER.moves.DRAMATIC_OPEN_MOVE.title": "戏剧性开启",
+  "WIZARD-DOORMAKER.moves.GRASP_MOVE.title": "紧握",
+  "WIZARD-DOORMAKER.moves.HUNGER_MOVE.title": "饥饿",
+  "WIZARD-DOORMAKER.moves.SCRUTINY_MOVE.title": "细看",
+  "WIZARD-DOORMAKER.name": "□□□□□（已删除）",
   "WIZARD-VARIANT_DEMISE.moves.P1_1.title": "终末预兆",
   "WIZARD-VARIANT_DEMISE.moves.P1_2.title": "裂解",
   "WIZARD-VARIANT_DEMISE.moves.P1_3.title": "归零",
