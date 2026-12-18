@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BaseLib.Abstracts;
+using BaseLib.Utils;
 using MegaCrit.Sts2.Core.Map;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Events;
@@ -45,5 +46,20 @@ public class Backroom : CustomActModel
     protected override ActMap? CustomCreateMap(RunState runState, bool replaceTreasureWithElites)
     {
         return new BackroomMap(runState);
+    }
+
+    /// <summary>
+    /// 2026-12-18：换上用户提供的第 4 幕战斗背景图（art/backroom_background.png → images/backgrounds/backroom_background.png）。
+    /// 通过 BaseLib 的 CustomBackgroundAssets 指定自定义 NCombatBackground 场景 + 唯一的 Layer_00 贴图层（2048×960 → 同 glory 的 2880×1350 画幅）。
+    /// </summary>
+    protected override BackgroundAssets CustomGenerateBackgroundAssets(Rng rng)
+    {
+        return new CustomBackgroundAssets(
+            "res://Wizard/scenes/backgrounds/backroom/backroom_background.tscn",
+            new List<string>
+            {
+                "res://Wizard/scenes/backgrounds/backroom/layers/backroom_bg_00_a.tscn",
+            },
+            null!);
     }
 }

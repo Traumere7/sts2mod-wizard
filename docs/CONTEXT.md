@@ -7892,3 +7892,35 @@ modified: relic atlas 2 张、zhs/eng events|relics|encounters、ACT4_IMPLEMENTA
 - 待用户重测：act 4 → 起点已访问 → Doormaker → 胜利/奖励 → 休息处（不再 Unexpected act 也不清 visited）→ 回地图商店 Travelable → 商店→精英→Death；
   再次 act 4 也按 §103 的 Reset 重新开始。
 - 之前 §103 对“火堆后只能回起点”的“Open early-return”推测不是主因（保留了 Open postfix 作保险）。
+
+---
+
+## 105. 2026-12-18 修：死亡 Boss 把对玩家伤害清零；换上第4幕背景图
+
+### 105.1 玩家伤害被格挡后/无格挡时都不掉血
+
+- 根因：M3 的 `VariantDemiseWardPower.ModifyHpLostBeforeOstyLate` 在「阈值显示」重写时写成了：
+  ```csharp
+  if (target != Owner || amount <= 0m || _lockedThisTurn)
+      return amount <= 0m ? amount : 0m;
+  ```
+  目标不是死亡（比如玩家）时也落进 `return 0m` → 伤害先扣了格挡，但**所有对玩家的 HP 伤害都被归零**。
+  于是有格挡时只掉格挡，无格挡时也不掉血（VariantDemise 的所有攻击都走这个通用 HP-loss hook；Y 的无来源伤害不受 Ward 影响？它也是打玩家但当时 Y via CreatureCmd.Damage 不经过 Ward? 也受影响同理）。
+- 修复：`if (target != Owner || amount <=0m) return amount;` 然后 `if (_lockedThisTurn) return 0m;` 再对 Owner 做阈值截断。
+  ✅ 只有 Owner（死亡）自己的 HP 损失受阈值限制；其他目标原样放行。
+  （`VariantDemiseUndyingPower.ModifyHpLost...` 已是 `target != Owner → return amount`，无需改。）
+- dotnet build 0 error；pck `91302E2D` / dll `B67B460E`；43/43 启动无异常。
+
+### 105.2 换上第4幕背景图
+
+- 用户给的 `art/backroom_background.png`（2048×960，已在 `src/Wizard/images/backgrounds/backroom_background.png`）此前未接入。
+- 新建 `src/Wizard/scenes/backgrounds/backroom/backroom_background.tscn`：
+  root `Control` 挂原版 `res://src/Core/Nodes/Rooms/NCombatBackground.cs` 脚本，子节点 `Layer_00`（Control）；root 位置沿用 glory 的 -11,-18 偏移结构。
+- 新建 `src/Wizard/scenes/backgrounds/backroom/layers/backroom_bg_00_a.tscn`：
+  TextureRect（anchor center 0.5、同 glory layer 的 offset ±1440.77 × ±675.36（2880×1350 画幅，和 2048×960 同 2.1333 比例）、texture=backroom_background.png、expand_mode=1）。
+- `Acts/Backroom.cs` 覆写 `protected override BackgroundAssets CustomGenerateBackgroundAssets(Rng rng)`：
+  `new CustomBackgroundAssets("res://Wizard/scenes/backgrounds/backroom/backroom_background.tscn", new List<string>{ .../layers/backroom_bg_00_a.tscn }, null!)`
+  → 所有 Backroom 战斗（Doormaker/精英/死亡；没有自定义背景的遭遇都走 Act.GenerateBackgroundAssets）使用这张图。
+  （BaseLib CustomActModel 的默认 CustomGenerateBackgroundAssets 之前返回 `new BackgroundAssets("glory", rng)` → 还是第三幕背景。）
+- pck 已验证包含新背景场景/贴图。启动自检无异常。**未实机看画面**。
+- 注意：地图 Top/Mid/Bot 背景仍是 glory 复用图；本次只把用户说的「第4幕背景图」接到战斗背景。

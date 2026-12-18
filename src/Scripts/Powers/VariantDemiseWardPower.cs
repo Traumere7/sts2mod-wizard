@@ -66,9 +66,16 @@ public class VariantDemiseWardPower : CustomPowerModel
         CardModel? cardSource,
         DamagePreviewTiming timing)
     {
-        if (target != Owner || amount <= 0m || _lockedThisTurn)
+        // 只截断「死亡自己」受到的伤害。其他目标（玩家/召唤物）原样放行——
+        // 之前的 `target != Owner → return 0` 把所有对玩家的伤害都归零（格挡照扣但掉不了血）。
+        if (target != Owner || amount <= 0m)
         {
-            return amount <= 0m ? amount : 0m;
+            return amount;
+        }
+
+        if (_lockedThisTurn)
+        {
+            return 0m;
         }
 
         decimal allowed = Owner.CurrentHp - Threshold;
