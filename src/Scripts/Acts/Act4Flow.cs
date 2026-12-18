@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.Models.Events;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
 using Wizard.Scripts.Encounters;
+using Wizard.Scripts.Events;
 using Wizard.Scripts.Relics;
 
 namespace Wizard.Scripts.Acts;
@@ -49,6 +50,14 @@ internal static class Act4Flow
         rooms.Boss = ModelDb.Encounter<Act4PlaceholderDoormakerEncounter>(); // M4 换成 DoormakerBoss
         rooms.SecondBoss = ModelDb.Encounter<VariantDemiseBoss>();             // 最终 Boss
         rooms.eliteEncounters.Add(ModelDb.Encounter<VariantEliteEncounter>());
+
+        // ⚠️ events 与 normalEncounters 必须非空：
+        // RoomSet.ToSave 里 Space 标记 SaveIfNotCollectionEmptyOrNull，空表会从 JSON 里省略，
+        // 读档时 save.EventIds / NormalEncounterIds == null → RoomSet.FromSave 的 .Select 抛
+        // ArgumentNullException（实测：读档进 Act4 时崩）。
+        // 第四幕地图没有普通战/事件节点；这两个列表只用于让存档往返不爆。
+        rooms.events.Add(ModelDb.Event<TicketsMachine>());
+        rooms.normalEncounters.Add(ModelDb.Encounter<Act4PlaceholderNormalEncounter>());
 
         act.SetRooms(rooms);
         return act;
@@ -104,5 +113,13 @@ internal static class Act4Flow
         AppendBackroom(state);
         await HealOnBackroomEntryAsync(state);
         await manager.EnterAct(state.Acts.Count - 1);
+
+        // Backroom 的 StartingMapPoint 是 Unassigned（原版后面几幕的起点是 Ancient 事件）。
+        // Act4StartingRoomTypePatch 把 Backroom 的 Unassigned → RoomType.Map：
+        // 自动走一次起点（空 MapRoom），visited 记上起点，Boss 节点（第一个子节点）就变为可走。
+        if (state.Act is Backroom && state.VisitedMapCoords.Count == 0)
+        {
+            await manager.EnterMapCoord(state.Map.StartingMapPoint.coord);
+        }
     }
 }

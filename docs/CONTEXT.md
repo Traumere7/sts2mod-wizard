@@ -7545,3 +7545,51 @@ foreach (Creature teammate in combatState.GetTeammatesOf(Owner.Creature)
 见本次 commit（new: Acts/*, TicketsMachine, ThePass, 3 encounters, Act4FlowPatches, acts.json, 新图与 .import/.uid；
 modified: relic atlas 2 张、zhs/eng events|relics|encounters、ACT4_IMPLEMENTATION_PLAN 命名改 TicketsMachine）。
 未动用户 WIP：docs/design.md / docs/local / localization jpn|zht 等。
+
+---
+
+## 97. 2026-12-18 ACT IV M1 首测修复（地图排版/起始点/图标/读档）
+
+用户实测反馈：事件正常；建筑师台词未改（确实没做，M1 不含自定义台词）；隐藏层节点线太长/画出地图外；
+第一个节点是「?」图标，点进去黑屏。
+
+### 97.1 根因（从 godot.log 确认）
+
+- **黑屏 = 起始点 Unassigned**：进入 Act4 后 VisitedMapCoords 为空 → NMapScreen 把 StartingMapPoint（Unassigned）设为 Travelable；
+  玩家点的「?」其实是起点 (3,0)，RollRoomTypeFor(Unassigned)=RoomType.Unassigned → CreateRoom 抛
+  `Unexpected RoomType: Unassigned`（MoveToMapCoordAction (3,0) 异常）。
+- **图标缺失**：我们没覆写 `BossNodePath` / `CustomRunHistoryIconPath`：EncounterModel 默认去找
+  `res://animations/map/wizard-…_node_skel_data.tres(.png/_outline.png)` 与 `res://images/ui/run_history/wizard-…png`
+  （都错路径），所以 Boss 节点显示 `?`，并有一串 Failed to load resource。
+- **地图排版**：NMapScreen.LayOutPoints 公式面向 13+ 行标准图；我们只有 4 个 grid 点 → 行距极大，且双 Boss 点被原版写死在最顶
+  (-1980/-2280 * spacingScale)，线跨越整图。
+- **可走性硬编码**：NMapScreen.RecalculateTravelability 在双 Boss 模式下：第一 Boss 后直接 SecondBoss travelable；
+  Grid 最后一行后直接 BossMapPoint travelable —— 与「Boss → Rest → Shop → Elite → SecondBoss」流程不符。
+- **读档崩（新发现）**：实测读档 `RoomSet.FromSave` ArgumentNullException (source)：RoomSet 的 events / normalEncounters
+  为空 → SerializableRoomSet 两个 list 因 `SaveIfNotCollectionEmptyOrNull` 被 JSON 省略 → 读档为 null → `.Select` 崩。
+
+### 97.2 修复（`Act4UiPatches.cs` + 修改）
+
+- 新增 `Act4StartingRoomTypePatch`：Backroom 里 `RollRoomTypeFor(Unassigned)` → RoomType.Map；
+  `Act4Flow.EnterBackroomAsync` 在 EnterAct(3) 后自动 `EnterMapCoord(StartingMapPoint.coord)`（走一次空 MapRoom）：
+  起点记入 visited，其子节点（BossMapPoint=Doormaker）成为 travelable。存档含起点后读档也能走同一路径。
+- 新增 `Act4MapTravelabilityPatch`（postfix RecalculateTravelability）：BackroomMap 全部按 Children 算可走性
+  （visited→Traveled；最后一个 visited 的 children → Travelable；无 visited 时起点 travelable）。
+- 新增 `Act4MapLayoutPatch`（postfix NMapScreen.SetMap）：Backroom 自定义紧凑竖排（中心坐标）：
+  Start (0,420) → Boss (0,245) → Rest (0,65) → Shop (0,-125) → Elite (0,-315) → SecondBoss (0,-500)；
+  清掉旧线（_pathsContainer 子节点 + _paths）并用私有无参 DrawPaths 重建；已走路径的 Modulate/Scale 重上色。
+- 新增 `Act4TopBarBossIconPatch`：private `get_ShouldOnlyShowSecondBossIcon` 在 Backroom 恒为 true
+  ⇒ 顶栏只显示 SecondBoss（VariantDemiseBoss）的 88×88 图标，Doormaker 不上顶栏。
+- 图标 override：`VariantDemiseBoss`：BossNodePath→`res://Wizard/images/map/placeholder/wizard-variant_demise_boss_icon`
+  （BossNodeSpineResource=null，0.115 的 png 占位模式）、CustomRunHistoryIconPath → ui/run_history/wizard-variant_demise_boss.png(+_outline)。
+  `Act4PlaceholderDoormakerEncounter` 用快照的 doormaker_boss 图标（地图 + run_history，4 张从 archive 拷到
+  `src/Wizard/images/map/placeholder/doormaker_boss_icon.png` 等）。
+- **读档崩**：`CreateBackroomModel` 的 RoomSet 现在 events 加 TicketsMachine、normalEncounters 加新占位的
+  `Act4PlaceholderNormalEncounter`（RoomType.Monster，VolcanicBeast，IsValidForAct=false，地图上永远用不到）——只为让列表非空可被 JSON 存上。
+- 建筑师台词未改（仍是原版台词）；自定义占位台词未做。
+
+### 97.3 自检
+
+0 编译错误；部署 pck `A70A9058` / dll `47607D89`；启动 29/29 补丁成功（新增 4 个 UI patch），无异常/缺失。
+待用户实机：进入 Act4 无需点起点；地图竖排紧凑；第一节点显示 Doormaker 图标（Boss 图标），进战斗不再黑屏；
+顶栏只显示 Death 小图标；存档/读档（含 Act4）不崩。若仍异常，看 godot.log 的 ERROR 行。
