@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Ascension;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
@@ -14,39 +15,48 @@ using Wizard.Scripts.Monsters;
 namespace Wizard.Scripts.Powers;
 
 /// <summary>
-/// 异变体：死亡的【坚不可摧】/【不死】：
-///  · 阶段1：HP 最多被打到 592（A8+ 606）本回合锁血；达到阈值 → 记阶段2（只进不退）。
-///  · 阶段2：HP 最多被打到 296（A8+ 303）本回合锁血；达到阈值 → 记阶段3。
-///  · 阶段3：若 X>0，HP 最低锁 1（不死）；X 归零后不再锁。
-/// 锁血参考 SkulkingColony 的 HardenedShellPower：ModifyHpLostBeforeOstyLate 截断、AfterCurrentHpChanged 设状态、
+/// 异变体：死亡的【坚不可摧】（阶段1/2）。图标数字 = 当前阶段阈值（592 / 296；A8+ 606 / 303）。
+///  · 阶段1（HP >592）：HP 最多被打到 592 本回合锁血；达到阈值 → 进入阶段2，图标数字改为 296。
+///  · 阶段2（HP >296）：HP 最多被打到 296 本回合锁血；达到阈值 → 本能力被移除、
+///    替换为【不死】（VariantDemiseUndyingPower），Phase 变 3（见 VariantDemise.Phase）。
+/// 锁血参考 SkulkingColony 的 HardenedShellPower：ModifyHpLostBeforeOstyLate 截断、AfterCurrentHpChanged 推进阶段、
 /// BeforeSideTurnStart（每个 side turn）重置「本回合已锁」。
-/// 阈值判定的「下回合切阶段」由 VariantDemise 的 ConditionalBranchState 读取本 Power 的 Phase 完成。
+/// 仍处于本 side turn 的锁血在替换成【不死】时由其 SuppressThisSideTurn 承接（本回合余下伤害仍为0），
+/// 下一 side turn 起由【不死】按 X>0 的 floor=1 规则继续。
+/// 阈值变为 3 时，状态机条件读取 VariantDemise.Phase（Undying 存在 → 3）。
 /// </summary>
 public class VariantDemiseWardPower : CustomPowerModel
 {
     public override PowerType Type => PowerType.Buff;
 
-    public override PowerStackType StackType => PowerStackType.Single;
+    // Counter：图标上必须显示具体阈值数字（用户要求）；Amount 即阈值。
+    public override PowerStackType StackType => PowerStackType.Counter;
 
     public override string? CustomPackedIconPath => "res://Wizard/images/powers/variant_demise_ward_power.png";
 
     public override string? CustomBigIconPath => "res://Wizard/images/powers/variant_demise_ward_power_big.png";
 
-    private int _phase = 1;
+    public const int Phase1Default = 592;
+    public const int Phase1Tough = 606;
+    public const int Phase2Default = 296;
+    public const int Phase2Tough = 303;
 
-    /// <summary>1/2/3；只进不退（治疗也不能回到上个阶段）。</summary>
-    public int Phase => _phase;
+    public static decimal ThresholdForPhase(int phase) => phase switch
+    {
+        1 => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, Phase1Tough, Phase1Default),
+        2 => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, Phase2Tough, Phase2Default),
+        _ => 0m,
+    };
+
+    /// <summary>
+    /// 1 或 2（阶段3 由 VariantDemiseUndyingPower 代表）。由图标数字反推，避免中途读档后私有字段丢失：
+    /// Amount==592/606 → 1；Amount==296/303 → 2。
+    /// </summary>
+    public int Phase => (int)Amount == (int)ThresholdForPhase(1) ? 1 : 2;
 
     private bool _lockedThisTurn;
 
-    // ModifyHpLost 在结算中可能被预览/重复调用；只在真实结算（timing==None）里记这个，再由 AfterCurrentHpChanged 消费。
-    private bool _lethalBlocked;
-
-    private decimal Threshold1 => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 606, 592);
-
-    private decimal Threshold2 => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 303, 296);
-
-    private int XValue => Owner.GetPower<VariantDemiseXPower>()?.Value ?? 0;
+    private decimal Threshold => ThresholdForPhase(Phase);
 
     public override decimal ModifyHpLostBeforeOstyLate(
         Creature target,
@@ -56,79 +66,48 @@ public class VariantDemiseWardPower : CustomPowerModel
         CardModel? cardSource,
         DamagePreviewTiming timing)
     {
-        if (target != Owner || amount <= 0m)
+        if (target != Owner || amount <= 0m || _lockedThisTurn)
         {
-            return amount;
+            return amount <= 0m ? amount : 0m;
         }
 
-        int x = XValue;
-
-        // 阶段3 的锁1是「X>0 就维持」；X 归零时解除（只剩本 side turn 的锁血）。
-        if (_phase == 3 && x <= 0)
-        {
-            _lockedThisTurn = false;
-        }
-
-        if (_lockedThisTurn)
-        {
-            return 0m;
-        }
-
-        decimal floor = _phase switch
-        {
-            1 => Threshold1,
-            2 => Threshold2,
-            _ => x > 0 ? 1m : 0m,
-        };
-
-        decimal allowed = Owner.CurrentHp - floor;
+        decimal allowed = Owner.CurrentHp - Threshold;
         if (allowed <= 0m)
         {
             return 0m;
         }
 
-        if (timing == DamagePreviewTiming.None
-            && _phase == 3
-            && x > 0
-            && amount >= Owner.CurrentHp)
-        {
-            _lethalBlocked = true; // 致命一击被「不死」挡下 → AfterCurrentHpChanged 里强制换招3
-        }
-
         return amount < allowed ? amount : allowed;
     }
 
-    public override Task AfterCurrentHpChanged(Creature creature, decimal delta)
+    public override async Task AfterCurrentHpChanged(Creature creature, decimal delta)
     {
         if (creature != Owner || delta >= 0m)
         {
-            return Task.CompletedTask;
+            return;
         }
 
-        if (_phase == 1 && Owner.CurrentHp <= Threshold1)
+        PlayerChoiceContext ctx = new ThrowingPlayerChoiceContext();
+
+        if (Phase == 1 && Owner.CurrentHp <= ThresholdForPhase(1))
         {
-            _phase = 2;
             _lockedThisTurn = true;
+            await PowerCmd.ModifyAmount(ctx, this, ThresholdForPhase(2) - Amount, Owner, null);
             NotifyPhaseChanged(2);
+            return;
         }
-        else if (_phase == 2 && Owner.CurrentHp <= Threshold2)
+
+        if (Phase == 2 && Owner.CurrentHp <= ThresholdForPhase(2))
         {
-            _phase = 3;
             _lockedThisTurn = true;
+
+            // 先把「不死」挂上（VariantDemise.Phase 立刻读到 3），再移除自己 → UI 上就是
+            // 坚不可摧 替换成 不死（用户要求）；同一 side turn 余下伤害由 Undying 的抑制旗承接。
+            await PowerCmd.Apply<VariantDemiseUndyingPower>(ctx, Owner, 1m, Owner, null);
+            Owner.GetPower<VariantDemiseUndyingPower>()?.SuppressThisSideTurn();
             NotifyPhaseChanged(3);
+            await PowerCmd.Remove(this);
         }
-
-        if (_phase == 3 && _lethalBlocked)
-        {
-            _lethalBlocked = false;
-            _lockedThisTurn = true;
-            if (Owner.Monster is VariantDemise demise)
-            {
-                demise.ForcePhase3DesperationMove();
-            }
-        }
-
-        return Task.CompletedTask;
     }
 
     private void NotifyPhaseChanged(int phase)
@@ -145,9 +124,8 @@ public class VariantDemiseWardPower : CustomPowerModel
         IReadOnlyList<Creature> participants,
         ICombatState combatState)
     {
-        // 用户口径：锁血状态每个 side turn 重置；「不死」的 X>0 锁1 不在此列（由 ModifyHpLost 动态看 X）。
+        // 用户口径：锁血状态每个 side turn 重置。
         _lockedThisTurn = false;
-        _lethalBlocked = false;
         return Task.CompletedTask;
     }
 }

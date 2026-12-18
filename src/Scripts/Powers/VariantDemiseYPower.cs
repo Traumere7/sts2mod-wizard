@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.ValueProps;
@@ -36,6 +37,19 @@ public class VariantDemiseYPower : CustomPowerModel
 
     public int Value => Math.Max(0, (int)Amount - 1);
 
+    private const string ValueKey = "Value";
+
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new DynamicVar(ValueKey, 0m),
+    ];
+
+    private void SyncValue()
+    {
+        DynamicVars[ValueKey].BaseValue = Value;
+        InvokeDisplayAmountChanged();
+    }
+
     private bool _subscribed;
     private bool _resolving;
 
@@ -44,6 +58,7 @@ public class VariantDemiseYPower : CustomPowerModel
         WizardEvents.BurnApplied -= OnBurnApplied;
         WizardEvents.BurnApplied += OnBurnApplied;
         _subscribed = true;
+        SyncValue();
         return Task.CompletedTask;
     }
 
@@ -81,6 +96,8 @@ public class VariantDemiseYPower : CustomPowerModel
         {
             await PowerCmd.ModifyAmount(choiceContext, this, -value, Owner, null);
         }
+
+        SyncValue();
     }
 
     public override async Task AfterPowerAmountChanged(
@@ -128,6 +145,7 @@ public class VariantDemiseYPower : CustomPowerModel
                 await PowerCmd.ModifyAmount(choiceContext, this, layers, Owner, null);
             }
 
+            SyncValue();
             decimal y = Value;
             if (y > 0m && applier.IsAlive)
             {

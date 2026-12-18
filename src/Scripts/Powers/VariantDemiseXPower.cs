@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Rooms;
 using Wizard.Scripts.Spells;
@@ -35,17 +36,33 @@ public class VariantDemiseXPower : CustomPowerModel
     /// <summary>显示/逻辑共用的 X 值（Amount 从 1 起偏移，避免 PowerCmd.Apply(0) 的 no-op）。</summary>
     public int Value => Math.Max(0, (int)Amount - 1);
 
-    private readonly HashSet<ModelId> _debuffKindsThisTurn = new();
-    private int _exhaustProgress;
-    private bool _subscribed;
+    // 悬停文字里的 {Amount} 读的是 raw Amount（会显示 1 起跳，用户实测报错）。
+    // 用独立动态变量 {Value} 显示真正的 0 起 X 值。
+    private const string ValueKey = "Value";
+
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new DynamicVar(ValueKey, 0m),
+    ];
+
+    private void SyncValue()
+    {
+        DynamicVars[ValueKey].BaseValue = Value;
+        InvokeDisplayAmountChanged();
+    }
 
     public override Task AfterApplied(Creature? applier, CardModel? cardSource)
     {
         WizardEvents.BurnApplied -= OnBurnApplied;
         WizardEvents.BurnApplied += OnBurnApplied;
         _subscribed = true;
+        SyncValue();
         return Task.CompletedTask;
     }
+
+    private readonly HashSet<ModelId> _debuffKindsThisTurn = new();
+    private int _exhaustProgress;
+    private bool _subscribed;
 
     public override Task AfterRemoved(Creature oldOwner)
     {
@@ -161,6 +178,7 @@ public class VariantDemiseXPower : CustomPowerModel
             await PowerCmd.ModifyAmount(choiceContext, this, diff, Owner, null);
         }
 
+        SyncValue();
         return targetValue;
     }
 }

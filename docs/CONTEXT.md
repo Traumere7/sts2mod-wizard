@@ -7713,3 +7713,48 @@ modified: relic atlas 2 张、zhs/eng events|relics|encounters、ACT4_IMPLEMENTA
   Modded 运行时 `shouldAllowDebugCommands = ... || ModManager.IsRunningModded()` 为真，debug 命令可用。
 - Build: 0 error；pck `E279D8F7` / dll `90C95073`；启动 30/30 补丁成功（新增 1），无 ERROR/Missing。
 - 未实机测试控制台输入（只静态核对 + 启动自检）。
+
+---
+
+## 101. 2026-12-18 计数器规范化 + 抽牌堆预览动画 + 实战新发现（休息处 Unexpected act / monster .name）
+
+用户 M3 实测反馈后改：
+
+### 101.1 计数器
+
+- **坚不可摧** `VariantDemiseWardPower`：StackType 改 `Counter`，**Amount=当前阈值**（592/A8 606；阶段2 改为 296/A8 303，用 PowerCmd.ModifyAmount 写回）→ 图标直接显示阈值数字。
+  `smartDescription` 用 `{Amount}`（悬停 = 当前阈值），`description` 写死两种阶段具体阈值（592/606、296/303）并说明「到达阈值进入下一阶段、随后被不死替换」。
+  阶段现在由 Amount 反推（`Phase => Amount == ThresholdForPhase(1) ? 1 : 2`），不再依赖私有字段（中途读档不会丢阶段）。
+- **坚不可摧 → 不死 替换**：新增 `Powers/VariantDemiseUndyingPower.cs`（标题 不死 / Undying，WIZARD-VARIANT_DEMISE_UNDYING_POWER，64/128 占位图标）；
+  Ward 在阶段2命中 296/303 时 `PowerCmd.Apply<Undying>(1)` + `PowerCmd.Remove(this)`；`VariantDemise.Phase` 改为 `HasPower<Undying> ? 3 : Ward?.Phase ?? 1`。
+  Undying 负责 X>0 时 floor=1 + 致命一击 `_lethalBlocked` → `demise.ForcePhase3DesperationMove()`（原 Ward 里的 P3 逻辑移到此处）。
+  达阈值那个 side turn 余下伤害：Ward 先置 Undying 的 `SuppressThisSideTurn()`（BeforeSideTurnStart 清），承接「本回合不再受伤」。
+- **X/Y 悬停 0 起**：PowerModel 的 `{Amount}` 是 raw Amount（我们的偏移让它显示1）→ 新增独立 DynamicVar `Value`（CanonicalVars: new DynamicVar("Value", 0m)），
+  每次修改 `SyncValue()` 写 `DynamicVars["Value"].BaseValue = Value` + InvokeDisplayAmountChanged。loc 的 smartDescription 改用 `{Value}`，并从0起计数。
+  重写 X/Y 描述（X：初始0上限20，生成1张牌+1、每回合首次一种新负面+1、每消耗2张牌-1；Y：初始0、每回合开始清零、每次给负面按层数加Y并立刻造成等量可格挡无来源伤害）
+  description（非 smart）也写完整描述。图标仍用 DisplayAmount=Value，已从0开始。
+- **模仿** `VariantDemiseMimicPower`：`_remainder` int 只取0/1（DisplayAmount=余数；DynamicVar Value 悬停同样显示 0/1）；
+  收到正向力量/SpellPowerPower 增量：`total = _remainder + amount; gain = floor(total/2); _remainder=total%2;` → `PowerCmd.Apply<StrengthPower>(gain)` **一次**（不再 while 循环每2触发一次）。
+  loc 写明余数含义/共用池/只计正向。
+
+### 101.2 动画
+
+- P1_1 往抽牌堆塞13张状态：`AddGeneratedCardsToCombat(...)` 的结果拿 `results`，若 `LocalContext.IsMe(player)`：
+  `CardCmd.PreviewCardPileAdd(results, 1.2f, results.Count<=5 ? HorizontalLayout : MessyLayout); await Cmd.Wait(1f);`
+  （照 CardPileCmd.AddToCombatAndPreview 的做法，多类型手写）。
+- P2_2 往手牌填随机状态：只 AddGeneratedCardsToCombat，不 Preview（用户要求）。
+- usings 加 `MegaCrit.Sts2.Core.Context` / `Nodes.CommonUi`。
+
+### 101.3 用户 M3 实战日志中发现的额外 bug（已修）
+
+- **Advanced 4 RestSite 报 `Unexpected act`**：NRestSiteCharacter._Ready 用 `Player.RunState.CurrentActIndex switch (0,1,2,_=>throw)` 选动画；Backroom CurrentActIndex=3 → 抛异常（休息处场景用 glory 动画）。
+  新增 `Patches/Act4RestSitePatches.cs`（Act4RestSiteCharacterPatch）：NRestSiteCharacter._Ready prefix，在 Backroom 期间临时把 CurrentActIndex 设 2（选 glory_loop），用 _inside 防递归调用 `__instance._Ready()`，finally 还原；该文件内 CurrentActIndex 仅此一处读取。
+- **monster .name 缺失**：新三怪只写了 `.title`，原版 Logger 反复 warn `WIZARD-VARIANT_DEMISE.name not found in monsters`。
+  给 VariantSlaughter/VariantOblivion/VariantDemise 补 `WIZARD-*.name`（zhs+eng）。旧 VolcanicBeast 本来就有 .name。
+- 用户实操：`act backroom`、DevConsole win、进休息处（触发 Unexpected act）、随后 `fight` VariantDemise 到 P1_1（日志截止，无其它 ERROR）。
+
+### 101.4 自检 / 构建
+
+- 编译 0 error。中间 build（加 RestSite/name/计数器/动画）pck `5CC3151A` / dll `2CE16052`：启动 31/31 补丁（新增 Act4RestSiteCharacterPatch），无 ERROR。
+- 最终把 Ward.Phase 从字段改派生后再 build：pck `EC1A7212` / dll `39CDEA44`（build.ps1 校验通过；未再启动自检，改动仅是纯 getter）。补丁数应仍 31。
+- 未实机验证新版计数器文案/动画/休息处（用户可测）；休息处补丁依赖临时改 RunState.CurrentActIndex，如 multiplayer 连续创建角色在单次 _Ready 不 yield，理论安全。

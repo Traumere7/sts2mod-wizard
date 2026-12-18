@@ -8,6 +8,7 @@ using BaseLib.Utils.NodeFactories;
 using Godot;
 using MegaCrit.Sts2.Core.Assets;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Ascension;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -17,6 +18,7 @@ using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.MonsterMoves;
+using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
 using MegaCrit.Sts2.Core.MonsterMoves.MonsterMoveStateMachine;
 using MegaCrit.Sts2.Core.Nodes.Combat;
@@ -51,13 +53,14 @@ public class VariantDemise : CustomMonsterModel
 
     private VariantDemiseWardPower? Ward => Creature?.GetPower<VariantDemiseWardPower>();
 
-    private int Phase => Ward?.Phase ?? 1;
+    private int Phase =>
+        Creature?.HasPower<VariantDemiseUndyingPower>() == true ? 3 : (Ward?.Phase ?? 1);
 
     private int XValue => Creature?.GetPower<VariantDemiseXPower>()?.Value ?? 0;
 
     public override async Task AfterAddedToRoom()
     {
-        await MonsterActions.ApplySelf<VariantDemiseWardPower>(this, 1m);
+        await MonsterActions.ApplySelf<VariantDemiseWardPower>(this, VariantDemiseWardPower.ThresholdForPhase(1));
         await MonsterActions.ApplySelf<VariantDemiseXPower>(this, 1m); // Amount=1 ⇒ 值 0
         await MonsterActions.ApplySelf<VariantDemiseYPower>(this, 1m); // Amount=1 ⇒ 值 0
         await MonsterActions.ApplySelf<VariantDemiseMimicPower>(this, 1m);
@@ -206,7 +209,18 @@ public class VariantDemise : CustomMonsterModel
 
             List<CardModel> cards = canonical.Select(card => cs.CreateCard(card, player)).ToList();
             // creator:null ⇒ 不算「玩家生成」，X 不涨（这些是怪塞的）。
-            await CardPileCmd.AddGeneratedCardsToCombat(cards, PileType.Draw, null, CardPilePosition.Random);
+            IReadOnlyList<CardPileAddResult> results =
+                await CardPileCmd.AddGeneratedCardsToCombat(cards, PileType.Draw, null, CardPilePosition.Random);
+
+            // 往抽牌堆塞牌要播卡牌特写（用户要求）；只给本地玩家播。往手牌塞(P2_2)不播。
+            if (LocalContext.IsMe(player))
+            {
+                CardPreviewStyle style = results.Count <= 5
+                    ? CardPreviewStyle.HorizontalLayout
+                    : CardPreviewStyle.MessyLayout;
+                CardCmd.PreviewCardPileAdd(results, 1.2f, style);
+                await Cmd.Wait(1f);
+            }
         }
 
         await DamageCmd.Attack(36).FromMonster(this).WithHitFx("vfx/vfx_attack_blunt").Execute(null);
