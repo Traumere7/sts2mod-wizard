@@ -92,6 +92,9 @@ internal static class Act4RestSiteHeaderPatch
         }
 
         header.SetTextAutoSize(new LocString("acts", "WIZARD-BACKROOM.restSitePrompt").GetFormattedText());
+        // Header 是 MegaLabel（Label 子类，不解析 BBCode）；[red] 会原样显示。
+        // 改成实例主题色 override，把整句染成 game 的 StsColors.red（FF5555）。
+        header.AddThemeColorOverride("font_color", new Color("FF5555"));
     }
 }
 

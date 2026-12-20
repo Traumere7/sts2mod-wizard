@@ -8241,3 +8241,46 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
   总权重 = 3.5(Rare+Ancient) + 3.5(Uncommon) + 2(Common) + 1(Basic+其它) = 10 → 这组合计占 1/10。
   不是每张/每种特殊牌各拿 1.0；纯函数逻辑未改（本轮只补了注释说明）。
 - build 0 error；部署 pck `F4276EB1` / dll `20474082`；启动 51/51 无异常。
+
+---
+
+## 118. 2026-12-21 打磨：火堆红字 / Faded 复用 Tainted 叠层特效 / 遗忘·模仿·仇恨·增生文案重写
+
+### 118.1 火堆 `[red]` 原文显示
+
+- 原因：`Act4RestSiteHeaderPatch` 把表头写进 `MegaLabel`（继承 Label，不是 RichText），不会解析 BBCode。
+- 修：locale `WIZARD-BACKROOM.restSitePrompt` zhs/eng 去掉 `[red]…[/red]`，改回纯文本；
+  patch 在 SetTextAutoSize 后 `header.AddThemeColorOverride("font_color", new Color("FF5555"))`（game StsColors.red = #FF5555）。
+  → 整句红色，不再出现字面标签。
+
+### 118.2 褪色用原版 Tainted 的牌面特效
+
+- 原版 Tainted 的视觉由 affliction overlay 场景提供：`res://scenes/cards/overlays/afflictions/tainted.tscn` →
+  `res://scenes/vfx/ui/card/afflictions/tainted/vfx_ui_card_affliction_tainted.tscn`（紫色 vignette/glow + vfx_container）。
+- 新增 `src/scenes/cards/overlays/afflictions/wizard-faded.tscn`（Faded 的 Id=WIZARD-FADED 对应的 OverlayPath），
+  内容直接复用原版 tainted 的 vfx 子场景（Wrapper Control，anchors_preset=0，子实例 layout_mode=1）。
+  没有复制 tainted.tscn 的 uid（避免与 vanilla uid 冲突）；外层 scene 由 Godot 重新给 uid。
+- 已用 gdre 列 game pck 确认两个 vanilla 资源路径在已装版本存在；build pck 包含 wizard-faded.tscn。
+  `AfflictionModel.HasOverlay` 现在为 true → `NCard.ReloadOverlay` 自动实例化给目标牌加同一视觉。
+
+### 118.3 Buff 文案重写（zhs+eng，description 与 smartDescription 同步）
+
+- **遗忘 `VariantOblivionPower`**：
+  `玩家每打出6张牌，就给玩家手中的1张牌施加[gold]褪色[/gold]。本回合已打出{Value}张牌。`
+  需要真实计数：之前 smart 写的 `{Amount}` 不对（那是 Amount，非 _playedThisTurn）。
+  给该 power 新增 `Value => _playedThisTurn`、`ValueKey="Value"` 的 DynamicVar，`SyncValue()` 更新 DynamicVars[Value].BaseValue；
+  AfterApplied 同步，BeforeSideTurnStart reset 0 → SyncValue，AfterCardPlayed 每张后 SyncValue（替换原 InvokeDisplayAmountChanged）。
+  `DisplayAmount` 不变（0–5）。
+- **模仿 VariantDemiseMimicPower**：`玩家每累积获得2点力量或法术增益，该敌人就获得1点力量。`（不再提余数/共享池/临时力量等；description/smart 同文）。计数 0/1 仍保留在图标但文案不引用。
+- **仇恨 VariantDemiseYPower**：
+  `玩家在回合内每次给予该敌人负面效果时，该敌人获得等量于其层数的[gold]仇恨[gold]，并立刻对玩家造成一次[gold]仇恨[gold]层数的可格挡伤害。[gold]仇恨[gold]每回合重置。当前层数为{Value}。`
+  （沿用已有 Value DynamicVar=Amount-1；实时 0.. 层。）
+- **增生 VariantDemiseXPower**：
+  `玩家每生成1张卡牌，或每给予1次本回合内未给予过的负面效果，该敌人获得1层[gold]增生[gold]；玩家每消耗2张卡牌，该敌人失去1层[gold]增生[/gold]。[gold]增生[/gold]的上限为20层。该敌人的部分意图与能力和[gold]增生[/gold]的层数相关。当前层数为{Value}。`
+（沿用已有 Value DynamicVar=Amount-1，实时 0..20。）
+- 英文版对应重写为新文案（含 {Value}），其余 ward/undying 文案未动。
+
+### 118.4 自检
+
+- dotnet build 0 error；部署 pck `6E240894` / dll `3B5F60A8`；启动 51/51 无异常。
+- gdre 确认 game pck 有 tainted overlay 资源、build pck 有 wizard-faded.tscn。未实机进精英/战斗验证 overlay/文案。

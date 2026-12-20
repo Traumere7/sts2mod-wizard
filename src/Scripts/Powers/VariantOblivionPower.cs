@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using Wizard.Scripts.Afflictions;
 
@@ -33,6 +34,28 @@ public class VariantOblivionPower : CustomPowerModel
 
     public override int DisplayAmount => _playedThisTurn;
 
+    /// <summary>悬停文案 {Value} 用的 0 起实时计数（与图标 DisplayAmount 一致）。</summary>
+    public int Value => _playedThisTurn;
+
+    private const string ValueKey = "Value";
+
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new DynamicVar(ValueKey, 0m),
+    ];
+
+    private void SyncValue()
+    {
+        DynamicVars[ValueKey].BaseValue = _playedThisTurn;
+        InvokeDisplayAmountChanged();
+    }
+
+    public override Task AfterApplied(Creature? applier, CardModel? cardSource)
+    {
+        SyncValue();
+        return Task.CompletedTask;
+    }
+
     public override Task BeforeSideTurnStart(
         PlayerChoiceContext choiceContext,
         CombatSide side,
@@ -42,7 +65,7 @@ public class VariantOblivionPower : CustomPowerModel
         if (side == CombatSide.Player)
         {
             _playedThisTurn = 0;
-            InvokeDisplayAmountChanged();
+            SyncValue();
         }
 
         return Task.CompletedTask;
