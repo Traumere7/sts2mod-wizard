@@ -306,13 +306,20 @@ internal static class Act4ShopTooltipText
         return (HoverTip)boxed;
     }
 
-    public static void ShowWithGibberishTitle(NMerchantSlot slot, IEnumerable<IHoverTip> hoverTips, string gibberish)
+    /// <summary>把每条 HoverTip 的 Title 和 Description 都替换为乱码；首条 Title 用商品名同一套 seed。</summary>
+    public static void ShowWithGibberishText(NMerchantSlot slot, IEnumerable<IHoverTip> hoverTips, MerchantEntry entry)
     {
-        List<IHoverTip> tips = hoverTips.ToList();
+        List<IHoverTip> tips = [];
+        int index = 0;
+        foreach (IHoverTip tip in hoverTips)
+        {
+            tips.Add(GibberishTip(tip, entry, index++));
+        }
+
         if (tips.Count > 0 && tips[0] is HoverTip first && first.Title != null)
         {
             object boxed = first;
-            HoverTitleProperty.SetValue(boxed, gibberish);
+            HoverTitleProperty.SetValue(boxed, Act4ShopText.Gibberish(entry, "name"));
             tips[0] = (HoverTip)boxed;
         }
 
@@ -341,8 +348,7 @@ internal static class Act4ShopRelicTooltipPatch
             return true;
         }
 
-        Act4ShopTooltipText.ShowWithGibberishTitle(
-            __instance, model.HoverTips, Act4ShopText.Gibberish(entry, "name"));
+        Act4ShopTooltipText.ShowWithGibberishText(__instance, model.HoverTips, entry);
         return false;
     }
 }
@@ -360,8 +366,42 @@ internal static class Act4ShopPotionTooltipPatch
             return true;
         }
 
-        Act4ShopTooltipText.ShowWithGibberishTitle(
-            __instance, model.HoverTips, Act4ShopText.Gibberish(entry, "name"));
+        Act4ShopTooltipText.ShowWithGibberishText(__instance, model.HoverTips, entry);
+        return false;
+    }
+}
+
+/// <summary>
+/// 商店删牌服务的悬停说明也乱码：NMerchantCardRemoval.CreateHoverTip 是 Title/Description 两个
+/// LocString 直接 new HoverTip(title, description)；这里 prefix 构造同样两个 LocString 的 tip
+/// 再用统一乱码 helper 显示（保留 Amount 占位符，避免 LocString 格式化异常）。
+/// </summary>
+[HarmonyPatch(typeof(NMerchantCardRemoval), "CreateHoverTip")]
+internal static class Act4ShopCardRemovalTooltipPatch
+{
+    [HarmonyPrefix]
+    private static bool Prefix(NMerchantCardRemoval __instance)
+    {
+        if (__instance.Entry is not MerchantCardRemovalEntry entry
+            || !Act4ShopText.IsBackroomEntry(entry))
+        {
+            return true;
+        }
+
+        PropertyInfo? titleProperty = typeof(NMerchantCardRemoval).GetProperty(
+            "Title", BindingFlags.Instance | BindingFlags.NonPublic);
+        PropertyInfo? descriptionProperty = typeof(NMerchantCardRemoval).GetProperty(
+            "Description", BindingFlags.Instance | BindingFlags.NonPublic);
+        LocString? title = titleProperty?.GetValue(__instance) as LocString;
+        LocString? description = descriptionProperty?.GetValue(__instance) as LocString;
+        if (title == null || description == null)
+        {
+            return true;
+        }
+
+        description.Add("Amount", MerchantCardRemovalEntry.PriceIncrease);
+        HoverTip tip = new HoverTip(title, description);
+        Act4ShopTooltipText.ShowWithGibberishText(__instance, new IHoverTip[] { tip }, entry);
         return false;
     }
 }

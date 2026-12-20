@@ -8095,3 +8095,45 @@ design.md 当前：`1. 打36；给予玩家99层易伤；将所有13种状态牌
 
 - dotnet build 0 error；部署 pck `F50D9291` / dll `C35C1C4A`；启动 48/48 无异常。
 - 未实机听：待用户验证 Doormaker/精英从头 common → 结束立刻无音乐（地图/火堆/商店静音）→ Demise final_boss → 胜/负都立即无音乐。若战斗结束仍有声音检查 CombatEnded 是否被触发 / godot.log。
+
+---
+
+## 113. 2026-12-20 恢复战斗胜利音效（FMOD CombatEnd stunt）；补商店遗物描述/删牌描述乱码
+
+用户：停 BGM 把战斗胜利音效也弄没了（失败音效不确定）；商店遗物描述、删牌描述也要乱码。
+
+### 113.1 胜利音效为什么没了 / 怎么恢复
+
+- 原版没有独立「victory SfxCmd」：是 combat 胜利时 `CombatManager.EndCombatInternal` 末尾 `NRunMusicController.Instance?.UpdateTrack()`（line 1444）
+  把 **当前 FMOD 音乐事件**的 global parameter `Progress` 设为 `MusicProgressTrack.CombatEnd (=7)` → 正在播的 act 音乐事件切到 CombatEnd 过场（胜利音效）。
+  我们的 WAV 走 ModAudio、并且 PlayCustomMusic prefix 先 `_proxy.stop_music` → 没有活着的 FMOD 音乐事件，UpdateTrack 只改全局参数 → 没声音。
+- 失败路径：`CreatureCmd` 玩家全死时 `RunMusicController.StopMusic()` 后 `NAudioManager.PlayMusic("event:/temp/sfx/game_over")` → 独立 FMOD 音效，不走我们的 patch、不受影响，不需要额外改。
+  （ProcessPendingLoss 的 CombatEnded 我们不播 victory stinger，避免失败时误放胜利过场。）
+- 新 `Act4Music`：
+  - `Play` 同时订阅 `CombatWon`（设 `_combatWonPending=true`）与 `CombatEnded`；
+  - `OnCombatEnded`: Stop WAV；若本场 won（CombatWon 触发过）→ `PlayVictoryStinger()`。
+  - `PlayVictoryStinger`：取 controller `_runState`（Backroom）→ `NRunMusicController.ResolveMusic(null, act.BgMusicOptions, act.MusicBankPaths, state.Rng.Seed)` 得到 act3_a1/a2 的 Track+Bank
+    → 反射调私有 `LoadActBank(bank, track)`（读档直接进 Act4 时 bank 可能没加载）→ `_proxy.Call("update_global_parameter","Progress",7f)` →
+    `_proxy.Call("update_music", track)` → 写 `_currentTrack`；这是原版的 FMOD act 音乐事件，但 global Progress 一开始就是 CombatEnd → 只出过场，没有战斗 BGM。
+    timer 12s 的兜底停止（`SceneTreeTimer`；epoch 避免误杀下一场）。
+- 新 `Act4MusicUpdateTrackPatch`（prefix private `NRunMusicController.UpdateTrack(string,float)`，用类型数组选 overload）：
+  - Backroom 且 `!CombatManager.Instance.IsInProgress` → `Act4Music.Silence()`（Stop WAV + proxy.stop_music）+ return false（禁止原版 UpdateTrack 给已经 ended 的 FMOD 换段继续响）。
+  - 战斗内（IsInProgress true）放行原版（StartCombatInternal line634 设 Progress）。
+  - 这使：胜利 line 1444 的 UpdateTrack 立即静 WAV（不设 7）→ line 1447 CombatEnded → stinger；进入地图/火堆/商店（RunManager line1307 的 UpdateTrack，非战斗）→ 立即停掉 stinger；12s timer 保证奖励界面停留过久也停。
+  - 普通 `UpdateMusic` prefix 的 Backroom 分支改用 `Act4Music.Silence()`；PlayCustomMusic prefix 用 `Act4Music.StopFmodMusic`（helper 搬到 Act4Music）。
+  - 新补丁类 1 个 → 总 50（另有商店 1 个，见下）。
+
+### 113.2 商店遗物描述 / 删牌描述乱码
+
+- `Act4ShopTooltipText.ShowWithGibberishTitle(slot, tips, gibberishString)` → **ShowWithGibberishText(slot, tips, MerchantEntry entry)**：
+  对每条 HoverTip 调 `GibberishTip(tip,entry,index)`（Title + Description 都换 `Act4ShopText.Gibberish`，`tip_title_i`/`tip_desc_i`），首条 Title 仍用 `"name"` seed；
+  `NMerchantRelic`、`NMerchantPotion` 的 CreateHoverTip prefix 改调这个 → 遗物/药水描述文本也乱码。
+- 新 `Act4ShopCardRemovalTooltipPatch`（`NMerchantCardRemoval.CreateHoverTip` prefix）：Backroom 的 MerchantCardRemovalEntry →
+  反射取 private `Title`/`Description` LocString，`description.Add("Amount", MerchantCardRemovalEntry.PriceIncrease)`（保留占位符）→ `new HoverTip(title,description)` →
+  走 `ShowWithGibberishText` → 删牌服务标题+描述乱码，位置/对齐照原版（NMerchantSlot 的 hitbox、左右对齐）。
+- 原卡牌描述 patch、卡牌悬停 tips patch、价格/名字 patch 不动。
+
+### 113.3 自检
+
+- dotnet build 0 error；pck `53A04BB2` / dll `88F7D512`；启动 50/50 补丁、无异常。
+- 未实机听：胜利过场依赖 FMOD「新建事件时 Progress=CombatEnd」的行为；若没声/不对，需要再看 godot.log（`LoadActBank` 或 `update_global_parameter` 报错），或改为启动后再次设 Progress。

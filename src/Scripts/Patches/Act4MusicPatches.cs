@@ -1,5 +1,7 @@
+using System;
 using Godot;
 using HarmonyLib;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Nodes.Audio;
 using MegaCrit.Sts2.Core.Runs;
 using Wizard.Scripts.Acts;
@@ -15,18 +17,12 @@ namespace Wizard.Scripts.Patches;
 [HarmonyPatch(typeof(NRunMusicController), nameof(NRunMusicController.PlayCustomMusic))]
 internal static class Act4MusicPlayPatch
 {
-    internal static void StopFmodMusic(NRunMusicController controller)
-    {
-        Node? proxy = Traverse.Create(controller).Field("_proxy").GetValue<Node>();
-        proxy?.Call("stop_music");
-    }
-
     [HarmonyPrefix]
     private static bool Prefix(NRunMusicController __instance, string customMusic)
     {
         if (Act4Music.IsOurTrack(customMusic))
         {
-            StopFmodMusic(__instance); // 停掉进入战斗前正在播的 FMOD act/boss 音乐
+            Act4Music.StopFmodMusic(__instance); // 停掉进入战斗前/上一条过场
             Act4Music.Play(customMusic);
             return false;
         }
@@ -54,8 +50,7 @@ internal static class Act4MusicUpdatePatch
         {
             // 用户口径（2026-12-20）：第4幕战斗外（地图/火堆/商店）不播任何常驻 BGM。
             // 战斗内音乐只由 CombatManager.StartCombatInternal → PlayCustomMusic 启动。
-            Act4MusicPlayPatch.StopFmodMusic(__instance);
-            Act4Music.Stop();
+            Act4Music.Silence();
             return false;
         }
 
@@ -68,6 +63,28 @@ internal static class Act4MusicUpdatePatch
                 __instance.PlayCustomMusic(previousTrack);
                 return false;
             }
+        }
+
+        return true;
+    }
+}
+
+/// <summary>
+/// 战斗外一律不放常驻音乐：UpdateTrack 原版只改 FMOD 的 Progress 参数（地图/火堆/商店会让
+/// 已经结束的 FMOD 事件换段继续响）。Backroom 且当前不在战斗时，直接 silence（含 victory stinger）；
+/// 战斗进行时返回 true，让原版设置 Enemy/Elite 等 Progress。
+/// </summary>
+[HarmonyPatch(typeof(NRunMusicController), "UpdateTrack", new Type[] { typeof(string), typeof(float) })]
+internal static class Act4MusicUpdateTrackPatch
+{
+    [HarmonyPrefix]
+    private static bool Prefix(NRunMusicController __instance)
+    {
+        IRunState? state = Traverse.Create(__instance).Field("_runState").GetValue<IRunState>();
+        if (state?.Act is Backroom && !CombatManager.Instance.IsInProgress)
+        {
+            Act4Music.Silence();
+            return false;
         }
 
         return true;
