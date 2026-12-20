@@ -98,8 +98,9 @@ public class VariantDemise : CustomMonsterModel
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
         // ── P1：1 → 2 → 3 → 4 → 2 … ──
+        // 2026-12-20 design 调换顺序：打36 → 99易伤 → 13 种状态洗入抽牌堆。
         MoveState p11 = new("P1_1", P1StatusBarrage,
-            new StatusIntent(13), new SingleAttackIntent(36), new DebuffIntent());
+            new SingleAttackIntent(36), new DebuffIntent(), new StatusIntent(13));
         MoveState p12 = new("P1_2", P1AttackWithX6,
             new MultiAttackIntent(3, () => 4 + XValue));
         MoveState p13 = new("P1_3", P1Purge,
@@ -200,6 +201,19 @@ public class VariantDemise : CustomMonsterModel
             return;
         }
 
+        PlayerChoiceContext ctx = new ThrowingPlayerChoiceContext();
+
+        // 2026-12-20 design 调换顺序（P1_1）：先打 36，再给 99 易伤，最后才把 13 种状态洗入抽牌堆。
+        await DamageCmd.Attack(36).FromMonster(this).WithHitFx("vfx/vfx_attack_blunt").Execute(null);
+
+        foreach (Creature target in targets)
+        {
+            if (target.IsAlive)
+            {
+                await PowerCmd.Apply<VulnerablePower>(ctx, target, 99m, Creature, null);
+            }
+        }
+
         List<CardModel> canonical = Act4StatusPool.CreateCanonicalCards();
         foreach (Creature target in targets)
         {
@@ -221,17 +235,6 @@ public class VariantDemise : CustomMonsterModel
                     : CardPreviewStyle.MessyLayout;
                 CardCmd.PreviewCardPileAdd(results, 1.2f, style);
                 await Cmd.Wait(1f);
-            }
-        }
-
-        await DamageCmd.Attack(36).FromMonster(this).WithHitFx("vfx/vfx_attack_blunt").Execute(null);
-
-        foreach (Creature target in targets)
-        {
-            if (target.IsAlive)
-            {
-                await PowerCmd.Apply<VulnerablePower>(
-                    new ThrowingPlayerChoiceContext(), target, 99m, Creature, null);
             }
         }
     }

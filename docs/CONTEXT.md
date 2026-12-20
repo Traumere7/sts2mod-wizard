@@ -7985,3 +7985,28 @@ modified: relic atlas 2 张、zhs/eng events|relics|encounters、ACT4_IMPLEMENTA
   P2FillHand：`const int statusCardsToAdd=7`，去掉 missing/length 判断与 skip；每玩家 7 张（可重复）→ AddGeneratedCardsToCombat(PileType.Hand) → Strength+1。
 - 其它 P1_1 / P1_3 / P1_4 / P2_3 / P3_3 及状态机/阈值/计数均未动（design 无改）。
 - dotnet build 0 error；部署 pck `F3A87005` / dll `1666643E`；43/43 启动无异常。未实机打招式。
+
+---
+
+## 109. 2026-12-20 P1_1 顺序改（打36→易伤→状态牌）+ 换 higher 版背景图
+
+### 109.1 P1_1 动作顺序（design 已改，之前只改了 5 条数值漏了这条）
+
+design.md 当前：`1. 打36；给予玩家99层易伤；将所有13种状态牌各1张洗入玩家抽牌堆；`
+- `VariantDemise.P1StatusBarrage` 重排：
+  1. `DamageCmd.Attack(36)...`；
+  2. 对所有存活 target `PowerCmd.Apply<VulnerablePower>(..., 99m, Creature, null)`；
+  3. 最后遍历玩家：13 种状态各 1 张 → `AddGeneratedCardsToCombat(PileType.Draw, creator:null, Random)` → 本地玩家 `CardCmd.PreviewCardPileAdd(...)` + `Cmd.Wait(1f)`（特写保留）；
+- p11 的 intent 显示数组也按新顺序：`SingleAttackIntent(36), DebuffIntent(), StatusIntent(13)`。
+
+### 109.2 更高的背景图
+
+用户给 `art/backroom_background_higher.png`（2048×1280，旧版 2048×960），因为上一版 70% 缩放后高度 945 不够，上下露黑。
+- 拷到 `src/Wizard/images/backgrounds/backroom_background_higher.png`（新文件，旧 `backroom_background.png` 保留不引用）。
+- `src/Wizard/scenes/backgrounds/backroom/layers/backroom_bg_00_a.tscn`：texture → higher 版；
+  **宽度继续 70%**：左右 ±1008.539（2016 宽）。
+  按新比例 1280/2048，高 = 2016×0.625 = 1260（半高 630）；仍上移 60 →
+  offset_top = -690.337，offset_bottom = 570.337（2016×1260 覆盖 1920×1080，顶部余 150、底部余 30；不再露黑）。
+  脚底与墙脚线的对位大约保持上一版（新图地面边界下移正好被增加的高度抵消：旧约 775，新约 780）。
+- pck 验证包含新 png；dotnet build 0 error；部署 pck `B89F5A2C` / dll `7278E566`；启动 43/43 无异常。
+- 未实机看效果（用户看后若位置仍需微调，改 offset_top/bottom 同加同减即可）。

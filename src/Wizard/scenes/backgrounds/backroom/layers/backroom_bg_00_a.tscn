@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Texture2D" path="res://Wizard/images/backgrounds/backroom_background.png" id="1_bg"]
+[ext_resource type="Texture2D" path="res://Wizard/images/backgrounds/backroom_background_higher.png" id="1_bg"]
 
 [node name="A" type="TextureRect"]
 anchors_preset = 8
@@ -9,9 +9,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -1008.539
-offset_top = -532.752
+offset_top = -690.337
 offset_right = 1008.539
-offset_bottom = 412.752
+offset_bottom = 570.337
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("1_bg")
