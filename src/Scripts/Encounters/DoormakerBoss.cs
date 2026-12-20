@@ -4,6 +4,7 @@ using Godot;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Rooms;
+using Wizard.Scripts.Audio;
 using Wizard.Scripts.Monsters;
 
 namespace Wizard.Scripts.Encounters;
@@ -24,7 +25,7 @@ public class DoormakerBoss : CustomEncounterModel
     public override string BossNodePath =>
         "res://Wizard/images/map/placeholder/doormaker_boss_icon";
 
-    public override string CustomBgm => "event:/music/act3_boss_queen";
+    public override string CustomBgm => Act4Music.CommonPath;
 
     protected override bool HasCustomBackground => false;
 

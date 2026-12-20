@@ -209,15 +209,102 @@ internal static class Act4ShopCardTitlePatch
     }
 }
 
+/// <summary>
+/// 商店卡牌的描述文本也乱码：NCard.UpdateVisuals 的 postfix，仅对位于 NMerchantCard 内的 NCard。
+/// 不改 Model.GetDescriptionForPile；购买后进牌组的牌仍然正常。
+/// </summary>
+[HarmonyPatch(typeof(NCard), nameof(NCard.UpdateVisuals))]
+internal static class Act4ShopCardDescriptionPatch
+{
+    [HarmonyPostfix]
+    private static void Postfix(NCard __instance)
+    {
+        Node? node = __instance.GetParent();
+        NMerchantCard? cardSlot = null;
+        while (node != null)
+        {
+            if (node is NMerchantCard merchantCard)
+            {
+                cardSlot = merchantCard;
+                break;
+            }
+
+            node = node.GetParent();
+        }
+
+        if (cardSlot?.Entry is not MerchantEntry entry || !Act4ShopText.IsBackroomEntry(entry))
+        {
+            return;
+        }
+
+        MegaRichTextLabel? description =
+            Traverse.Create(__instance).Field("_descriptionLabel").GetValue<MegaRichTextLabel>();
+        description?.SetTextAutoSize(
+            "[center]" + Act4ShopText.Gibberish(entry, "description") + "[/center]");
+    }
+}
+
+/// <summary>商店卡牌悬停解释（关键字/状态说明）也乱码：prefixed 替换 HoverTips 的 Title + Description。</summary>
+[HarmonyPatch(typeof(NMerchantCard), "CreateHoverTip")]
+internal static class Act4ShopCardTooltipPatch
+{
+    [HarmonyPrefix]
+    private static bool Prefix(NMerchantCard __instance)
+    {
+        if (__instance.Entry is not MerchantCardEntry entry
+            || entry.CreationResult is not { } creationResult
+            || !Act4ShopText.IsBackroomEntry(entry))
+        {
+            return true;
+        }
+
+        List<IHoverTip> tips = creationResult.Card.HoverTips
+            .Select((tip, index) => Act4ShopTooltipText.GibberishTip(tip, entry, index))
+            .ToList();
+
+        NHoverTipSet? set = NHoverTipSet.CreateAndShow(__instance, tips);
+        set?.SetAlignment(Act4ShopTooltipText.GetHitboxRect(__instance), HoverTip.GetHoverTipAlignment(__instance));
+        set?.SetFollowOwner();
+        return false;
+    }
+}
+
 /// <summary>遗物/药水在商店悬停里显示的名字乱码（只替换 hover tip 的 Title，不改模型）。</summary>
 internal static class Act4ShopTooltipText
 {
     private static readonly PropertyInfo HoverTitleProperty =
         typeof(HoverTip).GetProperty("Title", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!;
 
+    private static readonly PropertyInfo HoverDescriptionProperty =
+        typeof(HoverTip).GetProperty("Description", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!;
+
     private static readonly MethodInfo HitboxRectMethod =
         typeof(NMerchantSlot).GetMethod("GetHoveredHitboxGlobalRect",
             BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+    internal static Rect2 GetHitboxRect(NMerchantSlot slot) =>
+        (Rect2)HitboxRectMethod.Invoke(slot, null)!;
+
+    internal static IHoverTip GibberishTip(IHoverTip tip, MerchantEntry entry, int index)
+    {
+        if (tip is not HoverTip hoverTip)
+        {
+            return tip;
+        }
+
+        object boxed = hoverTip;
+        if (!string.IsNullOrEmpty(hoverTip.Title))
+        {
+            HoverTitleProperty.SetValue(boxed, Act4ShopText.Gibberish(entry, $"tip_title_{index}"));
+        }
+
+        if (!string.IsNullOrEmpty(hoverTip.Description))
+        {
+            HoverDescriptionProperty.SetValue(boxed, Act4ShopText.Gibberish(entry, $"tip_desc_{index}"));
+        }
+
+        return (HoverTip)boxed;
+    }
 
     public static void ShowWithGibberishTitle(NMerchantSlot slot, IEnumerable<IHoverTip> hoverTips, string gibberish)
     {

@@ -3,6 +3,7 @@ using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Rooms;
+using Wizard.Scripts.Audio;
 using Wizard.Scripts.Monsters;
 
 namespace Wizard.Scripts.Encounters;
@@ -17,6 +18,9 @@ public class VariantDemiseBoss : CustomEncounterModel
     public VariantDemiseBoss() : base(RoomType.Boss)
     {
     }
+
+    /// <summary>最终 Boss「异变体：死亡」专用 ACT4_FINAL_BOSS。</summary>
+    public override string CustomBgm => Act4Music.FinalBossPath;
 
     public override IEnumerable<MonsterModel> AllPossibleMonsters =>
     [

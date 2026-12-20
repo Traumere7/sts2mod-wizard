@@ -16,7 +16,6 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
 using MegaCrit.Sts2.Core.MonsterMoves.MonsterMoveStateMachine;
-using MegaCrit.Sts2.Core.Nodes.Audio;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Nodes.Vfx;
@@ -110,7 +109,6 @@ public sealed class Doormaker : CustomMonsterModel
             VfxColor.Purple,
             VfxDuration.Forever);
         await Cmd.CustomScaledWait(0.2f, 0.6f);
-        NRunMusicController.Instance?.UpdateMusicParameter("queen_progress", 1f);
     }
 
     private async Task HungerMove(IReadOnlyList<Creature> targets)
@@ -199,18 +197,4 @@ public sealed class Doormaker : CustomMonsterModel
             .From(Colors.Black);
     }
 
-    public override Task AfterDeath(
-        PlayerChoiceContext choiceContext,
-        Creature creature,
-        CardModel? source,
-        bool wasRemovalPrevented,
-        float deathAnimLength)
-    {
-        if (creature == Creature)
-        {
-            NRunMusicController.Instance?.UpdateMusicParameter("queen_progress", 5f);
-        }
-
-        return Task.CompletedTask;
-    }
 }

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Rooms;
+using Wizard.Scripts.Audio;
 using Wizard.Scripts.Monsters;
 
 namespace Wizard.Scripts.Encounters;
@@ -12,6 +13,9 @@ public class VariantEliteEncounter : CustomEncounterModel
     public VariantEliteEncounter() : base(RoomType.Elite)
     {
     }
+
+    /// <summary>两个小异变体（杀戮+遗忘）用 ACT4_COMMON。</summary>
+    public override string CustomBgm => Act4Music.CommonPath;
 
     /// <summary>双怪精英战的站位（场景里 Marker2D first / second）。</summary>
     public override string? CustomScenePath =>

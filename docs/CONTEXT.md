@@ -8010,3 +8010,48 @@ design.md 当前：`1. 打36；给予玩家99层易伤；将所有13种状态牌
   脚底与墙脚线的对位大约保持上一版（新图地面边界下移正好被增加的高度抵消：旧约 775，新约 780）。
 - pck 验证包含新 png；dotnet build 0 error；部署 pck `B89F5A2C` / dll `7278E566`；启动 43/43 无异常。
 - 未实机看效果（用户看后若位置仍需微调，改 offset_top/bottom 同加同减即可）。
+
+---
+
+## 110. 2026-12-20 背景再上移25px；导入两首 WAV BGM；商店卡牌描述+悬停解释乱码
+
+### 110.1 背景
+
+- `backroom_bg_00_a.tscn`：offset_top -690.337 → **-715.337**，offset_bottom 570.337 → **545.337**（整体上移25px；宽度/高度不变 2016×1260）。
+
+### 110.2 两首 BGM（用户 /art/ACT4_COMMON.wav 173.64s、/art/ACT4_FINAL_BOSS.wav 159.0s，48kHz stereo）
+
+- 拷到 `src/Wizard/audio/ACT4_COMMON.wav` / `ACT4_FINAL_BOSS.wav`；Godot 自动导入为 AudioStreamWAV，compress/mode=2（约6MB/首），
+  把两个 `.import` 的 `edit/loop_mode` 改为 **2 (Forward)**，重导入后用 Godot headless 验证 `loop_mode=1`（AudioStreamWAV.Forward）、
+  loop_end=8334719 / 7631999（=帧数-1），length 173.64 / 159.0 → 整曲循环。
+- 新 `Scripts/Audio/Act4Music.cs`：CommonPath=`res://Wizard/audio/ACT4_COMMON.wav`，FinalBossPath=`.../ACT4_FINAL_BOSS.wav`；
+  `Play(path)` 用 `BaseLib.Audio.ModAudio.PlaySoundInRun(new ModSound(path, SoundType.Music))`（BaseLib 的 AudioStreamPlayer，受 VolumeBgm 设置控制），
+  保存 `_current`；同 path 不重启；`Stop()` 停止 + QueueFree；`IsActive`。
+- 新 `Scripts/Patches/Act4MusicPatches.cs`（3 个新 Harmony 类 → 总 48）：
+  - `Act4MusicPlayPatch`：prefix `NRunMusicController.PlayCustomMusic(string)`。若 customMusic 是我们两个 res:// WAV →
+    先通过 Traverse `_proxy` 调 `"stop_music"` 停掉 FMOD 当前音乐，然后 Act4Music.Play(path)、return false。
+    （原版 `_proxy.update_music` 走 FmodServer.check_event_path，不认识 res://；BaseLib 的 NAudioManager.PlayMusic patch 也不覆盖 NRunMusicController 的 proxy 路径，所以要自己拦。）
+    若是别的（原版 FMOD）音轨 → Act4Music.Stop() 后走原版。
+  - `Act4MusicUpdatePatch`：prefix `NRunMusicController.UpdateMusic()`。若 `_runState.Act is Backroom` → 停 FMOD + Act4Music.Play(CommonPath)、return false
+    → Act4 地图/火堆/商店等默认都是 common（读档后 NRun._Ready 的 UpdateMusic 也一样）；非 Backroom 且我们的 WAV 活跃 → Stop + 用原版 `_currentTrack` 经 `PlayCustomMusic` 恢复原版 track。
+  - `Act4MusicStopPatch`：postfix `NRunMusicController.StopCustomMusic()` → Act4Music.Stop()。
+- 遭遇分配：`DoormakerBoss.CustomBgm = Act4Music.CommonPath`；`VariantEliteEncounter.CustomBgm = Act4Music.CommonPath`；
+  `VariantDemiseBoss.CustomBgm = Act4Music.FinalBossPath`。→ 战斗中 CombatManager.StartCombatInternal 的 PlayCustomMusic 走我们的 prefix。
+- 删掉 Doormaker 的旧 FMOD 参数调用（DramaticOpen 的 `UpdateMusicParameter("queen_progress",1f)` 与 AfterDeath 覆写里的 5f）——
+  WAV 没有 FMOD `_musicEv`，保留会 `printerr("missing music track")`；AfterDeath 覆写整个删除。
+
+### 110.3 商店卡牌描述与悬停解释乱码（同 Act4ShopText.Gibberish 3–7 可显示 ASCII 规则）
+
+- 新 `Act4ShopCardDescriptionPatch`（`NCard.UpdateVisuals` postfix）：沿父级找 NMerchantCard → Backroom → 取 `_descriptionLabel`（MegaRichTextLabel）
+  `SetTextAutoSize("[center]" + Gibberish(entry,"description") + "[/center]")`。只改 UI label，不改 CardModel 描述；购买后进牌组正常。
+- 新 `Act4ShopCardTooltipPatch`（`NMerchantCard.CreateHoverTip` prefix）：Backroom + MerchantCardEntry.CreationResult →
+  对 `CreationResult.Card.HoverTips` 每条 HoverTip 用反射同时替换 Title 和 Description 为独立确定性 Gibberish(entry, $"tip_title_{i}"/$"tip_desc_{i}")，
+  然后 `NHoverTipSet.CreateAndShow` + `SetAlignment(GetHoveredHitboxGlobalRect(), HoverTip.GetHoverTipAlignment(__instance))` + SetFollowOwner。
+  `Act4ShopTooltipText` 增加 `HoverDescriptionProperty`、`GetHitboxRect`、`GibberishTip`；遗物/药水原来只改主标题不变。
+- 原卡牌名字（NCard.UpdateTitleLabel patch）、价格、商人对话等既有改动保持。
+
+### 110.4 自检
+
+- dotnet build 0 error；pck `513B9469` / dll `88AEFB03`；启动 48/48 补丁、无异常。
+- 未实机听音乐/看商店；若 WAV 播不出来看 godot.log（BaseLib ModAudio/`update_music` 路径）。
+- 新的 BGM 管理会影响 Act4 全部非战斗房间（common）。如果希望地图/商店播放别的音乐，需要再指定。
