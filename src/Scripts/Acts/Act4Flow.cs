@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Save;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes;
+using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 using MegaCrit.Sts2.Core.Models.Events;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
@@ -201,7 +202,17 @@ internal static class Act4Flow
         if (state.Act is Backroom && state.CurrentActIndex == backroomIndex
             && state.VisitedMapCoords.Count == 0)
         {
+            // 起点是 Unassigned（问号）：不能走多人地图投票（会要求所有人对问号投票而卡住），
+            // 必须在 EnterAct 后静默直走掉——和原版 Act1 无 Neow 时的自动起点分支同款：
+            // InitMarker → EnterMapCoord(start)（不走 MapSelectionSynchronizer）→ RefreshAllMapPointVotes。
+            // EnterNextAct 在 ActChangeSynchronizer.MoveToNextAct 里每台机器都会调用，所以全员各跑一次同样的直走。
+            if (NRun.Instance != null)
+            {
+                NMapScreen.Instance?.InitMarker(state.Map.StartingMapPoint.coord);
+            }
+
             await manager.EnterMapCoord(state.Map.StartingMapPoint.coord);
+            NMapScreen.Instance?.RefreshAllMapPointVotes();
         }
     }
 }

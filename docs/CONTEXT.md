@@ -8324,3 +8324,49 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 
 - dotnet build 0 error；部署 pck `9185376D` / dll `E24482E5`；启动 51/51 无异常。
 - 未实机验证：看忘/褪色悬停、打 Demise 点继续是否站着进结算、燃烧施加减益时伟大法袍先给格挡再跳仇恨。
+
+---
+
+## 121. 2026-12-21 发布前多人安全审计（ACT IV）
+
+用户口径：通行证各人可自由选拿/不拿；建筑师只有**全员**持证才进第四幕；第四幕可正常多人进入、后续节点照常全员投票，起点“?”必须静默跳过；触发型 buff 除“遗忘”每人独立外，其余（杀戮/仇恨/增生/模仿）全部全队共享触发。
+
+### 121.1 已发现并修：遗忘此前是全局单实例（多人会合池计数）
+
+- 旧：`VariantOblivion.AfterAddedToRoom` 用 `MonsterActions.ApplySelf<VariantOblivionPower>`，Applier=怪物；一个 `_playedThisTurn` → 多人时所有玩家出牌合在一起计数，且随机褪色用“最后一个出牌者”的手牌。
+- 修（官方 OblivionPower 同款）：
+  - `VariantOblivionPower.InstanceType => PowerInstanceType.InstancedPerApplier`；
+  - `VariantOblivion.AfterAddedToRoom`：`foreach (Player player in CombatState.Players) await PowerCmd.Apply<VariantOblivionPower>(ctx, Creature, 1m, player.Creature, null)` —— 每人一份实例，Applier=该玩家；
+  - `AfterCardPlayed` 仅当 `owner.Creature == Applier` 才推进自己的 `_playedThisTurn`，用该 owner 的手牌；
+  - `BeforeSideTurnStart` 仅当 `side==Player && participants.Contains(Applier)` 清自己的计数（额外回合只影响 PlayersTakingExtraTurn）；
+  - `AfterSideTurnEnd` 同样只清 participants 里自己的 Applier 的褪色（防额外回合误清别人）；
+  - `IsVisibleInternal => Applier == null || LocalContext.IsMe(Applier)`：每名玩家只看到自己的「遗忘」图标/计数/悬停（悬停里的褪色/消耗解释照常）；
+  - 动态 `Value`（{Value} 实时计数）如旧；每个实例各自一份 DynamicVars。
+- 注意：`VariantOblivionPower` 的 `Applier` 从此是玩家不是怪物；`Type=Buff` 不会触发 MagusRobe（只认Debuff）。
+
+### 121.2 已审计：其余触发型 buff 确实是「共享计数、公有触发」（未改逻辑）
+
+- **杀戮 `VariantSlaughterPower`**：怪物身上单实例；`AfterPowerAmountChanged` 判 `power.Owner==Owner && applier.IsPlayer`（任意玩家都算），每次+1力量；BurnApplied 同样任意 player 的 landed burn → +1。共享。
+- **增生 X `VariantDemiseXPower`**：怪物身上单实例；`AfterCardGeneratedForCombat` 不过滤玩家（任何玩家的生成+1）；`AfterCardExhausted` 任何玩家消耗都推同一个 `_exhaustProgress`（每2张 -1）；`AfterPowerAmountChanged` 的 `_debuffKindsThisTurn` HashSet 是共享本回合种类；`BeforeSideTurnStart` 每 side turn 清一次（多人玩家 side turn 是全员同一回合，符合“本回合”共享）。均共享。
+- **仇恨 Y `VariantDemiseYPower`**：怪物身上单实例；`AfterPowerAmountChanged` 任意 `applier.IsPlayer` 给 Owner 上负面都进 `TriggerAsync`；BurnApplied 同样；Value 共享，每次累加；BeforeSideTurnStart 每 side turn 清一次 → 多人不按玩家分开重置。共享。
+- **模仿 `VariantDemiseMimicPower`**：怪物身上单实例；AfterPowerAmountChanged 只判 `power.Owner.IsPlayer`（所有玩家的 StrengthPower/SpellPowerPower 正向增加都累积到同一 `_remainder`），floor total/2 → 敌 +力量。共享。
+- 其它 buff（Ward/Undying）单实例在 Demise 身上，天然共享；Doormaker 的 Hunger/Grasp 本来就遍历 `Owner.CombatState.Allies` 所有玩家。
+
+### 121.3 多人流程核对（未改 / 小补）
+
+- **事件**：`TicketsMachine` 仍是 EventModel 默认 `IsShared=false`（未 override）→ 每人独立选项、可各自拿/不拿；`Act4EventInjectionPatch` 已无 Players.Count==1 限制。每人自己的 Option 给 `Owner` 自己的 ThePass。
+- **建筑师门槛**：`Act4Flow.CanEnterAfterArchitect = CurrentActIndex==2 && CurrentRoom is TheArchitect && !HasBackroom && AllPlayersHavePass`。任意一人无证 → 全体 false → 大家走原版 WinRun 正常结局，不进第四幕。
+- **对话**：Act4ArchitectPassDialoguePatch 只在 AllPlayersHavePass 时替换 LoadDialogue（每客户端各自读取同一 RunState，结论一致）。
+- **全员投进幕票**：`TheArchitect.WinRun` → RunManager.WinRun prefix → `ActChangeSynchronizer.SetLocalPlayerReady()` → `VoteToMoveToNextActAction` 在各端执行 → 全员 ready 后 `MoveToNextAct` 每端调用 `EnterNextAct`（不是 host-only）→ 各端同样 append Backroom/回血/EnterAct → 一起进入。
+- **起点“?”**：仍由 `EnterBackroomAsync` 在 EnterAct 后 `state.VisitedMapCoords.Count==0` 时**直接 `manager.EnterMapCoord(start)`（不走 MapSelectionSynchronizer 投票）** 静默跳过；各端都执行同一路径。
+  本轮补充和原版无 Neow 自动起点完全一致的周边：`if (NRun.Instance != null) NMapScreen.Instance?.InitMarker(start.coord); await EnterMapCoord(start); NMapScreen.Instance?.RefreshAllMapPointVotes();`（新增 using MegaCrit.Sts2.Core.Nodes.Screens.Map）。
+  EnterMapCoordInternal 末尾会 AfterMapLocationChanged → 重置多人 map votes；之后 Doormaker→休息→商店→精英→Demise 正常节点全部由原版 MapSelectionSynchronizer 投票（所有人选才走；失败/未投票不前进）。
+- **地图**：`Act4MapTravelabilityPatch.Reapply` 用共享 `state.VisitedMapCoords` + Children；所有客户端同状态得到同一组可走点，不绕过投票。`Visit` 由原版 MoveToMapCoordAction 同步。
+- **回血**：HealOnBackroomEntryAsync 的 `foreach state.Players` 每人各做 MaxHp-Current（WearyTraveler*0.8，与入幕回血同式），多人已覆盖。
+- **奖励/UI/音乐**：Act4FirstBossRewardsPatch 的 RewardsSet 本身是 per-Player（RewardsCmd per player）→本补丁只对每个玩家各自的 set 补 GenerateRewardsFor；UI/Shop乱码/背景/音乐各自本地，无共享状态改动。地图布局/起点 RollRoomTypeFor 都是各端同一 shared state 计算。
+- 未发现其它单机假设（除 UI LocalContext 预览）：局部日志已打印但未在真联机实测；需两台机器同包（Wizard.dll+pck 一致）。
+
+### 121.4 自检
+
+- dotnet build 0 error；部署 pck `344BFADD` / dll `2A9E2211`；启动 51/51 无异常。
+- 未真机多人联机；本轮是代码级审计 + 修复。

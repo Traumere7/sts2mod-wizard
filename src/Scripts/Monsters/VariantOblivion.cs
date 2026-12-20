@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Ascension;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models;
@@ -45,7 +46,13 @@ public class VariantOblivion : CustomMonsterModel
 
     public override async Task AfterAddedToRoom()
     {
-        await MonsterActions.ApplySelf<VariantOblivionPower>(this, 1m);
+        // 【遗忘】每名玩家独立计数 → 每人一份 InstancedPerApplier 实例（Applier=该玩家）。
+        // 不能 ApplySelf（那会把 Applier 设成怪物，四人共用一个计数）。
+        PlayerChoiceContext ctx = new ThrowingPlayerChoiceContext();
+        foreach (Player player in CombatState.Players)
+        {
+            await PowerCmd.Apply<VariantOblivionPower>(ctx, Creature, 1m, player.Creature, null);
+        }
     }
 
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()

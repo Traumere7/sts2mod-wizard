@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
+using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -27,9 +28,15 @@ public class VariantOblivionPower : CustomPowerModel
 
     public override PowerStackType StackType => PowerStackType.Counter;
 
+    /// <summary>多人：每位玩家各有一个独立计数实例（官方 OblivionPower 同款 InstancedPerApplier）。</summary>
+    public override PowerInstanceType InstanceType => PowerInstanceType.InstancedPerApplier;
+
     public override string? CustomPackedIconPath => "res://Wizard/images/powers/variant_oblivion_power.png";
 
     public override string? CustomBigIconPath => "res://Wizard/images/powers/variant_oblivion_power_big.png";
+
+    /// <summary>每个客户只显示自己贡献的那一份「遗忘」计数（实例按 Applier=玩家区分）。</summary>
+    protected override bool IsVisibleInternal => Applier == null || LocalContext.IsMe(Applier);
 
     /// <summary>【遗忘】悬停里关联【褪色】的完整解释（包含褪色 → 消耗 的关键词解释）。</summary>
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
@@ -67,7 +74,7 @@ public class VariantOblivionPower : CustomPowerModel
         IReadOnlyList<Creature> participants,
         ICombatState combatState)
     {
-        if (side == CombatSide.Player)
+        if (side == CombatSide.Player && Applier != null && participants.Contains(Applier))
         {
             _playedThisTurn = 0;
             SyncValue();
@@ -79,7 +86,8 @@ public class VariantOblivionPower : CustomPowerModel
     public override async Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         Player? owner = cardPlay.Card.Owner;
-        if (owner == null || owner.Creature.Side != CombatSide.Player)
+        // 每名玩家独立计数：只有 Applier 自己打出的牌才推进这一份实例。
+        if (owner == null || Applier == null || owner.Creature != Applier)
         {
             return;
         }
@@ -111,19 +119,19 @@ public class VariantOblivionPower : CustomPowerModel
         CombatSide side,
         IEnumerable<Creature> participants)
     {
-        if (side != CombatSide.Player || Owner.CombatState == null)
+        if (side != CombatSide.Player || Applier == null ||
+            !participants.Contains(Applier) || Applier.Player is not { } player)
         {
             return Task.CompletedTask;
         }
 
-        foreach (Player player in Owner.CombatState.Players)
+        // 每个实例只清本次结束回合的 Applier 自己的褪色（普通多人回合 participants=全员；
+        // 额外回合只有 PlayersTakingExtraTurn → 不误清没在结束回合的其他玩家）。
+        foreach (CardModel card in player.PlayerCombatState.AllCards.ToList())
         {
-            foreach (CardModel card in player.PlayerCombatState.AllCards.ToList())
+            if (card.Affliction is Faded)
             {
-                if (card.Affliction is Faded)
-                {
-                    CardCmd.ClearAffliction(card);
-                }
+                CardCmd.ClearAffliction(card);
             }
         }
 
