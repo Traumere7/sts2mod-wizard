@@ -8055,3 +8055,12 @@ design.md 当前：`1. 打36；给予玩家99层易伤；将所有13种状态牌
 - dotnet build 0 error；pck `513B9469` / dll `88AEFB03`；启动 48/48 补丁、无异常。
 - 未实机听音乐/看商店；若 WAV 播不出来看 godot.log（BaseLib ModAudio/`update_music` 路径）。
 - 新的 BGM 管理会影响 Act4 全部非战斗房间（common）。如果希望地图/商店播放别的音乐，需要再指定。
+
+---
+
+## 111. 2026-12-20 用户再次替换 backroom_background_higher.png，重新导入
+
+- `art/backroom_background_higher.png` 更新（SHA256 E3ED084F66492244…，2048×1280，2,655,402 bytes，mtime 22:24:13）
+- 拷到 `src/Wizard/images/backgrounds/backroom_background_higher.png`，build.ps1 --import 重导 ctex；尺寸/比例没变，所以 `backroom_bg_00_a.tscn` 的 2016×1260 / 上移25 offsets 不变。
+- 用户还改了些无关文件（powers 图、jpn/zht cards、design 等）——**未提交**这些 WIP，只提交我们的背景图。
+- 部署 pck `754F2AC6` / dll `1D374C07`；启动 48/48 无异常。
