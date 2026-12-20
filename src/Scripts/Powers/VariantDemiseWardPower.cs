@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Godot;
 using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
@@ -110,10 +111,35 @@ public class VariantDemiseWardPower : CustomPowerModel
 
             // 先把「不死」挂上（VariantDemise.Phase 立刻读到 3），再移除自己 → UI 上就是
             // 坚不可摧 替换成 不死（用户要求）；同一 side turn 余下伤害由 Undying 的抑制旗承接。
-            await PowerCmd.Apply<VariantDemiseUndyingPower>(ctx, Owner, 1m, Owner, null);
+            VariantDemiseUndyingPower? undying =
+                await PowerCmd.Apply<VariantDemiseUndyingPower>(ctx, Owner, 1m, Owner, null);
+            GD.Print($"[Wizard/Demise] phase2→3 PowerCmd.Apply returned={(undying != null)}, " +
+                     $"hasUndying={Owner.HasPower<VariantDemiseUndyingPower>()}, hp={Owner.CurrentHp}, " +
+                     $"x={Owner.GetPower<VariantDemiseXPower>()?.Value}");
+
+            // 防御性兜底：正常路径 PowerCmd.Apply 必须成功（进入三阶段必然有「不死」）。
+            // 若某些 hook 把这次 Apply 的 amount 归零/静默跳过（日志会显示 returned=False），
+            // 直接建实例 ApplyInternal，至少保证三阶段的 buff/行为不会缺失。
+            if (!Owner.HasPower<VariantDemiseUndyingPower>() && Owner.IsAlive)
+            {
+                PowerModel fallback = ModelDb.Power<VariantDemiseUndyingPower>().ToMutable();
+                fallback.ApplyInternal(Owner, 1m);
+                GD.Print("[Wizard/Demise] phase2→3 fallback: direct ApplyInternal UndyingPower");
+            }
+
             Owner.GetPower<VariantDemiseUndyingPower>()?.SuppressThisSideTurn();
             NotifyPhaseChanged(3);
             await PowerCmd.Remove(this);
+            GD.Print($"[Wizard/Demise] phase3 after removing Ward: " +
+                     $"hasUndying={Owner.HasPower<VariantDemiseUndyingPower>()}, " +
+                     $"ward={Owner.HasPower<VariantDemiseWardPower>()}");
+
+            if (!Owner.HasPower<VariantDemiseUndyingPower>() && Owner.IsAlive)
+            {
+                PowerModel fallback = ModelDb.Power<VariantDemiseUndyingPower>().ToMutable();
+                fallback.ApplyInternal(Owner, 1m);
+                GD.Print("[Wizard/Demise] phase3 fallback after Ward removal: direct ApplyInternal UndyingPower");
+            }
         }
     }
 

@@ -24,6 +24,7 @@ internal static class Act4MusicPlayPatch
         {
             Act4Music.StopFmodMusic(__instance); // 停掉进入战斗前/上一条过场
             Act4Music.Play(customMusic);
+            Act4Music.StartMutedVanillaMusicForCombat(__instance); // 原版 FMOD act track 静音跑完整场→胜利切换出完整过场
             return false;
         }
 
@@ -83,6 +84,14 @@ internal static class Act4MusicUpdateTrackPatch
         IRunState? state = Traverse.Create(__instance).Field("_runState").GetValue<IRunState>();
         if (state?.Act is Backroom && !CombatManager.Instance.IsInProgress)
         {
+            if (Act4Music.CombatWonPending)
+            {
+                // 胜利路径：给静音跑了一整场的 FMOD act 事件恢复音量，
+                // 再让原版 UpdateTrack 把 Progress 从 6 切到 CombatEnd(7) → 完整胜利过场。
+                Act4Music.UnmuteCombatMusic(__instance);
+                return true;
+            }
+
             GD.Print("[Wizard/Music] UpdateTrack silence (Backroom, outside combat)");
             Act4Music.Silence();
             return false;

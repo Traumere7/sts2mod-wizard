@@ -8153,3 +8153,42 @@ design.md 当前：`1. 打36；给予玩家99层易伤；将所有13种状态牌
   CombatWon、CombatEnded won=、UpdateTrack silence(Backroom,outside combat)、victory stinger: track、LoadActBank failed、stinger timer stop。
   下次用户试后 log 会明确走到哪一步、是否被后续 UpdateTrack 掐掉。
 - dotnet build 0 error；部署 pck `CB8C7BCA` / dll `C0496BA5`；启动 50/50 无异常。未实机听。
+
+---
+
+## 115. 2026-12-20 胜利音效改为「静音的原版 FMOD 事件」；Demise P2_2 加塞牌图标；不死保底与诊断
+
+### 115.1 胜利音效（第3次修，按 vanilla 时序保留完整事件）
+
+- 用户反馈 `5a61809` 只听到一点尾音。日志（`[Wizard/Music]`）显示 CombatWon→silence→CombatEnded→stinger 启动 936/1027 都到了；第一次 950 进下一房间被 silence，第二次 1039 是 12s timer stop。说明并不是没启动，而是「新事件再切 Progress」出来的过场只有尾段。
+- 改动：**战斗一开始另起一个原版 FMOD act 音乐事件，volume=0 全程静音跑着**（带完整播放进度），胜利时恢复 volume=1 并让原版 UpdateTrack 的 Progress 从 6→7 → 与 vanilla 完全同一事件/时序的 CombatEnd 过场。
+  - `Act4Music.StartMutedVanillaMusicForCombat(controller)`：PlayCustomMusic prefix 在 Act4Music.Play(WAV) 之后调用；
+    ResolveMusic(null, act.BgMusicOptions, act.MusicBankPaths, rng.Seed) → LoadActBank → `_proxy.update_music(track)` → `_proxy.update_global_parameter("Progress",0f)`（同原版 UpdateMusic） →
+    `_proxy.Get("_musicEv").AsGodotObject()?.Call("set_volume", 0f)` 静音 → 记录 `_currentTrack`。随后 StartCombatInternal line634 UpdateTrack（IsInProgress=true）放行原版设 6(Elite)。
+  - `Act4MusicUpdateTrackPatch`：Backroom && !IsInProgress 时若 `CombatWonPending`（CombatWon 在 line1440 已触发，早于 line1444 UpdateTrack）→
+    `UnmuteCombatMusic(controller)`（把 `_proxy.Get("_musicEv")` 设 volume 1）+ return true 放行原版 UpdateTrack → 原版把 Progress 设 CombatEnd=7 → 完整胜利过场。
+    若 not won → 原 `Silence()` + return false（不设置 7）。
+  - `OnCombatEnded`：Stop WAV；won → `ScheduleStingerStop()`（12s SceneTreeTimer，epoch 复用 `_stingerEpoch`）; 不再「胜利后新建 FMOD 事件」。
+  - `OnCombatWon` 设 `_combatWonPending=true` 并打印；`CombatWonPending` 公共只读；`OnCombatEnded` 开头读取后清零。
+  - 旧 `PlayVictoryStinger` 已删除；LoadActBankMethod 仍用于静音事件启动。
+  - 失败：不播 victory stinger；原版 game_over（CreatureCmd 独立 NAudioManager.PlayMusic）不受影响。
+- 新日志：muted vanilla combat track started: <track>；unmute vanilla combat track for victory；victory stinger: ... timer armed；timer stop；UpdateTrack silence...
+- 未实机验证（CUA 对该游戏的用户授权这次超时自动拒绝，未重试；仅 build+startup 自检）。待用户再试。
+
+### 115.2 Demise P2_2 意图图标补全
+
+- `VariantDemise.cs` p22：`new BuffIntent()` → **`new StatusIntent(7), new BuffIntent()`**（塞 7 张状态牌 + 强化；design 顺序）。P2_2 仍 `P2FillHand` 7 张随机状态进手牌 + Strength+1。
+
+### 115.3 三阶段「不死」必挂 + 兜底 + 诊断
+
+- 用户反馈三阶段不死 buff 不显示（X=0 时进入三阶段）。
+- 保留原流程（Ward 阶段2命中阈值 → `PowerCmd.Apply<Undying>(1)` → SuppressThisSideTurn → NotifyPhaseChanged(3) → Remove Ward）。
+- 在 `VariantDemiseWardPower`（using Godot）加 `[Wizard/Demise]` 诊断日志：
+  `phase2→3 PowerCmd.Apply returned=<bool>, hasUndying=..., hp=..., x=...`；
+  Ward 移除后 `hasUndying=..., ward=...`。
+- **保底**：若 PowerCmd.Apply 后（或 Remove Ward 后）`Owner.HasPower<VariantDemiseUndyingPower>()` 仍为 false 且 `Owner.IsAlive`：
+  `PowerModel fallback = ModelDb.Power<VariantDemiseUndyingPower>().ToMutable(); fallback.ApplyInternal(Owner, 1m);`
+  并打印 fallback 日志 → 即使某些 hook 把 Apply 的 amount 归零/静默跳过，也保证三阶段必有不死实例。
+  （`ModelDb.Power<T>().ToMutable()` 返回 PowerModel，不能赋给 VariantDemiseUndyingPower —— 已按 PowerModel 编译。）
+- 未加 IsVisible 覆盖（PowerModel.IsVisible 对普通 enemy power 本就 true，Target 默认 null）。
+- build 0 error；部署 pck `450CF943` / dll `9581F210`；50/50 启动无异常。未实机进 Demise 验证。

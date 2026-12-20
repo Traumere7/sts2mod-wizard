@@ -103,6 +103,8 @@ public static class Act4Music
         GD.Print("[Wizard/Music] CombatWon");
     }
 
+    public static bool CombatWonPending => _combatWonPending;
+
     // CombatEnded 在胜利（EndCombatInternal）与失败（ProcessPendingLoss）两条路径都会 Invoke。
     private static void OnCombatEnded(CombatRoom room)
     {
@@ -113,21 +115,22 @@ public static class Act4Music
         Stop();
         if (won)
         {
-            PlayVictoryStinger();
+            ScheduleStingerStop();
         }
         // 失败：不重放，也不碰原版 game_over 音效（CreatureCmd 的 NAudioManager.PlayMusic，独立于我们的音乐）。
     }
 
     /// <summary>
-    /// 原版胜利音效 = 当前 FMOD act 音乐事件对全局参数 Progress=CombatEnd 的响应（不是单独的 SfxCmd）。
-    /// 我们已经停了 FMOD 的常驻音乐，所以在胜利后临时重建一个 act 音乐事件实例，
-    /// 先设 Progress=CombatEnd 再启动 → 只出 CombatEnd 过场，不给战斗外留常驻 BGM。
-    /// stinger 最迟 12 秒后强制停；正常进入下一个房间时 UpdateTrack 的 prefix 也会立即停。
+    /// 关键：原版胜利音效依赖一个「整场战斗都在运行」的 FMOD act 音乐事件切 Progress=CombatEnd 的过渡。
+    /// 我们战斗内用 WAV，所以另起一个原版 FMOD act track，但把它的 volume 设 0 全程静音跑着；
+    /// 胜利的 UpdateTrack 之前再恢复 volume=1 并放行原版 UpdateTrack 把 Progress 从 6 切到 7 →
+    /// 与 vanilla 完全同一条事件、同一时序的 CombatEnd 过场。之前「胜利后才新建事件 + 立即切 7」
+    /// 只能抓到过渡尾音（FMOD 需要事件已经运行并接收参数变化）。
+    /// 事件只有在 backroom 战斗开始时才启动，普通地图/火堆/商店没有 FMOD 音乐事件。
     /// </summary>
-    private static void PlayVictoryStinger()
+    public static void StartMutedVanillaMusicForCombat(NRunMusicController controller)
     {
-        if (NRunMusicController.Instance is not { } controller
-            || LoadActBankMethod == null)
+        if (LoadActBankMethod == null)
         {
             return;
         }
@@ -158,7 +161,7 @@ public static class Act4Music
 
         if (!loaded)
         {
-            GD.Print("[Wizard/Music] victory stinger: LoadActBank failed");
+            GD.Print("[Wizard/Music] muted vanilla track: LoadActBank failed");
             return;
         }
 
@@ -168,21 +171,43 @@ public static class Act4Music
             return;
         }
 
-        // 原版顺序很关键：先在 Progress=Elite(6) 状态下创建并启动 act 音乐事件，
-        // 再把 Progress 切到 CombatEnd(7) → FMOD 才会触发「切到 CombatEnd」的过场（胜利 jingle）。
-        // 若一开始就用 7 建事件，事件直接落在最终状态，可能什么都不响。
-        // （此时全局 Progress 仍是本场战斗开始时 UpdateTrack 设的 6；第4幕 Boss/Elite 都映射 6。）
+        // 和原版 UpdateMusic 相同：update_music 先建事件并 start，再设 Progress=0（Init）。
+        // 紧接着 StartCombatInternal line634 的 UpdateTrack 会设成 Enemy/Elite(6)。
         proxy.Call("update_music", selection.Value.Track);
-        proxy.Call("update_global_parameter", "Progress", CombatEndProgress);
+        proxy.Call("update_global_parameter", "Progress", 0f);
         Traverse.Create(controller).Field("_currentTrack").SetValue(selection.Value.Track);
-        GD.Print($"[Wizard/Music] victory stinger: {selection.Value.Track}");
+        SetFmodVolume(proxy, 0f);
+        GD.Print($"[Wizard/Music] muted vanilla combat track started: {selection.Value.Track}");
+    }
 
+    public static void UnmuteCombatMusic(NRunMusicController controller)
+    {
+        Node? proxy = Traverse.Create(controller).Field("_proxy").GetValue<Node>();
+        if (proxy == null)
+        {
+            return;
+        }
+
+        SetFmodVolume(proxy, 1f);
+        GD.Print("[Wizard/Music] unmute vanilla combat track for victory");
+    }
+
+    private static void SetFmodVolume(Node proxy, float volume)
+    {
+        GodotObject? fmodEvent = proxy.Get("_musicEv").AsGodotObject();
+        fmodEvent?.Call("set_volume", volume);
+    }
+
+    private static void ScheduleStingerStop()
+    {
         int epoch = ++_stingerEpoch;
         if (Engine.GetMainLoop() is SceneTree tree)
         {
             SceneTreeTimer timer = tree.CreateTimer(StingerMaxSeconds);
             timer.Timeout += () => StopStinger(epoch);
         }
+
+        GD.Print("[Wizard/Music] victory stinger: vanilla FMOD event unmuted; Progress->CombatEnd; timer armed");
     }
 
     private static void StopStinger(int epoch)

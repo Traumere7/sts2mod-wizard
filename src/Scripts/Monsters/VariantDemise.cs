@@ -108,7 +108,9 @@ public class VariantDemise : CustomMonsterModel
         MoveState p14 = new("P1_4", P1Attack31, new SingleAttackIntent(31));
 
         // ── P2：2 → 随机(1或3) → 随机(1或3) → 2 …（同招的两段用 a/b 复制状态） ──
-        MoveState p22 = new("P2_2_FILL", P2FillHand, new BuffIntent());
+        // 意图显示：塞 7 张状态牌 + 力量 +1（design：将7张随机状态牌加入玩家的手牌；获得1点力量）。
+        MoveState p22 = new("P2_2_FILL", P2FillHand,
+            new StatusIntent(7), new BuffIntent());
         MoveState p21a = new("P2_1_A", P2AttackWithX3,
             new MultiAttackIntent(6, () => 3 + XValue));
         MoveState p23a = new("P2_3_A", P2HealAndAttack,
