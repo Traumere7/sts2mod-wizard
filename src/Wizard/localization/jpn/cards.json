@@ -48,7 +48,7 @@
   "WIZARD-DARK_MYSTICISM.title": "暗黒神秘学",
   "WIZARD-DEFEND_WIZARD.description": "{Block:diff()}[gold]ブロック[/gold]を得る。",
   "WIZARD-DEFEND_WIZARD.title": "防御",
-  "WIZARD-DETERMINATION.description": "{Energy:energyIcons()}を得る。\n自身に[gold]燃焼[/gold]{BurnPower:diff()}を付与する。\n[gold]火傷[/gold]1枚を[gold]山札[/gold]に加える。",
+  "WIZARD-DETERMINATION.description": "{Energy:energyIcons()}を得る。\n自身に[gold]燃焼[/gold]{BurnPower:diff()}を付与する。\n[gold]火傷[/gold]1枚を[gold]捨て札[/gold]に加える。",
   "WIZARD-DETERMINATION.title": "決意",
   "WIZARD-DISPLACE.description": "自身の[gold]ブロック[/gold]の半分を取り除く。\n取り除いたブロック{PerBlock:diff()}につき、[purple]魔法威力[/purple]1を得る。",
   "WIZARD-DISPLACE.title": "置換",

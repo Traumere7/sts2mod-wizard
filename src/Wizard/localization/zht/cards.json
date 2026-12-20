@@ -48,7 +48,7 @@
   "WIZARD-DARK_MYSTICISM.title": "暗黑神祕學",
   "WIZARD-DEFEND_WIZARD.description": "獲得 {Block:diff()} 點[gold]格擋[/gold]。",
   "WIZARD-DEFEND_WIZARD.title": "防禦",
-  "WIZARD-DETERMINATION.description": "獲得 {Energy:energyIcons()}。\n對自己施加 {BurnPower:diff()} 層[gold]焚燒[/gold]。\n將 1 張[gold]灼傷[/gold]加入你的[gold]抽牌堆[/gold]。",
+  "WIZARD-DETERMINATION.description": "獲得 {Energy:energyIcons()}。\n對自己施加 {BurnPower:diff()} 層[gold]焚燒[/gold]。\n將 1 張[gold]灼傷[/gold]加入你的[gold]棄牌堆[/gold]。",
   "WIZARD-DETERMINATION.title": "決心",
   "WIZARD-DISPLACE.description": "移除你一半的[gold]格擋[/gold]。\n每移除 {PerBlock:diff()} 點格擋，就獲得 1 層[purple]魔法威力[/purple]。",
   "WIZARD-DISPLACE.title": "置換",
