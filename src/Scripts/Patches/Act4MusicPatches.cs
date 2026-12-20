@@ -83,6 +83,7 @@ internal static class Act4MusicUpdateTrackPatch
         IRunState? state = Traverse.Create(__instance).Field("_runState").GetValue<IRunState>();
         if (state?.Act is Backroom && !CombatManager.Instance.IsInProgress)
         {
+            GD.Print("[Wizard/Music] UpdateTrack silence (Backroom, outside combat)");
             Act4Music.Silence();
             return false;
         }

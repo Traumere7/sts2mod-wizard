@@ -8137,3 +8137,19 @@ design.md 当前：`1. 打36；给予玩家99层易伤；将所有13种状态牌
 
 - dotnet build 0 error；pck `53A04BB2` / dll `88F7D512`；启动 50/50 补丁、无异常。
 - 未实机听：胜利过场依赖 FMOD「新建事件时 Progress=CombatEnd」的行为；若没声/不对，需要再看 godot.log（`LoadActBank` 或 `update_global_parameter` 报错），或改为启动后再次设 Progress。
+
+---
+
+## 114. 2026-12-20 胜利音效仍无声：stinger 改为按原版顺序，先建事件(Progress=6)再切 CombatEnd(7)
+
+- 用户反馈：`480e46a` 的 stinger 还是没声；最新 godot.log 无任何 FMOD/异常报错，日志只有战斗/奖励正常、MainMenu 退出；
+  说明 `LoadActBank` 可能成功/没有异常，问题在 FMOD 事件启动状态。
+- 重新比照原版顺序（NRunMusicController.UpdateMusic + CombatManager）：
+  1. `update_music(track)` **先创建 event 并 start**（此时 global Progress 是本次战斗 StartCombatInternal line634 UpdateTrack 设的 `Elite=6`；第4幕 Boss 映射 GetTrack(Boss)=Elite，Elite 同样 6）；
+  2. 再 `update_global_parameter("Progress", CombatEnd=7)` → FMOD 才会从 6→7 触发 CombatEnd 过场/胜利 jingle。
+  - 上一版 `480e46a` 是**先设 7 再 update_music** → 新事件一开始就落在最终状态，没有从 Elite 切到 CombatEnd 的 transition → 可能无声。
+- 改 `Act4Music.PlayVictoryStinger`：`proxy.Call("update_music", track)` → `proxy.Call("update_global_parameter","Progress",7f)` → 设置 `_currentTrack`；其它逻辑（LoadActBank、12s timer、胜利 only）不变。
+- 加诊断 GD.Print 到 `/Wizard/Music/`：
+  CombatWon、CombatEnded won=、UpdateTrack silence(Backroom,outside combat)、victory stinger: track、LoadActBank failed、stinger timer stop。
+  下次用户试后 log 会明确走到哪一步、是否被后续 UpdateTrack 掐掉。
+- dotnet build 0 error；部署 pck `CB8C7BCA` / dll `C0496BA5`；启动 50/50 无异常。未实机听。

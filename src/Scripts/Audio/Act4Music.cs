@@ -100,6 +100,7 @@ public static class Act4Music
     private static void OnCombatWon(CombatRoom room)
     {
         _combatWonPending = true;
+        GD.Print("[Wizard/Music] CombatWon");
     }
 
     // CombatEnded 在胜利（EndCombatInternal）与失败（ProcessPendingLoss）两条路径都会 Invoke。
@@ -107,6 +108,7 @@ public static class Act4Music
     {
         bool won = _combatWonPending;
         _combatWonPending = false;
+        GD.Print($"[Wizard/Music] CombatEnded won={won}");
 
         Stop();
         if (won)
@@ -156,6 +158,7 @@ public static class Act4Music
 
         if (!loaded)
         {
+            GD.Print("[Wizard/Music] victory stinger: LoadActBank failed");
             return;
         }
 
@@ -165,11 +168,14 @@ public static class Act4Music
             return;
         }
 
-        // 先设全局参数再建事件：FMOD 的 global parameter 在 create_event_instance 时读取。
-        // 用 proxy 直接调，绕过我们拦截的 UpdateTrack(string,float) prefix。
-        proxy.Call("update_global_parameter", "Progress", CombatEndProgress);
+        // 原版顺序很关键：先在 Progress=Elite(6) 状态下创建并启动 act 音乐事件，
+        // 再把 Progress 切到 CombatEnd(7) → FMOD 才会触发「切到 CombatEnd」的过场（胜利 jingle）。
+        // 若一开始就用 7 建事件，事件直接落在最终状态，可能什么都不响。
+        // （此时全局 Progress 仍是本场战斗开始时 UpdateTrack 设的 6；第4幕 Boss/Elite 都映射 6。）
         proxy.Call("update_music", selection.Value.Track);
+        proxy.Call("update_global_parameter", "Progress", CombatEndProgress);
         Traverse.Create(controller).Field("_currentTrack").SetValue(selection.Value.Track);
+        GD.Print($"[Wizard/Music] victory stinger: {selection.Value.Track}");
 
         int epoch = ++_stingerEpoch;
         if (Engine.GetMainLoop() is SceneTree tree)
@@ -189,6 +195,7 @@ public static class Act4Music
         if (NRunMusicController.Instance is { } controller)
         {
             StopFmodMusic(controller);
+            GD.Print("[Wizard/Music] victory stinger: timer stop");
         }
 
         _stingerEpoch++;
