@@ -8230,3 +8230,14 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 
 - dotnet build 0 error；pck `EF95EF0C` / dll `83A46B5A`；启动 51/51 全部成功，Act4ArchitectPassDialoguePatch 已应用，无缺失本地化/异常。
 - 未实机跑新文案/加权/Architect 对话；用户其它 WIP（design.md、undying power png）未提交。
+
+---
+
+## 117. 2026-12-21 澄清：其他特殊牌/诅咒与初始牌共享同一个 1.0 权重档（=1/10）
+
+- 用户：选项1 的其它特殊牌和诅咒牌与初始牌合并到一个权重范围，即共享那个 1/10。
+- **`TicketsMachine.RemovalWeightClass` 已经就是这个行为**：`_ => CardRarity.Basic` 把所有其它可移除稀有度（Curse/Event/Status/Quest/Token/None）和 Basic 映射成同一个 key；
+  `PickWeightedRemovalCards` 的 `GroupBy(c => RemovalWeightClass(c.Rarity))` 把它们合成**一个** group，`RemovalWeight(Basic)=1.0` 只加一次。
+  总权重 = 3.5(Rare+Ancient) + 3.5(Uncommon) + 2(Common) + 1(Basic+其它) = 10 → 这组合计占 1/10。
+  不是每张/每种特殊牌各拿 1.0；纯函数逻辑未改（本轮只补了注释说明）。
+- build 0 error；部署 pck `F4276EB1` / dll `20474082`；启动 51/51 无异常。

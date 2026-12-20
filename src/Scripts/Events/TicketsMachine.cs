@@ -110,10 +110,11 @@ public sealed class TicketsMachine : CustomEventModel
     }
 
     /// <summary>
-    /// design 2026-12-20：按稀有度分组加权抽取 5 张（稀有&amp;先古 3.5 / 罕见 3.5 / 普通 2 / 初始 1）；
+    /// design 2026-12-20/21：按稀有度分组加权抽取 5 张（稀有&amp;先古 3.5 / 罕见 3.5 / 普通 2 / 初始档 1）；
     /// 每个类别用「类别权重」不是逐张加权，某次类别空了就自动不进权重池。
-    /// 其它可移除稀有度（诅咒等）用初始档 1 的权重，仍可被抽到（design 只列了四档）。
-    /// 5 次先在本地候选里依次抽，最后再一起从牌组删。
+    /// 其它特殊牌/诅咒/状态/任务等所有可移除稀有度与 Basic 一起归入 RemovalWeightClass 的同一个
+    /// CardRarity.Basic 组 → GroupBy 后只有一个 1.0 的组（不是每种牌各 1.0）；总权重 3.5+3.5+2+1=10，
+    /// 该组合计 / 权重池 = 1/10。5 次先在本地候选里依次抽，最后再一起从牌组删。
     /// </summary>
     private List<CardModel> PickWeightedRemovalCards(List<CardModel> candidates, int count)
     {
