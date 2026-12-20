@@ -8284,3 +8284,13 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 
 - dotnet build 0 error；部署 pck `6E240894` / dll `3B5F60A8`；启动 51/51 无异常。
 - gdre 确认 game pck 有 tainted overlay 资源、build pck 有 wizard-faded.tscn。未实机进精英/战斗验证 overlay/文案。
+
+---
+
+## 119. 2026-12-21 Oblivion {Value} 一直 0：AfterCardPlayed 漏了 SyncValue()
+
+- 用户改写 `VARIANT_OBLIVION_POWER` 文案为 `已累计打出[blue]{Value}[/blue]张牌。`，但游戏一直显示白色 0。
+- 根因（我的 bug）：上一轮给 VariantOblivionPower 加 DynamicVar 时，BeforeSideTurnStart / AfterApplied 调了 SyncValue，但 **AfterCardPlayed 里那行还是 `InvokeDisplayAmountChanged()`**（之前的 Python replace 缩进没匹配上，静默没改）→ 图标 DisplayAmount 变了，但 `DynamicVars["Value"].BaseValue` 一直是初始 0；格式化得到的是 `[blue]0[/blue]`。
+- 修复：AfterCardPlayed 的 `_playedThisTurn = ... % 6;` 后改调 `SyncValue()`。现在每出牌都会更新 Value（0-5），回合开始 reset 也 Sync。description/smartDescription 都是用户改的带 [blue] 文案（git 里仅 zhs 工作区修改，未由我提交）；[blue] 在 rich text 里是 game 支持的语法，动态为 0→其他值应正常着色（0 时未验证实际着色，待用户确认）。
+- 小检查：最新 godot.log 无 SmartFormat/异常；本次只改 VariantOblivionPower 的同步调用。
+- dotnet build 0 error；部署 pck `9288EE21` / dll `FB98E701`；启动 51/51 无异常。

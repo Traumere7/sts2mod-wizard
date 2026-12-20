@@ -80,7 +80,7 @@ public class VariantOblivionPower : CustomPowerModel
         }
 
         _playedThisTurn = (_playedThisTurn + 1) % 6;
-        InvokeDisplayAmountChanged();
+        SyncValue(); // 之前漏了这里：只刷新图标 DisplayAmount，{Value} DynamicVar 停在初始 0
         if (_playedThisTurn != 0)
         {
             return;
