@@ -105,7 +105,7 @@
 | White Night | 白夜 | — |
 | Wildfire | 流火 | — |
 
-## 能力（40）
+## 能力（50）
 
 | 英文 | zht |
 |---|---|
@@ -148,8 +148,18 @@
 | Quick Chant | 快速詠唱 |
 | The Fourth Element | 第四元素 |
 | Undying | 不滅 |
+| Grasp | 緊握 |
+| Hunger | 飢餓 |
+| Scrutiny | 細看 |
+| Mimic | 模仿 |
+| Undying（異變體） | 不死 |
+| Unbreakable | 堅不可摧 |
+| Proliferation | 增生 |
+| Hatred | 仇恨 |
+| Oblivion | 遺忘 |
+| Slaughter | 殺戮 |
 
-## 遗物（10）
+## 遗物（11）
 
 | 英文 | zht |
 |---|---|
@@ -161,6 +171,7 @@
 | Maleficarum | 邪典 |
 | Sealed Letter | 火漆密函 |
 | Spell Scroll | 魔法卷軸 |
+| The Pass | 通行證 |
 | Tria Prima | 三原素 |
 | Warm Candle | 溫暖蠟燭 |
 
@@ -179,8 +190,22 @@
 | Unknown Sea | 未知海洋 |
 | Rules Horror | 規則怪談 |
 | Volcano Sage | 火山賢者 |
+| The Doormaker | 門扉締造者 |
+| Variant: Demise | 異變體：死亡 |
+| Variant: Oblivion | 異變體：遺忘 |
+| Variant: Slaughter | 異變體：殺戮 |
+| Checkpoint | 轉折點 |
 | The Wizard | 巫師 |
 | Art | 美術 |
+
+## 幕 / 苦难（4）
+
+| 英文 | zht |
+|---|---|
+| Backroom | 密室 |
+| Devoured | 吞噬 |
+| Faded | 褪色 |
+| Weighted | 沉重 |
 
 ## 关键词（2）
 

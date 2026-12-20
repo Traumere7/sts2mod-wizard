@@ -95,5 +95,12 @@
   "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-0r.next": "回答",
   "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-1r.char": "最後一頁。寫著你名字的那一頁。",
   "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-1r.next": "繼續",
-  "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-2r.ancient": "……那你必須先承認，你讀過的每一頁，都只是為了這一頁做準備。來吧。"
+  "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-2r.ancient": "……那你必須先承認，你讀過的每一頁，都只是為了這一頁做準備。來吧。",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-0.ancient": "……",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-0.next": "繼續",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-1.ancient": "……你帶著那個東西。",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-1.next": "繼續",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-2.ancient": "……那說明你已經下定決心，去見證……那些東西……",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-2.next": "繼續",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-3.ancient": "……那是我親手鑄下的錯誤——一件永遠無法真正「刪除」的造物……"
 }

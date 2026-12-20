@@ -1,4 +1,9 @@
 {
+  "WIZARD-ACT4_PLACEHOLDER_DOORMAKER_ENCOUNTER.title": "門扉締造者",
+  "WIZARD-DOORMAKER_BOSS.loss": "[gold]萬惡的搗蛋貓[/gold]沒有容忍{character}的煩擾。",
+  "WIZARD-DOORMAKER_BOSS.title": "□□□□□（已刪除）",
+  "WIZARD-VARIANT_DEMISE_BOSS.title": "異變體：死亡",
+  "WIZARD-VARIANT_ELITE_ENCOUNTER.title": "一群小型異變體",
   "WIZARD-VOLCANIC_BEAST_ENCOUNTER.loss": "{character}被火山中潛藏的力量擊倒了……",
   "WIZARD-VOLCANIC_BEAST_ENCOUNTER.title": "火山巨獸"
 }

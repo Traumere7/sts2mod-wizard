@@ -5,38 +5,42 @@
 | 文件 | 状态 | 备注 |
 |---|---|---|
 | characters.json | ✅ 完成 | 15 条 |
-| powers.json | ✅ 完成 | 120 条；40 个能力 |
+| powers.json | ✅ 完成 | 150 条；50 个能力 |
 | cards.json | ✅ 完成 | 205 条；98 张卡 + 临时附魔术语 |
 | card_keywords.json | ✅ 完成 | 2 条；1 个关键词 |
 | enchantments.json | ✅ 完成 | 4 条；2 个附魔 |
-| card_selection.json | ✅ 完成 | 1 条 |
+| card_selection.json | ✅ 完成 | 2 条 |
 | static_hover_tips.json | ✅ 完成 | 2 条；嬗变机制 |
-| relics.json | ✅ 完成 | 30 条；10 个遗物 |
+| relics.json | ✅ 完成 | 33 条；11 个遗物 |
 | potions.json | ✅ 完成 | 7 条 |
-| monsters.json | ✅ 完成 | 4 条 |
-| encounters.json | ✅ 完成 | 2 条 |
-| events.json | ✅ 完成 | 54 条；4 个事件 |
-| ancients.json | ✅ 完成 | 89 条；9 位先古 |
+| monsters.json | ✅ 完成 | 36 条；8 个怪物 |
+| encounters.json | ✅ 完成 | 7 条 |
+| events.json | ✅ 完成 | 74 条；5 个事件 |
+| ancients.json | ✅ 完成 | 96 条；9 位先古 |
 | settings_ui.json | ✅ 完成 | 2 条 |
+| acts.json | ✅ 完成 | 2 条；1 幕 |
+| afflictions.json | ✅ 完成 | 8 条；3 个苦难 |
 
 ## jpn（日本語）
 
 | 文件 | 状态 | 备注 |
 |---|---|---|
 | characters.json | ✅ 完成 | 15 条 |
-| powers.json | ✅ 完成 | 120 条；40 个能力 |
+| powers.json | ✅ 完成 | 150 条；50 个能力 |
 | cards.json | ✅ 完成 | 205 条；98 张卡 + 临时附魔术语 |
 | card_keywords.json | ✅ 完成 | 2 条；1 个关键词 |
 | enchantments.json | ✅ 完成 | 4 条；2 个附魔 |
-| card_selection.json | ✅ 完成 | 1 条 |
+| card_selection.json | ✅ 完成 | 2 条 |
 | static_hover_tips.json | ✅ 完成 | 2 条；嬗变机制 |
-| relics.json | ✅ 完成 | 30 条；10 个遗物 |
+| relics.json | ✅ 完成 | 33 条；11 个遗物 |
 | potions.json | ✅ 完成 | 7 条 |
-| monsters.json | ✅ 完成 | 4 条 |
-| encounters.json | ✅ 完成 | 2 条 |
-| events.json | ✅ 完成 | 54 条；4 个事件 |
-| ancients.json | ✅ 完成 | 89 条；9 位先古 |
+| monsters.json | ✅ 完成 | 36 条；8 个怪物 |
+| encounters.json | ✅ 完成 | 7 条 |
+| events.json | ✅ 完成 | 74 条；5 个事件 |
+| ancients.json | ✅ 完成 | 96 条；9 位先古 |
 | settings_ui.json | ✅ 完成 | 2 条 |
+| acts.json | ✅ 完成 | 2 条；1 幕 |
+| afflictions.json | ✅ 完成 | 8 条；3 个苦难 |
 
 ## 待办
 
@@ -54,6 +58,7 @@
 - [x] Apathy / Imprison 及 Apathy 能力已补；Inspiration / Reprise 描述已更新
 - [x] Maelstrom（狂瀾 / 大渦）已补
 - [x] Railgun / Take It All 已补
+- [x] Act 4（Doormaker / 异变体：死亡·遗忘·杀戮 / Checkpoint 等）全部新文案已补；新增 acts、afflictions 文件
 - [ ] zht / jpn 全量自动 JSON 解析 / 标签逐 key diff（建议在 CI 或本地脚本跑）
 - [ ] zht / jpn 术语一致性抽查
 - [ ] 确认 `Burn` 能力改名「焚燒」后的文本一致性（zht）
@@ -91,10 +96,14 @@
 - 新增 `Magic Blade`（魔刃 / 魔刃）；新增术语 `Temporary Enchantment`（zht 臨時附魔 / jpn 一時エンチャント）。
 - `BOOKMARK`（書籤）：改为给予「臨時附魔：穩定 / 一時エンチャント：安定性」，不再给予保留；eng/zhs 的选择提示也一并从 Retain 修正。
 - `MERCURY`（水銀）：卡面改为「臨時附魔：迅捷 / 一時エンチャント：迅速」。
-- 新增 `Apathy`（無動於衷 / 無関心）与 `Imprison`（禁錮 / 禁錮）；新增 `APATHY_POWER`（無動於衷 / 無関心）。
+- 新增 `Apathy`（無動於衷 / 無関心）与 `Imprison`（禁錮 / 監禁）；新增 `APATHY_POWER`（無動於衷 / 無関心）。
 - `INSPIRATION`（啟示 / ひらめき）：不再直接给能量，改为选中的牌在打出前耗能 -1。
 - `REPRISE`（復奏 / リプリーズ）：追加「耗能增加 {CostPenalty}」。
 - 新增 `Maelstrom`（狂瀾 / 大渦）：依序造成火焰、雷電、寒冰伤害；所有敌人的每种弱化效果使耗能 -2。
 - 新增 `Railgun`（超電磁炮 / レールガン）与 `Take It All`（傾囊 / 全部持っていけ）；`Imprison` jpn 定为 **監禁**。
 - jpn 用词回调：`Imprison` 禁錮 → **監禁**；`Railgun` 超電磁砲 → **レールガン**；`Take It All` 傾囊 → **全部持っていけ**，避免中文式硬译。
 - `DETERMINATION`（決心 / 決意）：灼伤牌改为加入**弃牌堆**，zht/jpn 已同步。
+- Act 4 新增：`acts.json`（Backroom 密室）、`afflictions.json`（Devoured 吞噬 / Faded 褪色 / Weighted 沉重）；jpn 取 **捕食 / 色褪せ / 重荷**。
+- Act 4 角色/敌人：Doormaker → 門扉締造者 / **扉の造り手**；Variant: Demise / Oblivion / Slaughter → **異変体：終焉 / 忘却 / 殺戮**。
+- Act 4 能力：Grasp / Hunger / Scrutiny → **把持 / 飢餓 / 精査**；Proliferation / Hatred / Unbreakable → **増殖 / 憎悪 / 不壊**；jpn `Undying`（变体能力）用 **不死**，与卡牌/能力「不滅」区分。
+- Act 4 事件/遗物：`TICKETS_MACHINE` → **轉折點 / 転換点**；`THE_PASS` → **通行證 / 通行証**。

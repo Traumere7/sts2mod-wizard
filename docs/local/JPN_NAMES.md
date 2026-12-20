@@ -105,7 +105,7 @@
 | White Night | 白夜 | — |
 | Wildfire | 野火 | — |
 
-## 能力（40）
+## 能力（50）
 
 | 英文 | jpn |
 |---|---|
@@ -148,8 +148,18 @@
 | Quick Chant | クイックチャント |
 | The Fourth Element | 第四元素 |
 | Undying | 不滅 |
+| Grasp | 把持 |
+| Hunger | 飢餓 |
+| Scrutiny | 精査 |
+| Mimic | 模倣 |
+| Undying（異変体） | 不死 |
+| Unbreakable | 不壊 |
+| Proliferation | 増殖 |
+| Hatred | 憎悪 |
+| Oblivion | 忘却 |
+| Slaughter | 殺戮 |
 
-## 遗物（10）
+## 遗物（11）
 
 | 英文 | jpn |
 |---|---|
@@ -161,6 +171,7 @@
 | Maleficarum | マレフィカルム |
 | Sealed Letter | 蝋封の手紙 |
 | Spell Scroll | 魔法の巻物 |
+| The Pass | 通行証 |
 | Tria Prima | トリア・プリマ |
 | Warm Candle | 温かな蝋燭 |
 
@@ -179,8 +190,22 @@
 | Unknown Sea | 未知の海 |
 | Rules Horror | ルール・ホラー |
 | Volcano Sage | 火山の賢者 |
+| The Doormaker | 扉の造り手 |
+| Variant: Demise | 異変体：終焉 |
+| Variant: Oblivion | 異変体：忘却 |
+| Variant: Slaughter | 異変体：殺戮 |
+| Checkpoint | 転換点 |
 | The Wizard | ウィザード |
 | Art | アート |
+
+## 幕 / 苦难（4）
+
+| 英文 | jpn |
+|---|---|
+| Backroom | 密室 |
+| Devoured | 捕食 |
+| Faded | 色褪せ |
+| Weighted | 重荷 |
 
 ## 关键词（2）
 

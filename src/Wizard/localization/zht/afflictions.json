@@ -1,0 +1,10 @@
+{
+  "WIZARD-DEVOURED.description": "為這張牌添加[gold]消耗[/gold]。",
+  "WIZARD-DEVOURED.title": "吞噬",
+  "WIZARD-FADED.description": "這張牌打出後[gold]消耗[/gold]。",
+  "WIZARD-FADED.extraCardText": "打出後[gold]消耗[/gold]。",
+  "WIZARD-FADED.title": "褪色",
+  "WIZARD-WEIGHTED.description": "打出這張牌時失去 {Amount:energyIcons()}。",
+  "WIZARD-WEIGHTED.extraCardText": "失去 {Amount:energyIcons()}。",
+  "WIZARD-WEIGHTED.title": "沉重"
+}

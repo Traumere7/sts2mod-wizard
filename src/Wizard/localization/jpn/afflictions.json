@@ -1,0 +1,10 @@
+{
+  "WIZARD-DEVOURED.description": "このカードに[gold]廃棄[/gold]を追加する。",
+  "WIZARD-DEVOURED.title": "捕食",
+  "WIZARD-FADED.description": "このカードはプレイすると[gold]廃棄[/gold]される。",
+  "WIZARD-FADED.extraCardText": "プレイ時[gold]廃棄[/gold]。",
+  "WIZARD-FADED.title": "色褪せ",
+  "WIZARD-WEIGHTED.description": "このカードをプレイすると、{Amount:energyIcons()}を失う。",
+  "WIZARD-WEIGHTED.extraCardText": "{Amount:energyIcons()}を失う。",
+  "WIZARD-WEIGHTED.title": "重荷"
+}

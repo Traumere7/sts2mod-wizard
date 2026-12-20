@@ -1,4 +1,9 @@
 {
+  "WIZARD-ACT4_PLACEHOLDER_DOORMAKER_ENCOUNTER.title": "扉の造り手",
+  "WIZARD-DOORMAKER_BOSS.loss": "[gold]いたずら猫[/gold]は{character}の邪魔を許さなかった。",
+  "WIZARD-DOORMAKER_BOSS.title": "□□□□□（削除済み）",
+  "WIZARD-VARIANT_DEMISE_BOSS.title": "異変体：終焉",
+  "WIZARD-VARIANT_ELITE_ENCOUNTER.title": "小さな異変体の群れ",
   "WIZARD-VOLCANIC_BEAST_ENCOUNTER.loss": "{character}は火山に眠る力に打ち倒された……",
   "WIZARD-VOLCANIC_BEAST_ENCOUNTER.title": "火山の獣"
 }

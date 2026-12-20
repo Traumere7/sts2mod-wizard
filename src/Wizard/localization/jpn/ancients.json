@@ -95,5 +95,12 @@
   "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-0r.next": "答える",
   "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-1r.char": "最後のページだ。お前の名が書かれた、最後の一頁。",
   "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-1r.next": "続ける",
-  "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-2r.ancient": "……ならば、まず認めよ。お前が読んだすべてのページは、この一頁のための準備にすぎなかったと。来い。"
+  "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-2r.ancient": "……ならば、まず認めよ。お前が読んだすべてのページは、この一頁のための準備にすぎなかったと。来い。",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-0.ancient": "……",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-0.next": "続ける",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-1.ancient": "……その品を持っているな。",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-1.next": "続ける",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-2.ancient": "……それを見ているということは、覚悟を決めたのだな……あれらを……",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-2.next": "続ける",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-3.ancient": "……あれは私が自らの手で作り上げた過ち――決して真に「削除」できない造物だ……"
 }
