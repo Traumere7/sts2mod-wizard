@@ -8192,3 +8192,41 @@ design.md 当前：`1. 打36；给予玩家99层易伤；将所有13种状态牌
   （`ModelDb.Power<T>().ToMutable()` 返回 PowerModel，不能赋给 VariantDemiseUndyingPower —— 已按 PowerModel 编译。）
 - 未加 IsVisible 覆盖（PowerModel.IsVisible 对普通 enemy power 本就 true，Target 默认 null）。
 - build 0 error；部署 pck `450CF943` / dll `9581F210`；50/50 启动无异常。未实机进 Demise 验证。
+
+---
+
+## 116. 2026-12-20 按 design.md 新写内容填文案 + 前置事件权重/遗物池 + 建筑师持证对话 + Demise 无死亡 VFX
+
+design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑师 / 胜利结算几段（20 added lines）。
+
+### 116.1 新增/更新文案（zhs + eng）
+
+- `WIZARD-TICKETS_MACHINE.title`：zhs 转折点 / eng Checkpoint（旧 售票机/Ticket Machine）。
+- `pages.INITIAL.description`：售票机的两段新描述（`[gold]`、`[sine][blue]“滋滋~~”[/blue][/sine]` 等 markup 照 design）。
+- 选项标题：OPT1 你的智识 / Your Intellect；OPT2 你的鲜血 / Your Blood；OPT3 “会员专属” / “Members Only”；OPT4 离开不变。
+- OPT3_LOCKED.description：`需要持有遗物[gold]尘封魔典[/gold]或[gold]欧洛巴斯之触[/gold]。`（以及英文名）。
+- 四个后续页：REMOVED / MAX_HP / NIGHTMARE / LEAVE 的 description 按 design 新文替换；NIGHTMARE 原文有两处 BBCode 笔误（`[gold]会员优惠[gold]`、`[sine]…响声[sine]`）已按闭合 `[/gold]` / `[/sine]` 写。
+- `WIZARD-THE_PASS.description` = 这件遗物没有效果。/ `flavor` = 来自一台奇怪的机器。带着它似乎能允许你去往某个“特别的地方”。（eng 同步）。
+- `WIZARD-BACKROOM.restSitePrompt`：包 `[red]…[/red]`（zhs、eng）。
+- 建筑师持证专属对话 (新 keys，`ancients` 表)：`THE_ARCHITECT.talk.WIZARD-THE_PASS.0-0..3.ancient` + 前 3 行的 `.next`=继续/Continue，文案照 design 的 ...... / ...你带着那个东西。 / ... / ...；只加 zhs/eng（jpn/zht 本来没这些 event/pass keys）。
+- 胜利结算“点前进”即原版 `gameplay_ui.PROCEED_BUTTON`（zhs 已经是 前进），无需改。
+
+### 116.2 新写规则/行为实现
+
+- `TicketsMachine.PickWeightedRemovalCards`：把 `StableShuffle.Take(5)` 换成**按稀有度分组权重**抽 5 次：
+  Rare|Ancient 同组 3.5、Uncommon 3.5、Common 2.0、其它可移除（Basic/诅咒等）归 1.0；
+  每轮只把剩余非空组计入 pool，按权重选组，组内 `Rng.NextInt` 均匀选牌，然后移出本地 remaining；5 张选完才 `CardPileCmd.RemoveFromDeck(cards)`（一次删）。
+  组权重不是逐张权重；未列稀有度(诅咒等)以 1.0 兜底。
+- Option4：`RelicFactory.PullNextRelicFromFront(Owner, Rng)` (会 RollRarity 含 Rare) → **只 Common/Uncommon**：`Rng.NextBool()?Common:Uncommon`，先抽一档；若返回 `RelicFactory.FallbackRelic`（该档池空）再试另一档；再 Obtain(ToMutable())。
+- `Act4FlowPatches` 新 `Act4ArchitectPassDialoguePatch` (HarmonyPrefix `TheArchitect.LoadDialogue`，新补丁总数 50→51)：
+  若 `Act4Flow.AllPlayersHavePass(state)` → 用 `new AncientDialogue("", "", "", "")` 4 行专属对话替换 `_dialogue`（LineText=`THE_ARCHITECT.talk.WIZARD-THE_PASS.0-{i}.ancient`，Speaker=Ancient，前3行 NextButtonText 新 keys），return false。
+  StartAttackers/EndAttackers 默认 None → 不出任何玩家/建筑师攻击动画；最后 CreateProceedOption (PROCEED→继续) → WinRun → RunManager.WinRun prefix gate → ACT IV。
+  无证仍走原版对话/逻辑。
+- `VariantDemise` 加 `public override bool ShouldFadeAfterDeath => false;`：按 design“不播放倒下动画”（跳过 NCreature.AnimDie 的 NMonsterDeathVfx death fade；依旧走正常胜利结算/前进）。
+  （注意：这意味着伴生的 enemy_fade death sfx 也不会播；design 只提动画。）
+- 之前 42c1877 的 Undying 兜底/诊断仍在；用户澄清不死图标其实显示，只是纯黑图标对比度问题，非 bug（用户自己要换色，不改逻辑）。
+
+### 116.3 自检
+
+- dotnet build 0 error；pck `EF95EF0C` / dll `83A46B5A`；启动 51/51 全部成功，Act4ArchitectPassDialoguePatch 已应用，无缺失本地化/异常。
+- 未实机跑新文案/加权/Architect 对话；用户其它 WIP（design.md、undying power png）未提交。

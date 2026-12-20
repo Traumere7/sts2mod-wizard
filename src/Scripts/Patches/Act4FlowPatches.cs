@@ -1,6 +1,8 @@
 using System.Threading.Tasks;
 using HarmonyLib;
+using MegaCrit.Sts2.Core.Entities.Ancients;
 using MegaCrit.Sts2.Core.Hooks;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Events;
 using MegaCrit.Sts2.Core.Runs;
@@ -43,6 +45,40 @@ internal static class Act4EventInjectionPatch
         }
 
         __result = ticketsMachine;
+    }
+}
+
+/// <summary>
+/// 持有通行证时，建筑师不再使用原版对话/攻击动作：
+/// 用 design 新写的 4 句专属对话替掉 LoadDialogue 的结果；StartAttackers / EndAttackers 都是默认 None → 不播任何攻击动画。
+/// 最后一行走原版 CreateProceedOption（“继续”）→ TheArchitect.WinRun → 我们的 RunManager.WinRun gate → 进 ACT IV。
+/// </summary>
+[HarmonyPatch(typeof(TheArchitect), "LoadDialogue")]
+internal static class Act4ArchitectPassDialoguePatch
+{
+    [HarmonyPrefix]
+    private static bool Prefix(TheArchitect __instance)
+    {
+        RunState? state = Act4Flow.GetState(RunManager.Instance);
+        if (state == null || !Act4Flow.AllPlayersHavePass(state))
+        {
+            return true;
+        }
+
+        AncientDialogue dialogue = new("", "", "", "");
+        for (int i = 0; i < dialogue.Lines.Count; i++)
+        {
+            AncientDialogueLine line = dialogue.Lines[i];
+            line.LineText = new LocString("ancients", $"THE_ARCHITECT.talk.WIZARD-THE_PASS.0-{i}.ancient");
+            line.Speaker = AncientDialogueSpeaker.Ancient;
+            if (i < dialogue.Lines.Count - 1)
+            {
+                line.NextButtonText = new LocString("ancients", $"THE_ARCHITECT.talk.WIZARD-THE_PASS.0-{i}.next");
+            }
+        }
+
+        Traverse.Create(__instance).Field("_dialogue").SetValue(dialogue);
+        return false;
     }
 }
 

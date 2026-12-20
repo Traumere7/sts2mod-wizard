@@ -5,6 +5,7 @@ using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.Events;
 using MegaCrit.Sts2.Core.Extensions;
 using MegaCrit.Sts2.Core.Factories;
@@ -84,7 +85,7 @@ public sealed class TicketsMachine : CustomEventModel
     private async Task ChooseOption1()
     {
         List<CardModel> candidates = PileType.Deck.GetPile(Owner).Cards.Where(c => c.IsRemovable).ToList();
-        List<CardModel> cards = candidates.StableShuffle(Rng).Take(RemoveCount).ToList();
+        List<CardModel> cards = PickWeightedRemovalCards(candidates, RemoveCount);
         if (cards.Count > 0)
         {
             await CardPileCmd.RemoveFromDeck(cards);
@@ -108,10 +109,78 @@ public sealed class TicketsMachine : CustomEventModel
         SetEventFinished(Page("NIGHTMARE"));
     }
 
+    /// <summary>
+    /// design 2026-12-20：按稀有度分组加权抽取 5 张（稀有&amp;先古 3.5 / 罕见 3.5 / 普通 2 / 初始 1）；
+    /// 每个类别用「类别权重」不是逐张加权，某次类别空了就自动不进权重池。
+    /// 其它可移除稀有度（诅咒等）用初始档 1 的权重，仍可被抽到（design 只列了四档）。
+    /// 5 次先在本地候选里依次抽，最后再一起从牌组删。
+    /// </summary>
+    private List<CardModel> PickWeightedRemovalCards(List<CardModel> candidates, int count)
+    {
+        List<CardModel> remaining = candidates.ToList();
+        List<CardModel> picked = [];
+
+        while (picked.Count < count && remaining.Count > 0)
+        {
+            var groups = remaining
+                .GroupBy(c => RemovalWeightClass(c.Rarity))
+                .Select(g => new { Weight = RemovalWeight(g.Key), Cards = g.ToList() })
+                .Where(g => g.Weight > 0 && g.Cards.Count > 0)
+                .ToList();
+            double total = groups.Sum(g => g.Weight);
+            if (total <= 0)
+            {
+                break;
+            }
+
+            double roll = Rng.NextDouble() * total;
+            foreach (var group in groups)
+            {
+                roll -= group.Weight;
+                if (roll < 0)
+                {
+                    CardModel pick = group.Cards[Rng.NextInt(group.Cards.Count)];
+                    picked.Add(pick);
+                    remaining.Remove(pick);
+                    break;
+                }
+            }
+        }
+
+        return picked;
+    }
+
+    // Rare / Ancient 同组同权；其余按 design 的四档。
+    private static CardRarity RemovalWeightClass(CardRarity rarity) => rarity switch
+    {
+        CardRarity.Rare or CardRarity.Ancient => CardRarity.Rare,
+        CardRarity.Uncommon => CardRarity.Uncommon,
+        CardRarity.Common => CardRarity.Common,
+        _ => CardRarity.Basic,
+    };
+
+    private static double RemovalWeight(CardRarity weightClass) => weightClass switch
+    {
+        CardRarity.Rare => 3.5,
+        CardRarity.Uncommon => 3.5,
+        CardRarity.Common => 2.0,
+        CardRarity.Basic => 1.0,
+        _ => 1.0,
+    };
+
     private async Task ChooseOption4()
     {
-        RelicModel relic = RelicFactory.PullNextRelicFromFront(Owner, Rng).ToMutable();
-        await RelicCmd.Obtain(relic, Owner);
+        // design 2026-12-20：遗物池 = 随机普通或罕见遗物（不给 Rare）；先随机挑一档 50/50，
+        // 若该档可抽池已空（PullNextRelicFromFront 回退 Circlet）再试另一档。
+        RelicRarity first = Rng.NextBool() ? RelicRarity.Common : RelicRarity.Uncommon;
+        RelicRarity second = first == RelicRarity.Common ? RelicRarity.Uncommon : RelicRarity.Common;
+        RelicModel relic = RelicFactory.PullNextRelicFromFront(Owner, first);
+        if (relic.Id == RelicFactory.FallbackRelic.Id)
+        {
+            relic = RelicFactory.PullNextRelicFromFront(Owner, second);
+        }
+
+        await RelicCmd.Obtain(relic.ToMutable(), Owner);
         SetEventFinished(Page("LEAVE"));
     }
 

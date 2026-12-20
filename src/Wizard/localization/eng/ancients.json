@@ -87,5 +87,12 @@
   "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-0r.next": "Answer",
   "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-1r.char": "The last page. The one with your name on it.",
   "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-1r.next": "Continue",
-  "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-2r.ancient": "...Then you must first admit that every page you have read was only preparation for this one. Come."
+  "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-2r.ancient": "...Then you must first admit that every page you have read was only preparation for this one. Come.",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-0.ancient": "......",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-0.next": "Continue",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-1.ancient": "...You carry that thing.",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-1.next": "Continue",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-2.ancient": "That means you have resolved to witness... those things...",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-2.next": "Continue",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-3.ancient": "...That is the error I forged with my own hands—a creation that can never truly be “deleted”..."
 }

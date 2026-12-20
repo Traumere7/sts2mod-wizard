@@ -97,5 +97,12 @@
   "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-0r.next": "回答",
   "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-1r.char": "最后一页。写着你名字的那一页。",
   "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-1r.next": "继续",
-  "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-2r.ancient": "……那你得先证明，你读过的每一页都只是在为这一页做准备。来吧。"
+  "THE_ARCHITECT.talk.WIZARD-WIZARD_CHARACTER.2-2r.ancient": "……那你得先证明，你读过的每一页都只是在为这一页做准备。来吧。",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-0.ancient": "......",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-0.next": "继续",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-1.ancient": "...你带着那个东西。",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-1.next": "继续",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-2.ancient": "那说明你已经做好了觉悟，去见证...那些东西...",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-2.next": "继续",
+  "THE_ARCHITECT.talk.WIZARD-THE_PASS.0-3.ancient": "...那是我一手铸就的错误，无法真正“删除”的造物..."
 }

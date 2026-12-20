@@ -51,6 +51,9 @@ public class VariantDemise : CustomMonsterModel
     public override NCreatureVisuals? CreateCustomVisuals() =>
         NodeFactory<NCreatureVisuals>.CreateFromScene(VisualsScenePath);
 
+    /// <summary>design 2026-12-20：击杀后不播放下倒/死亡消散动画，直接进入胜利结算（点“前进”）。</summary>
+    public override bool ShouldFadeAfterDeath => false;
+
     private VariantDemiseWardPower? Ward => Creature?.GetPower<VariantDemiseWardPower>();
 
     private int Phase =>
