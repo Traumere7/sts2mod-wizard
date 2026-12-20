@@ -8370,3 +8370,39 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 
 - dotnet build 0 error；部署 pck `344BFADD` / dll `2A9E2211`；启动 51/51 无异常。
 - 未真机多人联机；本轮是代码级审计 + 修复。
+
+---
+
+## 122. 2026-12-21 发布 v0.7.5（第4幕「密室」）
+
+### 122.1 发布产物
+
+| 项 | 值 |
+|---|---|
+| 版本 | `src/Wizard.json` 0.7.0 → **0.7.5**；README 当前版本/内容量：**48 个能力 / 11 个遗物 / 5 个专属事件**（+第4幕前置事件） |
+| `Wizard.dll` | 515,072 B，MD5 **C353AB3A**，SHA256 3A513DFA… |
+| `Wizard.pck` | 298,304,772 B，MD5 **35565B61**，SHA256 A8EF8B7A… |
+| `Wizard.json` | 416 B，MD5 **0EE99CC6** |
+| `WizardAlt.pck` | 143,363,044 B，MD5 **2E189F15**（跟随默认 build 重建/B 包同步上传目录） |
+| GitHub Release | https://github.com/Traumere7/sts2mod-wizard/releases/tag/v0.7.5 — `Wizard-v0.7.5.zip` 289,742,339 B / SHA256 `72e9270…1e08bb`（与 API digest 完全一致；zip 仅 dll/json/pck） |
+| 工坊 | item 3807136195 上传成功；API file_size **442,183,339 B** = dll + json + pck + README + WizardAlt 精确和；time_updated **1797788612**（2026-12-21 01:43:32 +08） |
+| 发布提交 | f9fe806（README/manifest/releases 文件）；CONTEXT 在本节后另有 doc-only commit |
+
+### 122.2 文案改动（按要求只改“其他”）
+
+- 新建 `docs/releases/v0.7.5.md`（双语），本版标题“新增第4幕「密室」”，**其他 / Other** 4 条：
+  第4幕「密室」、前置事件「转折点」+遗物「通行证」（每人自由拿、全员持证才进）、新怪物（门扉缔造者、异变体：杀戮/遗忘/死亡）、第4幕新剧情线与胜利结局。
+  内容量行 96 卡（90 抽池）/ 48 能力 / 11 遗物 / 3 药水 / 5 特殊事件 / 5 特殊怪物 / 9 先古。
+- `WizardWorkspace/workshop.json`（**不在 git 仓库**）：**只重写了 `[b]Other[/b]` 与 `[b]其他[/b]` 两个段落的旧条目**为新的 Act4 双语各两条（为了 8000B 上限），并顺手把内容量数字 9→11 遗物 / 4→5 特殊事件 / 1→5 特殊怪物；
+  `changeNote` 改为 bilingual v0.7.5 摘要；新简介 UTF-8 **7903 B**（<8000；旧 7890 很紧，释放旧 Other 文字后新增）。
+  备份：`WizardWorkspace/workshop.json.v075`（旧 v070 保留）。
+- 上传前已把 mods\Wizard 的 dll/json/pck+WizardAlt 复制到 WizardWorkspace\content 并校验 MD5 全部匹配；
+  `ModUploader.exe upload -w ...\WizardWorkspace -i 3807136195` 退出 0，日志成功；Steam API result=1，title=巫师 / Wizard。
+  （本机 Steam workshop cache 目录还是旧文件，但 API file_size 已是新值，说明服务器上传成功；本机仍被 mods\Wizard 的 v0.7.5 覆盖。）
+
+### 122.3 构建/自检
+
+- `build.ps1 -NoCommit`（**不带 SkipAltArt**，重建 B 包并自动同步 uploader 的 WizardAlt.pck）；0 编译错误；已部署 mods\Wizard、pck/dll 哈希匹配。
+- 启动自检：51/51 补丁，无本地化缺失/异常；日志提示 local v0.7.5 > steam v0.7.0 而禁用旧工坊副本。
+- GitHub release 创建成功，draft=false/prerelease=false，asset 大小/digest 与本地 sha256 完全一致；tag v0.7.5 指向 f9fe806（之后只追加 CONTEXT，不再动构建）。
+- 根目录生成的 mod-uploader.log 是上传临时日志，已删除未入库。
