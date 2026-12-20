@@ -7937,3 +7937,30 @@ modified: relic atlas 2 张、zhs/eng events|relics|encounters、ACT4_IMPLEMENTA
   等比缩放不裁切（2048×960 仍 2.1333 比例）；上移 60 让墙脚线约从 y≈779 到 719，贴近角色/怪的脚底（遭遇站位 y≈695–710）。
 - 未实机截图验证，等用户看效果（若还浮可继续调 offset 两值同时 -N）。
 - 部署 pck `CB8B4B54` / dll `08408CC9`（build 0 error）。
+
+---
+
+## 107. 2026-12-20 S/L 防护：读档后 Map 变成 SavedActMap，地图 patch 的 BackroomMap 类型判断全部失效
+
+用户：Doormaker 战中 save & load → 继续 → 改赢 Doormaker → 回地图显示紊乱，下一个可进入又变成最终 Boss（VariantDemise）。
+
+### 107.1 根因（log + save 证实）
+
+- 读档后 `RunManager.GenerateMap` 的 `SavedMapsToLoad.TryGetValue(CurrentActIndex)` 分支使用 `new SavedActMap(value)` → **State.Map 的运行时类型不是 BackroomMap**（而是 SavedActMap）。
+- 我们 Act4 UI 补丁此前用 `state.Map is BackroomMap` / `SetMap(ActMap map) is BackroomMap` 做守卫 → 读档后所有地图补丁直接 return，全回退原版：
+  · `Act4MapLayoutPatch`（紧凑竖排 + 重画路径）失效 → 节点回到原版 LayOutPoints 巨大坐标 → 显示紊乱；
+  · `Act4MapTravelabilityPatch.Reapply` 失效 → 原版双 Boss 逻辑：最后访问 BossMapPoint(3,4) 后直接用 `_secondBossPointNode.State = Travelable`（→ VariantDemise），跳过休息处。
+- 读档战斗本身是对的（log：Continue → Creating NCombatRoom … WIZARD-DOORMAKER_BOSS → win）；只是之后地图从 SavedActMap 实例走。
+  `bossEncountersVisited` 在存档中为 0，读档重进 Doormaker 重建正常；win 后为1。
+  （日志 2048 有 Godot `Handle is not initialized` native 栈，未见 C# 异常，未与地图问题关联。）
+- 另：SavedActMap 的 children / 坐标 / BossMapPoint / SecondBossMapPoint 与 BackroomMap 保存自同一张图（visited [start,boss,second]，Hist 仅 2条是失败后点击 (3,5) 的后果）。
+
+### 107.2 修复（`Act4UiPatches.cs`）
+
+- `Act4MapTravelabilityPatch.Reapply`：守卫改 `if (state?.Act is not Backroom) return false;`，并用 `ActMap map = state.Map;`（不再要求 BackroomMap）。
+- `Act4MapLayoutPatch.Postfix(NMapScreen, ActMap map)`：也取 `_runState`，守卫改 `state?.Act is Backroom`；不再看 map 类型。
+  → 对 `BackroomMap` 与读档后的 `SavedActMap`（同样的 SavedActMap 结构和坐标）都执行自定义竖排、重画连线、已走路径着色；
+  → 也都会走 `RecalculateTravelability`/`Open` 后的 Reapply：visited 最后点 + Children → Travelable（Boss→休息→商店→精英→SecondBoss）。
+- 其它 state.Act is Backroom 守卫（StartingRoomType / TopBar / FirstBossRewards / RestSite / Shop）本就不依赖 Map 类型，自然在读档后继续生效。
+- 重编译 0 error；部署 pck `F42DDF9E` / dll `0E5D61BA`；启动 43/43 无异常。
+- 待用户重测：Doormaker 战中 save & quit → Continue → 赢 → 奖励 → 地图应为紧凑竖排且休息处 Travelable；休息→商店→精英→Death 正常。另建议在火堆后、商店后也 save/load 验证（同一 SavedActMap 守卫已覆盖）。

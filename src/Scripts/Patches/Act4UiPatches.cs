@@ -57,11 +57,13 @@ internal static class Act4MapTravelabilityPatch
     {
         Traverse tr = Traverse.Create(__instance);
         IRunState? state = tr.Field("_runState").GetValue<IRunState>();
-        if (state?.Map is not BackroomMap map)
+        // ⚠️ 存档读回来后 State.Map 是 SavedActMap，不是 BackroomMap！用 Act 判定，别用 Map 的运行时类型。
+        if (state?.Act is not Backroom)
         {
             return false;
         }
 
+        ActMap map = state.Map;
         Dictionary<MapCoord, NMapPoint>? dict =
             tr.Field("_mapPointDictionary").GetValue<Dictionary<MapCoord, NMapPoint>>();
         if (dict == null || dict.Count == 0)
@@ -139,12 +141,15 @@ internal static class Act4MapLayoutPatch
     [HarmonyPostfix]
     private static void Postfix(NMapScreen __instance, ActMap map)
     {
-        if (map is not BackroomMap)
+        Traverse tr = Traverse.Create(__instance);
+        IRunState? runState = tr.Field("_runState").GetValue<IRunState>();
+        // ⚠️ S/L 后 map 是 SavedActMap（GetAllMapPoints/坐标/children 与 BackroomMap 一致），
+        // 原来 `map is BackroomMap` 直接 return 会让布局、线重画、可走性全部回退原版。
+        if (runState?.Act is not Backroom)
         {
             return;
         }
 
-        Traverse tr = Traverse.Create(__instance);
         Dictionary<MapCoord, NMapPoint>? dict =
             tr.Field("_mapPointDictionary").GetValue<Dictionary<MapCoord, NMapPoint>>();
         if (dict == null)
@@ -223,7 +228,7 @@ internal static class Act4MapLayoutPatch
         }
 
         // 重置已走路径的高亮（SetMap 原先只给旧线条上色）。
-        IRunState? state = tr.Field("_runState").GetValue<IRunState>();
+        IRunState? state = runState;
         if (state == null)
         {
             return;
