@@ -101,7 +101,7 @@ public class VariantDemise : CustomMonsterModel
         MoveState p11 = new("P1_1", P1StatusBarrage,
             new StatusIntent(13), new SingleAttackIntent(36), new DebuffIntent());
         MoveState p12 = new("P1_2", P1AttackWithX6,
-            new MultiAttackIntent(6, () => 2 + XValue));
+            new MultiAttackIntent(3, () => 4 + XValue));
         MoveState p13 = new("P1_3", P1Purge,
             new BuffIntent(), new DebuffIntent());
         MoveState p14 = new("P1_4", P1Attack31, new SingleAttackIntent(31));
@@ -109,18 +109,19 @@ public class VariantDemise : CustomMonsterModel
         // ── P2：2 → 随机(1或3) → 随机(1或3) → 2 …（同招的两段用 a/b 复制状态） ──
         MoveState p22 = new("P2_2_FILL", P2FillHand, new BuffIntent());
         MoveState p21a = new("P2_1_A", P2AttackWithX3,
-            new MultiAttackIntent(3, () => 6 + XValue));
+            new MultiAttackIntent(6, () => 3 + XValue));
         MoveState p23a = new("P2_3_A", P2HealAndAttack,
             new HealIntent(), new SingleAttackIntent(33));
         MoveState p21b = new("P2_1_B", P2AttackWithX3,
-            new MultiAttackIntent(3, () => 6 + XValue));
+            new MultiAttackIntent(6, () => 3 + XValue));
         MoveState p23b = new("P2_3_B", P2HealAndAttack,
             new HealIntent(), new SingleAttackIntent(33));
 
         // ── P3：随机 1/2；3 是致命一击后的强制招 ──
         MoveState p31 = new("P3_1", P3AttackWithTurnAndX,
-            new MultiAttackIntent(9, () => (CombatState?.RoundNumber ?? 1) + XValue));
-        MoveState p32 = new("P3_2", P3Attack99, new SingleAttackIntent(99));
+            new MultiAttackIntent(12, () => 3 + XValue));
+        MoveState p32 = new("P3_2", P3Attack99,
+            new SingleAttackIntent(() => 10m * (CombatState?.RoundNumber ?? 1)));
         MoveState p33 = new("P3_3", P3ConsumeXAndHeal, new HealIntent());
 
         RandomBranchState r1 = new("P2_R1");
@@ -237,8 +238,8 @@ public class VariantDemise : CustomMonsterModel
 
     private async Task P1AttackWithX6(IReadOnlyList<Creature> targets)
     {
-        await DamageCmd.Attack(6)
-            .WithHitCount(2 + XValue)
+        await DamageCmd.Attack(3)
+            .WithHitCount(4 + XValue)
             .FromMonster(this)
             .WithHitFx("vfx/vfx_attack_slash")
             .Execute(null);
@@ -288,6 +289,9 @@ public class VariantDemise : CustomMonsterModel
             return;
         }
 
+        // 2026-12-20 design 修改：不再是「填满手牌」，而是固定将 7 张随机状态牌加入手牌；
+        // 仍然是怪塞的（creator:null）→ 不涨 X；往手牌里塞不播特写（用户口径）。
+        const int statusCardsToAdd = 7;
         List<CardModel> canonical = Act4StatusPool.CreateCanonicalCards();
         foreach (Creature target in targets)
         {
@@ -296,14 +300,8 @@ public class VariantDemise : CustomMonsterModel
                 continue;
             }
 
-            int missing = CardPile.MaxCardsInHand - PileType.Hand.GetPile(player).Cards.Count;
-            if (missing <= 0)
-            {
-                continue;
-            }
-
             List<CardModel> cards = [];
-            for (int i = 0; i < missing; i++)
+            for (int i = 0; i < statusCardsToAdd; i++)
             {
                 CardModel pick = RunRng.CombatCardGeneration.NextItem(canonical);
                 cards.Add(cs.CreateCard(pick, player));
@@ -318,8 +316,8 @@ public class VariantDemise : CustomMonsterModel
 
     private async Task P2AttackWithX3(IReadOnlyList<Creature> targets)
     {
-        await DamageCmd.Attack(3)
-            .WithHitCount(6 + XValue)
+        await DamageCmd.Attack(6)
+            .WithHitCount(3 + XValue)
             .FromMonster(this)
             .WithHitFx("vfx/vfx_attack_slash")
             .Execute(null);
@@ -336,8 +334,8 @@ public class VariantDemise : CustomMonsterModel
     // ══════════════════════════════════════════════════════════════════
     private async Task P3AttackWithTurnAndX(IReadOnlyList<Creature> targets)
     {
-        int hits = (CombatState?.RoundNumber ?? 1) + XValue;
-        await DamageCmd.Attack(9)
+        int hits = 3 + XValue;
+        await DamageCmd.Attack(12)
             .WithHitCount(hits)
             .FromMonster(this)
             .WithHitFx("vfx/vfx_attack_slash")
@@ -346,7 +344,9 @@ public class VariantDemise : CustomMonsterModel
 
     private async Task P3Attack99(IReadOnlyList<Creature> targets)
     {
-        await DamageCmd.Attack(99).FromMonster(this).WithHitFx("vfx/vfx_attack_blunt").Execute(null);
+        // 2026-12-20 design 修改：单次重击 = 10 × 当前回合数 T（原 99 固定）。
+        decimal damage = 10m * (CombatState?.RoundNumber ?? 1);
+        await DamageCmd.Attack(damage).FromMonster(this).WithHitFx("vfx/vfx_attack_blunt").Execute(null);
     }
 
     private async Task P3ConsumeXAndHeal(IReadOnlyList<Creature> targets)

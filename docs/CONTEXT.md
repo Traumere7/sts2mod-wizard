@@ -7964,3 +7964,24 @@ modified: relic atlas 2 张、zhs/eng events|relics|encounters、ACT4_IMPLEMENTA
 - 其它 state.Act is Backroom 守卫（StartingRoomType / TopBar / FirstBossRewards / RestSite / Shop）本就不依赖 Map 类型，自然在读档后继续生效。
 - 重编译 0 error；部署 pck `F42DDF9E` / dll `0E5D61BA`；启动 43/43 无异常。
 - 待用户重测：Doormaker 战中 save & quit → Continue → 赢 → 奖励 → 地图应为紧凑竖排且休息处 Travelable；休息→商店→精英→Death 正常。另建议在火堆后、商店后也 save/load 验证（同一 SavedActMap 守卫已覆盖）。
+
+---
+
+## 108. 2026-12-20 按 design.md 最新修改调整 VariantDemise 5 个意图
+
+用户改了 docs/design.md（未提交 WIP）里死亡 Boss 的招式数值/效果；实现同步：
+
+| 位置 | 旧 | 新（design.md） |
+|---|---|---|
+| P1_2 | 6×(2+X) | **3×(4+X)** |
+| P2_1（含 P2_1_A/B 两份） | 3×(6+X) | **6×(3+X)** |
+| P2_2 | 随机状态牌填满手牌 | **固定将 7 张随机状态牌加入玩家手牌**（仍 creator:null 不涨 X，不播特写），再 +1 力量 |
+| P3_1 | 9×(当前回合数 T + X) | **12×(3+X)** |
+| P3_2 | 固定 99 | **单次重击 = 10 × 当前回合数 T**（`SingleAttackIntent(Func<decimal>)` + `DamageCmd.Attack(10m * RoundNumber)`） |
+
+- 只改 `Monsters/VariantDemise.cs`：意图显示构造函数与对应 Move 实现的数值必须同步改（P1_2 / P2_1 a,b / P3_1 / P3_2）：
+  P1AttackWithX6 → Attack(3).WithHitCount(4+XValue)；P2AttackWithX3 → Attack(6).WithHitCount(3+XValue)；
+  P3AttackWithTurnAndX → Attack(12).WithHitCount(3+XValue)；P3Attack99 → decimal damage=10m*(CombatState?.RoundNumber??1)。
+  P2FillHand：`const int statusCardsToAdd=7`，去掉 missing/length 判断与 skip；每玩家 7 张（可重复）→ AddGeneratedCardsToCombat(PileType.Hand) → Strength+1。
+- 其它 P1_1 / P1_3 / P1_4 / P2_3 / P3_3 及状态机/阈值/计数均未动（design 无改）。
+- dotnet build 0 error；部署 pck `F3A87005` / dll `1666643E`；43/43 启动无异常。未实机打招式。
