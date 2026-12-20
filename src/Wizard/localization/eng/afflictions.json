@@ -1,8 +1,8 @@
 {
   "WIZARD-DEVOURED.description": "Add [gold]Exhaust[/gold] to this card.",
   "WIZARD-DEVOURED.title": "Devoured",
-  "WIZARD-FADED.description": "Exhaust this card when played.",
-  "WIZARD-FADED.extraCardText": "Exhaust when played.",
+  "WIZARD-FADED.description": "[gold]Exhaust[/gold] this card when played.",
+  "WIZARD-FADED.extraCardText": "[gold]Exhaust[/gold] when played.",
   "WIZARD-FADED.title": "Faded",
   "WIZARD-WEIGHTED.description": "Lose {Amount:energyIcons()} when this card is played.",
   "WIZARD-WEIGHTED.extraCardText": "Lose {Amount:energyIcons()}.",

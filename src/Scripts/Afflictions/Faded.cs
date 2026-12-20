@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
 
 namespace Wizard.Scripts.Afflictions;
@@ -17,6 +18,12 @@ namespace Wizard.Scripts.Afflictions;
 public class Faded : AfflictionModel, ICustomModel
 {
     public override bool HasExtraCardText => true;
+
+    /// <summary>让 [gold]消耗[/gold] 引用原版消耗关键词的悬停解释。</summary>
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromKeyword(CardKeyword.Exhaust),
+    ];
 
     public override bool CanAfflictUnplayableCards => false;
 

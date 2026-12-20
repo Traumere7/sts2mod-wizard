@@ -95,6 +95,14 @@ internal static class Act4ArchitectGatePatch
     private static bool Prefix(RunManager __instance, ref Task __result)
     {
         RunState? state = Act4Flow.GetState(__instance);
+        if (state?.Act is Backroom)
+        {
+            // 最终 Boss（Demise）胜利结算：不走原版 WinRun 的 GuaranteeKillAllPlayers
+            // （那会让玩家角色播倒下/死亡动画）。直接 OnEnded + ShowGameOverScreen。
+            __result = Act4Flow.WinRunStandingAsync(__instance);
+            return false;
+        }
+
         if (state == null || !Act4Flow.CanEnterAfterArchitect(state))
         {
             return true;
@@ -140,7 +148,7 @@ internal static class Act4EnterNextActPatch
 
         if (state.Act is Backroom)
         {
-            __result = __instance.WinRun();
+            __result = Act4Flow.WinRunStandingAsync(__instance);
             return false;
         }
 

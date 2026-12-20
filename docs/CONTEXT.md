@@ -8294,3 +8294,33 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 - 修复：AfterCardPlayed 的 `_playedThisTurn = ... % 6;` 后改调 `SyncValue()`。现在每出牌都会更新 Value（0-5），回合开始 reset 也 Sync。description/smartDescription 都是用户改的带 [blue] 文案（git 里仅 zhs 工作区修改，未由我提交）；[blue] 在 rich text 里是 game 支持的语法，动态为 0→其他值应正常着色（0 时未验证实际着色，待用户确认）。
 - 小检查：最新 godot.log 无 SmartFormat/异常；本次只改 VariantOblivionPower 的同步调用。
 - dotnet build 0 error；部署 pck `9288EE21` / dll `FB98E701`；启动 51/51 无异常。
+
+---
+
+## 120. 2026-12-21 打磨：Faded/遗忘悬停关联 + 消耗 gold；Demise 胜利不再杀玩家播倒下动画；伟大法袍先于仇恨给格挡
+
+### 120.1 Faded / Oblivion 悬停解释
+
+- `Faded.ExtraHoverTips => [HoverTipFactory.FromKeyword(CardKeyword.Exhaust)]`（using HoverTips）→ 褪色悬停里引用原版「消耗」关键字解释。
+- `Faded` zhs description/extraCardText 的「消耗」改为 `[gold]消耗[/gold]`；eng `[gold]Exhaust[/gold]`。
+- `VariantOblivionPower.ExtraHoverTips => HoverTipFactory.FromAffliction<Faded>(1)` → 遗忘 buff 的悬停有「褪色」解释（会带出它自己的消耗解释）。
+-（Faded.cs 原为 LF 文件；编辑时保留 LF + 末尾原 CRLF，避免整文件换行 diff。）
+
+### 120.2 打 Demise 胜利后“继续”的角色倒下动画
+
+- 根因不在 Demise 的怪物死亡，而是 `RunManager.WinRun()`：OnEnded(victory) → `await GuaranteeKillAllPlayers()`（`CreatureCmd.Kill(player.Creature, force:true)`，玩家播死亡/倒下动画）→ ShowGameOverScreen。
+- 新 `Act4Flow.WinRunStandingAsync(manager)`：只 `manager.OnEnded(isVictory:true)` + `NRun.Instance?.ShowGameOverScreen(result)`，**不调用 GuaranteeKillAllPlayers** → 角色保持站着直接胜利结算。
+- 接入两处：`Act4ArchitectGatePatch`（RunManager.WinRun prefix）在 `state.Act is Backroom` 时直接返回该 Task；`Act4EnterNextActPatch` 的 Backroom 分支也改用它（原来 `__instance.WinRun()`）。
+- 上一轮 `VariantDemise.ShouldFadeAfterDeath => false`（boss 死亡 VFX 关）保持（design“不播放倒下动画”针对领袖）；本轮额外解决玩家角色之后的倒下动画。
+- WinRun 的其它路径/Abandon 仍原版。
+
+### 120.3 伟大法袍格挡要早于仇恨伤害
+
+- 普通负面 via engine Hook.AfterPowerAmountChanged：IterateHookListeners 先 allies（玩家 powers）后 enemies → MagusRobePower（玩家）已经先于 VariantDemiseYPower（敌人）执行。问题只在**燃烧**：`WizardEvents.BurnApplied` 按订阅顺序调用，Y 在开战时先订阅，MagusRobePower 后打出时追加→Y 的伤害先跑，伟大法袍格挡后到，格挡没用。
+- 修 `WizardEvents.RaiseBurnApplied`：dedupe 完成后 `list = list.OrderBy(h => h.Target is MagusRobePower ? 0 : 1).ToArray();` → MagusRobePower 的处理器排到最前，先 await GainBlockForStacks，再轮到仇恨的 TriggerAsync damage（可被刚给的格挡吃）。其余订阅顺序稳定保留。
+- 其它法术施加负面的顺序 unchanged。
+
+### 120.4 自检
+
+- dotnet build 0 error；部署 pck `9185376D` / dll `E24482E5`；启动 51/51 无异常。
+- 未实机验证：看忘/褪色悬停、打 Demise 点继续是否站着进结算、燃烧施加减益时伟大法袍先给格挡再跳仇恨。

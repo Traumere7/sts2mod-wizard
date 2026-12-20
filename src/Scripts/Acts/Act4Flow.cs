@@ -5,7 +5,9 @@ using System.Threading.Tasks;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Ascension;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Entities.Save;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Models.Events;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
@@ -159,6 +161,23 @@ internal static class Act4Flow
         {
             histories[actIndex].Clear();
         }
+    }
+
+    /// <summary>
+    /// 终极胜利（Demise 后点“前进”）的无倒下动画版 WinRun：
+    /// 原版 RunManager.WinRun 会 OnEnded(isVictory:true) → GuaranteeKillAllPlayers（玩家角色播死亡/倒下动画）→ ShowGameOverScreen。
+    /// 用户口径（2026-12-21）：角色就站着，直接进入胜利结算。故只做 OnEnded + ShowGameOverScreen，跳过 kill。
+    /// </summary>
+    public static Task WinRunStandingAsync(RunManager manager)
+    {
+        if (GetState(manager) == null)
+        {
+            return Task.CompletedTask;
+        }
+
+        PostRunProgressUpdateResult result = manager.OnEnded(isVictory: true);
+        NRun.Instance?.ShowGameOverScreen(result);
+        return Task.CompletedTask;
     }
 
     public static async Task EnterBackroomAsync(RunManager manager, RunState state)

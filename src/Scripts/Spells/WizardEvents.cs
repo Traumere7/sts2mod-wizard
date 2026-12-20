@@ -128,6 +128,11 @@ public static class WizardEvents
         list = deduped.ToArray();
 
         // 逐个 await，保证顺序确定（不并行），与游戏自身的钩子派发风格一致。
+        // 2026-12-21：伟大法袍先于仇恨结算格挡。普通负面的 Hook 里玩家能力本就排在敌人能力前；
+        // 但 BurnApplied 事件按订阅顺序，Demise 的 VariantDemiseYPower 在开战时就订阅了，
+        // 比后来打出的 MagusRobePower 更早 → 之前 Y 的伤害先打，再给格挡，等于格挡没吃到。
+        // 只把 MagusRobePower 的处理器提到最前（其余保持原顺序），保证先有格挡再有仇恨伤害。
+        list = list.OrderBy(h => h.Target is MagusRobePower ? 0 : 1).ToArray();
         foreach (Func<Creature, Creature?, decimal, bool, Task> handler in list)
         {
             await handler(target, applier, amount, landed);

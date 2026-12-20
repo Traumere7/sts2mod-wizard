@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using Wizard.Scripts.Afflictions;
@@ -29,6 +30,10 @@ public class VariantOblivionPower : CustomPowerModel
     public override string? CustomPackedIconPath => "res://Wizard/images/powers/variant_oblivion_power.png";
 
     public override string? CustomBigIconPath => "res://Wizard/images/powers/variant_oblivion_power_big.png";
+
+    /// <summary>【遗忘】悬停里关联【褪色】的完整解释（包含褪色 → 消耗 的关键词解释）。</summary>
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        HoverTipFactory.FromAffliction<Faded>(1);
 
     private int _playedThisTurn;
 
