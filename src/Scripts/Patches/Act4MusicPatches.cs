@@ -52,8 +52,10 @@ internal static class Act4MusicUpdatePatch
         IRunState? state = Traverse.Create(__instance).Field("_runState").GetValue<IRunState>();
         if (state?.Act is Backroom)
         {
+            // 用户口径（2026-12-20）：第4幕战斗外（地图/火堆/商店）不播任何常驻 BGM。
+            // 战斗内音乐只由 CombatManager.StartCombatInternal → PlayCustomMusic 启动。
             Act4MusicPlayPatch.StopFmodMusic(__instance);
-            Act4Music.Play(Act4Music.CommonPath);
+            Act4Music.Stop();
             return false;
         }
 

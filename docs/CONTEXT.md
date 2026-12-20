@@ -8064,3 +8064,34 @@ design.md 当前：`1. 打36；给予玩家99层易伤；将所有13种状态牌
 - 拷到 `src/Wizard/images/backgrounds/backroom_background_higher.png`，build.ps1 --import 重导 ctex；尺寸/比例没变，所以 `backroom_bg_00_a.tscn` 的 2016×1260 / 上移25 offsets 不变。
 - 用户还改了些无关文件（powers 图、jpn/zht cards、design 等）——**未提交**这些 WIP，只提交我们的背景图。
 - 部署 pck `754F2AC6` / dll `1D374C07`；启动 48/48 无异常。
+
+---
+
+## 112. 2026-12-20 BGM 改为严格只在战斗内；再次重导背景
+
+用户口径：音乐只在战斗里；进 Doormaker / 两个小异变体（精英）战斗时 **从头播 common**，战斗一结束立即停；第4层战斗外（地图/火堆/商店）**没有任何常驻 BGM**；进 VariantDemise 从头播 final_boss，战斗结束（胜/负）立刻停。
+
+### 112.1 音乐生命周期修改
+
+- `Audio/Act4Music.cs`：
+  - `Play(path)` 现在**无条件先 Stop 再启动**（从头播；不再因同一路径 active 而 return）。
+  - `Stop()` 改为 `player.Stop(); parent.RemoveChild(player);` **不要 QueueFree**：RemoveChild 同步触发 TreeExited → BaseLib ModAudio 的 `_activeMusic` 移除 + 对象池 enqueue；下一次同曲重新 GetPlayerForSound 可复用同一 AudioStreamPlayer 并从 0 播（若 QueueFree 则旧 player 在帧末前仍留在 _activeMusic，ModAudio 同名会返回 null，无法重播）。
+  - 订阅 `CombatManager.Instance.CombatEnded += OnCombatEnded`（只订阅一次 `_combatEndedSubscribed`）→ 覆盖胜利（EndCombatInternal line1447）与失败（ProcessPendingLoss line1367）两条路；回调 `Act4Music.Stop()`。
+- `Patches/Act4MusicPatches.cs` 的 `Act4MusicUpdatePatch.Prefix`（NRunMusicController.UpdateMusic）：
+  - Backroom：**只 StopFmodMusic + Act4Music.Stop()，return false**（不再 Play common！）→ 进幕/读档/地图界面/火堆/商店都静音。
+  - CombatManager.StartCombatInternal → PlayCustomMusic(encounter.CustomBgm) → 我们的 prefix：StopFmod + Act4Music.Play(path)（common / final_boss，从头）。
+  - 战斗结束后 `CombatEnded` → Stop，`UpdateTrack()` 只改 global Progress 参数不会重新起音乐 → 回到无 BGM。
+  - 其它非 Backroom、非我们的 PlayCustomMusic 逻辑保持 §110 的停/恢复。
+- 遭遇的 CustomBgm 不变：DoormakerBoss=common，VariantEliteEncounter=common，VariantDemiseBoss=final_boss。Act4 默认音乐不再播 common（之前 §110 的默认 common 已按本次用户要求撤销）。
+- 补丁数 48 不变（未新增 Harmony 类）。
+
+### 112.2 背景再次重导
+
+- 用户又换 `art/backroom_background_higher.png`：新 SHA256 1033FA7F716739DB…、2,669,947 bytes、mtime 22:53:14、仍 2048×1280。
+- 拷到 `src/Wizard/images/backgrounds/backroom_background_higher.png`，build --import 重导；尺寸没变 → 2016×1260、上移25 offsets 不变。
+- 只提交本背景图；用户其它 WIP（powers 图、jpn/zht cards、design 等）未动。
+
+### 112.3 自检
+
+- dotnet build 0 error；部署 pck `F50D9291` / dll `C35C1C4A`；启动 48/48 无异常。
+- 未实机听：待用户验证 Doormaker/精英从头 common → 结束立刻无音乐（地图/火堆/商店静音）→ Demise final_boss → 胜/负都立即无音乐。若战斗结束仍有声音检查 CombatEnded 是否被触发 / godot.log。
