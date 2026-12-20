@@ -141,7 +141,7 @@
   "WIZARD-VARIANT_DEMISE_X_POWER.smartDescription": "玩家每生成[blue]1[/blue]张卡牌，或每给予[blue]1[/blue]次本回合内未给予过的负面效果，该敌人获得1层[gold]增生[/gold]；玩家每消耗[blue]2[/blue]张卡牌，该敌人失去1层[gold]增生[/gold]。[gold]增生[/gold]的上限为[blue]20[/blue]层。该敌人的部分意图与能力和[gold]增生[/gold]的层数相关。当前层数为[blue]{Value}[/blue]。",
   "WIZARD-VARIANT_DEMISE_X_POWER.title": "增生",
   "WIZARD-VARIANT_DEMISE_Y_POWER.description": "玩家在回合内每次给予该敌人负面效果时，该敌人获得等量于其层数的[gold]仇恨[/gold]，并立刻对玩家造成一次[gold]仇恨[/gold]层数的可格挡伤害。[gold]仇恨[/gold]每回合重置。当前层数为[blue]{Value}[/blue]。",
-  "WIZARD-VARIANT_DEMISE_Y_POWER.smartDescription": "玩家在回合内每次给予该敌人负面效果时，该敌人获得等量于其层数的[gold]仇恨[/gold]，并立刻对玩家造成一次[gold]仇恨[/gold]层数的可格挡伤害。[gold]仇恨[gold]每回合重置。当前层数为[blue]{Value}[/blue]。",
+  "WIZARD-VARIANT_DEMISE_Y_POWER.smartDescription": "玩家在回合内每次给予该敌人负面效果时，该敌人获得等量于其层数的[gold]仇恨[/gold]，并立刻对玩家造成一次[gold]仇恨[/gold]层数的可格挡伤害。[gold]仇恨[/gold]每回合重置。当前层数为[blue]{Value}[/blue]。",
   "WIZARD-VARIANT_DEMISE_Y_POWER.title": "仇恨",
   "WIZARD-VARIANT_OBLIVION_POWER.description": "玩家每打出6张牌，就给玩家手中的1张牌施加[gold]褪色[/gold]。已累计打出{Value}张牌。",
   "WIZARD-VARIANT_OBLIVION_POWER.smartDescription": "玩家每打出6张牌，就给玩家手中的1张牌施加[gold]褪色[/gold]。已累计打出{Value}张牌。",
