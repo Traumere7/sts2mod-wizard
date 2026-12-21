@@ -48,7 +48,7 @@
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT2.title": "Your Blood",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT2_LOCKED.description": "Requires more than 15 Max HP.",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT2_LOCKED.title": "Locked",
-  "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3.description": "Add a Nightmare to your deck. Obtain The Pass.",
+  "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3.description": "Add a [red]Nightmare[/red] to your deck. Obtain The Pass.",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3.title": "“Members Only”",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3_LOCKED.description": "Requires owning the relic [gold]Dusty Tome[/gold] or [gold]Touch of Orobas[/gold].",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3_LOCKED.title": "Locked",

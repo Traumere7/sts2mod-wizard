@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.Events;
 using MegaCrit.Sts2.Core.Extensions;
 using MegaCrit.Sts2.Core.Factories;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
@@ -74,9 +75,10 @@ public sealed class TicketsMachine : CustomEventModel
     private EventOption Option3()
     {
         bool unlocked = Owner.Relics.Any(r => r is DustyTome or TouchOfOrobas);
+        IHoverTip[] nightmareTips = HoverTipFactory.FromCardWithCardHoverTips<WizardNightmare>().ToArray();
         return unlocked
-            ? Option(ChooseOption3, T("OPT3"), D("OPT3"))
-            : LockedOption("OPT3_LOCKED");
+            ? Option(ChooseOption3, T("OPT3"), D("OPT3"), nightmareTips)
+            : LockedOption("OPT3_LOCKED", "INITIAL", nightmareTips);
     }
 
     private EventOption Option4() => Option(ChooseOption4, T("OPT4"), D("OPT4"));

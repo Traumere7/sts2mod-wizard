@@ -8406,3 +8406,18 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 - 启动自检：51/51 补丁，无本地化缺失/异常；日志提示 local v0.7.5 > steam v0.7.0 而禁用旧工坊副本。
 - GitHub release 创建成功，draft=false/prerelease=false，asset 大小/digest 与本地 sha256 完全一致；tag v0.7.5 指向 f9fe806（之后只追加 CONTEXT，不再动构建）。
 - 根目录生成的 mod-uploader.log 是上传临时日志，已删除未入库。
+
+---
+
+## 123. 2026-12-21 检查点第三选项：梦魇 red + 卡解释悬停（四语言）
+
+- `TicketsMachine.Option3()`：引入 `MegaCrit.Sts2.Core.HoverTips`，`IHoverTip[] nightmareTips = HoverTipFactory.FromCardWithCardHoverTips<WizardNightmare>().ToArray();`
+  （与原版 Amalgamator / OceanUnknown 选项同款：卡面预览 + Nightmare 的完整关键词悬停）。
+  可用/锁定分支都传入：`Option(ChooseOption3, T("OPT3"), D("OPT3"), nightmareTips)` / `LockedOption("OPT3_LOCKED", "INITIAL", nightmareTips)`。
+- 四个语言（zhs / eng / jpn / zht）的 `WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3.description` 给梦魇套 `[red]…[/red]`：
+  - zhs：将一张[red]梦魇[/red]加入你的牌组。获得[gold]通行证[/gold]。
+  - eng：Add a [red]Nightmare[/red] to your deck. Obtain The Pass.
+  - jpn：デッキに[red]悪夢[/red]を1枚加える。通行証を獲得する。
+  - zht：將 1 張[red]夢魘[/red]加入你的牌組。獲得通行證。
+- `dotnet build` 0 error；`build.ps1 -SkipAltArt -NoCommit` 部署 pck `B1493C66` / dll `74E04D70`；启动自检 51/51、无缺失/异常。
+- 未改版本号/未重新发布（小调整，沿 v0.7.5 本地构建）。

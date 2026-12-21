@@ -48,7 +48,7 @@
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT2.title": "你的鮮血",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT2_LOCKED.description": "需要最大生命值高於 15。",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT2_LOCKED.title": "未解鎖",
-  "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3.description": "將 1 張夢魘加入你的牌組。獲得通行證。",
+  "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3.description": "將 1 張[red]夢魘[/red]加入你的牌組。獲得通行證。",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3.title": "「會員專屬」",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3_LOCKED.description": "需要持有遺物[gold]塵封古籍[/gold]或[gold]歐洛巴斯之觸[/gold]。",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3_LOCKED.title": "未解鎖",

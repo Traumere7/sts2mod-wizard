@@ -48,7 +48,7 @@
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT2.title": "你的鲜血",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT2_LOCKED.description": "需要最大生命值大于15。",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT2_LOCKED.title": "已锁定",
-  "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3.description": "将一张梦魇加入你的牌组。获得[gold]通行证[/gold]。",
+  "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3.description": "将一张[red]梦魇[/red]加入你的牌组。获得[gold]通行证[/gold]。",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3.title": "“会员专属”",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3_LOCKED.description": "需要持有遗物[gold]尘封魔典[/gold]或[gold]欧洛巴斯之触[/gold]。",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3_LOCKED.title": "已锁定",

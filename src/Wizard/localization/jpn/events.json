@@ -48,7 +48,7 @@
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT2.title": "血",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT2_LOCKED.description": "最大HPが15を超えている必要がある。",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT2_LOCKED.title": "ロック中",
-  "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3.description": "デッキに悪夢を1枚加える。通行証を獲得する。",
+  "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3.description": "デッキに[red]悪夢[/red]を1枚加える。通行証を獲得する。",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3.title": "「会員限定」",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3_LOCKED.description": "レリック[gold]薄汚れた本[/gold]か[gold]オロバスの指先[/gold]を所持している必要がある。",
   "WIZARD-TICKETS_MACHINE.pages.INITIAL.options.OPT3_LOCKED.title": "ロック中",
