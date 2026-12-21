@@ -8421,3 +8421,15 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
   - zht：將 1 張[red]夢魘[/red]加入你的牌組。獲得通行證。
 - `dotnet build` 0 error；`build.ps1 -SkipAltArt -NoCommit` 部署 pck `B1493C66` / dll `74E04D70`；启动自检 51/51、无缺失/异常。
 - 未改版本号/未重新发布（小调整，沿 v0.7.5 本地构建）。
+
+---
+
+## 124. 2026-12-21 多人第4幕进 Doormaker 黑屏：原版血量缩放只认 actIndex 0/1/2
+
+- 最新 `%APPDATA%\SlayTheSpire2\logs\godot.log` 首个致命错误：
+  `GameAction MoveToMapCoordAction ... MapCoord (3, 4) completed with exception: System.ArgumentOutOfRangeException: Invalid act index for HP scaling (Parameter 'actIndex') Actual value was 3.`
+  调用链：`CombatState.CreateCreature` → `Creature.ScaleMonsterHpForMultiplayer` → `ScaleHpForMultiplayer` → `MultiplayerScalingModel.GetMultiplayerScaling(encounter, RunState.CurrentActIndex)`；`CombatRoom.StartCombat` 中断在 Doormaker 战前 → 黑屏卡死。之后日志刷的 1041 条 `Received message with length 70 and first byte 55...` 是动作失败后联机状态失配的后果，不是根因。
+- 原版 `MultiplayerScalingModel.GetMultiplayerScaling` 只 switch 0/1/2，default 抛错；新增 Backroom 是 actIndex 3。
+- 修：`Act4FlowPatches.cs` 追加 `Act4MultiplayerScalingPatch`（HarmonyPrefix `GetMultiplayerScaling`）：仅 actIndex==3 接管，Boss→1.3m、非 Boss→1.2m（对齐原版第三幕）；其余 actIndex 走原方法。
+  该静态方法同时被 `Creature.ScaleHpForMultiplayer`、`MultiplayerScalingModel.ModifyBlockMultiplicative`（>2人）、`PowerModel.GetScaledAmountForMultiplayer` 调用 → 血量/格挡/启用缩放的能力一并覆盖。
+- 自检：`dotnet build` 0 error；部署 pck `BB951BD0` / dll `691AC483`；启动 52/52 补丁（新增 `Act4MultiplayerScalingPatch -> 1 个方法`），无异常/缺失。未改版本号、未重新上传工坊；待联机复测 Doormaker 进门。

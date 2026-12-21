@@ -4,6 +4,7 @@ using MegaCrit.Sts2.Core.Entities.Ancients;
 using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Models.Events;
 using MegaCrit.Sts2.Core.Runs;
 using Wizard.Scripts.Acts;
@@ -153,5 +154,28 @@ internal static class Act4EnterNextActPatch
         }
 
         return true;
+    }
+}
+
+
+/// <summary>
+/// 多人原版战斗 HP / 格挡缩放只认 actIndex 0/1/2；进入自建第4幕（actIndex=3）时
+/// MultiplayerScalingModel.GetMultiplayerScaling 会抛 ArgumentOutOfRangeException，
+/// 导致进入 Doormaker 时 CombatRoom.StartCombat 中断 → 黑屏卡死。
+/// 将第4幕按原版第三幕标准缩放：Boss 1.3x，其余 1.2x。
+/// </summary>
+[HarmonyPatch(typeof(MultiplayerScalingModel), nameof(MultiplayerScalingModel.GetMultiplayerScaling))]
+internal static class Act4MultiplayerScalingPatch
+{
+    [HarmonyPrefix]
+    private static bool Prefix(EncounterModel? encounter, int actIndex, ref decimal __result)
+    {
+        if (actIndex != 3)
+        {
+            return true;
+        }
+
+        __result = encounter != null && encounter.RoomType == RoomType.Boss ? 1.3m : 1.2m;
+        return false;
     }
 }
