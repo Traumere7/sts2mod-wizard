@@ -4,7 +4,6 @@ using Godot;
 using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
-using MegaCrit.Sts2.Core.Entities.Ascension;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -16,9 +15,10 @@ using Wizard.Scripts.Monsters;
 namespace Wizard.Scripts.Powers;
 
 /// <summary>
-/// 异变体：死亡的【坚不可摧】（阶段1/2）。图标数字 = 当前阶段阈值（592 / 296；A8+ 606 / 303）。
-///  · 阶段1（HP >592）：HP 最多被打到 592 本回合锁血；达到阈值 → 进入阶段2，图标数字改为 296。
-///  · 阶段2（HP >296）：HP 最多被打到 296 本回合锁血；达到阈值 → 本能力被移除、
+/// 异变体：死亡的【坚不可摧】（阶段1/2）。图标数字 = 当前阶段阈值（最大生命值的 2/3 → 1/3，向下取整）。
+/// 多人时 MaxHp 已被引擎按人数/幕数倍率缩放，阈值随 Owner.MaxHp 动态计算，不能用单人 592/296 写死。
+///  · 阶段1（HP > 2/3 MaxHp）：HP 最多被打到 2/3 MaxHp 阈值，本回合锁血；达到阈值 → 进入阶段2，图标数字改为 1/3 MaxHp 阈值。
+///  · 阶段2（HP > 1/3 MaxHp）：HP 最多被打到 1/3 MaxHp 阈值，本回合锁血；达到阈值 → 本能力被移除、
 ///    替换为【不死】（VariantDemiseUndyingPower），Phase 变 3（见 VariantDemise.Phase）。
 /// 锁血参考 SkulkingColony 的 HardenedShellPower：ModifyHpLostBeforeOstyLate 截断、AfterCurrentHpChanged 推进阶段、
 /// BeforeSideTurnStart（每个 side turn）重置「本回合已锁」。
@@ -37,23 +37,24 @@ public class VariantDemiseWardPower : CustomPowerModel
 
     public override string? CustomBigIconPath => "res://Wizard/images/powers/variant_demise_ward_power_big.png";
 
-    public const int Phase1Default = 592;
-    public const int Phase1Tough = 606;
-    public const int Phase2Default = 296;
-    public const int Phase2Tough = 303;
-
-    public static decimal ThresholdForPhase(int phase) => phase switch
+    /// <summary>
+    /// 阶段阈值：阶段1 = MaxHp 的 2/3，阶段2 = MaxHp 的 1/3；整数向下取整。
+    /// 单人 888→592/296、909→606/303；多人用缩放后的 Owner.MaxHp 计算。
+    /// </summary>
+    public static int ThresholdForPhase(int phase, int maxHp) => phase switch
     {
-        1 => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, Phase1Tough, Phase1Default),
-        2 => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, Phase2Tough, Phase2Default),
-        _ => 0m,
+        1 => maxHp * 2 / 3,
+        2 => maxHp / 3,
+        _ => 0,
     };
+
+    private int ThresholdForPhase(int phase) => ThresholdForPhase(phase, Owner.MaxHp);
 
     /// <summary>
     /// 1 或 2（阶段3 由 VariantDemiseUndyingPower 代表）。由图标数字反推，避免中途读档后私有字段丢失：
-    /// Amount==592/606 → 1；Amount==296/303 → 2。
+    /// Amount == 阶段1阈值 → 1；否则为 2。
     /// </summary>
-    public int Phase => (int)Amount == (int)ThresholdForPhase(1) ? 1 : 2;
+    public int Phase => Amount == ThresholdForPhase(1) ? 1 : 2;
 
     private bool _lockedThisTurn;
 

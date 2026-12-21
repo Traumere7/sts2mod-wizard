@@ -134,7 +134,7 @@
   "WIZARD-VARIANT_DEMISE_UNDYING_POWER.description": "As long as the Proliferation counter X is greater than 0, this enemy cannot die and its HP cannot drop below 1. This ability becomes inactive when X reaches 0.",
   "WIZARD-VARIANT_DEMISE_UNDYING_POWER.smartDescription": "As long as the Proliferation counter X is greater than 0, this enemy cannot die and its HP cannot drop below 1. This ability becomes inactive when X reaches 0.",
   "WIZARD-VARIANT_DEMISE_UNDYING_POWER.title": "Undying",
-  "WIZARD-VARIANT_DEMISE_WARD_POWER.description": "When its HP drops to 592 (606 on A8+) or lower, it takes no more damage this turn. At the threshold it enters the next phase (threshold 296; 303 on A8+), and is then replaced by Undying.",
+  "WIZARD-VARIANT_DEMISE_WARD_POWER.description": "When its HP drops to 2/3 of its Max HP or lower, it takes no more damage this turn. At the threshold it enters the next phase (threshold: 1/3 of its Max HP), and is then replaced by Undying.",
   "WIZARD-VARIANT_DEMISE_WARD_POWER.smartDescription": "When its HP drops to [blue]{Amount}[/blue] or lower, it takes no more damage this turn. At the threshold it enters the next phase.",
   "WIZARD-VARIANT_DEMISE_WARD_POWER.title": "Unbreakable",
   "WIZARD-VARIANT_DEMISE_X_POWER.description": "Whenever a player generates a card, or applies a kind of debuff they have not applied this turn, this enemy gains 1 [gold]Proliferation[/gold]. Every 2 cards a player exhausts, this enemy loses 1 [gold]Proliferation[/gold]. [gold]Proliferation[/gold] has a maximum of 20 stacks. Some of this enemy's intents and abilities depend on its [gold]Proliferation[/gold] stacks. Current stacks: [blue]{Value}[/blue].",

@@ -134,7 +134,7 @@
   "WIZARD-VARIANT_DEMISE_UNDYING_POWER.description": "増殖カウンターXが0より大きい限り、この敵は死なず、HPが1未満にはならない。Xが0になると、この能力は無効になる。",
   "WIZARD-VARIANT_DEMISE_UNDYING_POWER.smartDescription": "増殖カウンターXが0より大きい限り、この敵は死なず、HPが1未満にはならない。Xが0になると、この能力は無効になる。",
   "WIZARD-VARIANT_DEMISE_UNDYING_POWER.title": "不死",
-  "WIZARD-VARIANT_DEMISE_WARD_POWER.description": "HPが592（A8以上では606）以下になると、このターンはそれ以上ダメージを受けない。閾値に達すると次のフェイズへ移行し（閾値296、A8以上では303）、その後「不死」に置き換わる。",
+  "WIZARD-VARIANT_DEMISE_WARD_POWER.description": "HPが最大HPの2/3以下になると、このターンはそれ以上ダメージを受けない。閾値に達すると次のフェイズへ移行し（閾値は最大HPの1/3）、その後「不死」に置き換わる。",
   "WIZARD-VARIANT_DEMISE_WARD_POWER.smartDescription": "HPが[blue]{Amount}[/blue]以下になると、このターンはそれ以上ダメージを受けない。閾値に達すると次のフェイズへ移行する。",
   "WIZARD-VARIANT_DEMISE_WARD_POWER.title": "不壊",
   "WIZARD-VARIANT_DEMISE_X_POWER.description": "プレイヤーがカードを1枚生成するか、このターンにまだ付与していない種類のデバフを付与するたび、この敵は[gold]増殖[/gold]を1得る。プレイヤーがカードを2枚廃棄するたび、この敵は[gold]増殖[/gold]を1失う。[gold]増殖[/gold]の上限は20。この敵の一部の意図と能力は[gold]増殖[/gold]の値に依存する。現在の値：[blue]{Value}[/blue]。",

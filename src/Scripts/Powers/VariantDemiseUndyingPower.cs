@@ -12,7 +12,7 @@ using Wizard.Scripts.Monsters;
 namespace Wizard.Scripts.Powers;
 
 /// <summary>
-/// 异变体：死亡的阶段3能力【不死】（由 VariantDemiseWardPower 在到达 296/303 阈值时替换而来）。
+/// 异变体：死亡的阶段3能力【不死】（由 VariantDemiseWardPower 在到达 1/3 MaxHp 阈值时替换而来）。
 /// 只要增生计数 X&gt;0：HP 最低为 1（不会死亡）；若一次致命伤害被挡下 → 立刻把当前意图替换成 P3_3。
 /// X 归零后此能力失效（可以正常受伤/死亡）。
 /// 「每个 side turn 重置」只重置「达阈值那回合不再受伤」的临时抑制；

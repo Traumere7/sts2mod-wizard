@@ -8444,3 +8444,14 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 - 修：修改 `reference/tools/make_alt_art_pck.py`（**reference/ 被 .gitignore，不入库**）：Godot import 后扫描现存 `*.import` 里的 `res://.godot/imported/...` 引用（ctex 同时保留其同名 md5），删除所有未引用孤儿再打包。本次真删 **65** 个（31 ctex +34 md5），重建后 imported 222 / 总 461 项，Railgun 0；111 张当前 alt png 全在。`build/WizardAlt.pck` 143,363,044→**122,805,924 B**（−20,557,120 B），MD5 `2E189F15`→**09DFFC15**。
 - 部署：已复制新 alt 到 `mods\Wizard\WizardAlt.pck` 和 `WizardWorkspace\content\WizardAlt.pck`（md5 均 09DFFC15）；未重新测/未上传工坊（主 pck/dll 仍 `BB951BD0`/`691AC483`）。启动自检仍 52/52、日志显示已挂载替换美术包、无异常。
 - 文档：`docs/ALT_ART.md` 的“细节”已加该坑与自动清理说明。
+
+---
+
+## 126. 2026-12-21 Demise 转阶段阈值改为 MaxHp 的 2/3、1/3（多人缩放后不再写死）
+
+- 旧：`VariantDemiseWardPower` 用常量 592/606、296/303（仅对应单人 888/909 血）。多人引擎 HP 倍率后 MaxHp 变 2308 等，阈值仍是 592/296，阶段比例错。
+- 新：`ThresholdForPhase(int phase, int maxHp)`（阶段1=`maxHp*2/3`，阶段2=`maxHp/3`，int 向下取整；单人与旧值一致，例如 888→592/296、909→606/303；2人 2308→1538/769；A8 2人 2363→1575/787）。
+  - `VariantDemise.AfterAddedToRoom` 传 `ThresholdForPhase(1, Creature.MaxHp)`（`CombatState.CreateCreature` 先 `ScaleMonsterHpForMultiplayer`，`AfterAddedToRoom` 由其后的 `AfterCreatureAdded` 调用 → MaxHp 已是缩放后总 HP）。
+  - Ward 内新增实例重载 `ThresholdForPhase(phase)` 读 `Owner.MaxHp`；`Phase` 由 `Amount == Phase1 阈值` 反推（保留读档恢复逻辑），`AfterCurrentHpChanged` / 锁血 / ModifyAmount 全用动态阈值；删掉四个旧常量和 Ascension 引用。
+  - 代码注释 + `docs/design.md` 的 592/296 段描述同步改为 2/3、1/3 MaxHp；四语言 `VARIANT_DEMISE_WARD_POWER.description` 也去掉 592/606/296/303，改成最大生命值 2/3→1/3 描述（`smartDescription` 的 `{Amount}` 原本动态，未改）。
+- 自检：dotnet build 0 error；部署 pck `489AD05B` / dll `F305DDF3`；启动 52/52、无缺失/异常。未上传工坊。

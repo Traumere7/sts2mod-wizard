@@ -33,9 +33,9 @@ namespace Wizard.Scripts.Monsters;
 /// 异变体：死亡 / VariantDemise —— 第四幕最终 Boss（VariantDemiseBoss 遭遇）。
 /// HP 888（A8+ 909）。四归一：Ward（坚不可摧/不死 + 阈值）、X（增生）、Y（仇恨）、Mimic（模仿）。
 /// 三阶段状态机全部用 ConditionalBranchState 读 VariantDemiseWardPower.Phase 完成自动切阶段（只进不退）：
-///   P1（HP>592/606）：P1_1 → P1_2 → P1_3 → P1_4 → P1_2…（先 1）
-///   P2（≤592 且 >296）：P2_2 → R1(1或3) → R2(1或3) → P2_2…
-///   P3（≤296）：P3Random(1或2)；致命被不死挡下 → SetMoveImmediate(P3_3) 改招。
+///   P1（HP > 2/3 MaxHp）：P1_1 → P1_2 → P1_3 → P1_4 → P1_2…（先 1）
+///   P2（≤ 2/3 MaxHp 且 > 1/3 MaxHp）：P2_2 → R1(1或3) → R2(1或3) → P2_2…
+///   P3（≤ 1/3 MaxHp）：P3Random(1或2)；致命被不死挡下 → SetMoveImmediate(P3_3) 改招。
 /// </summary>
 public class VariantDemise : CustomMonsterModel
 {
@@ -63,7 +63,9 @@ public class VariantDemise : CustomMonsterModel
 
     public override async Task AfterAddedToRoom()
     {
-        await MonsterActions.ApplySelf<VariantDemiseWardPower>(this, VariantDemiseWardPower.ThresholdForPhase(1));
+        // 阈值用缩放后的 MaxHp 计算（多人 HP 倍率由 CombatState.CreateCreature 在 AfterAddedToRoom 之前施加）：
+        // 2/3 MaxHp → 阶段2；1/3 MaxHp → 阶段3（不死）。
+        await MonsterActions.ApplySelf<VariantDemiseWardPower>(this, VariantDemiseWardPower.ThresholdForPhase(1, Creature.MaxHp));
         await MonsterActions.ApplySelf<VariantDemiseXPower>(this, 1m); // Amount=1 ⇒ 值 0
         await MonsterActions.ApplySelf<VariantDemiseYPower>(this, 1m); // Amount=1 ⇒ 值 0
         await MonsterActions.ApplySelf<VariantDemiseMimicPower>(this, 1m);
