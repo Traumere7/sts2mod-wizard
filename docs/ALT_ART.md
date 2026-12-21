@@ -85,6 +85,7 @@ art_alt\
 - 源目录缺 / 没有 png / 缺 python / 缺打包工具 / 加 `-SkipAltArt` ⇒ **跳过**，且**不会删除**已部署的 `WizardAlt.pck`。
 - 产物先落 `build\WizardAlt.pck`（做哈希校验），再复制到 `mods\Wizard\`。
 - 单独出包：`python reference\tools\make_alt_art_pck.py art_alt build\WizardAlt.pck`
+- ⚠️ **删除/改名 `art_alt` 里的 png 后要清掉孤儿导入缓存**：Godot `--import` 不会删除已删源图的 `.godot/imported/*.ctex`，GDRE 又会把整个 imported 目录打进覆盖包；残留 ctex 仍按 A 版 `.import` 的路径覆盖 A 版卡图（例：已删 `art_alt/Wizard/images/cards/Railgun.png` 但 B 包仍显示旧 Railgun）。`make_alt_art_pck.py` 现在在 Godot import 之后，按现存 `*.import` 的 imported 引用自动删除所有未被引用的 `.ctex`/`.md5`（2026-12-21 Railgun：287→222 个 imported，覆盖包 143,363,044→122,805,924 B，MD5 `09DFFC15`）。
 
 ### 发布到创意工坊（2026-11-26 起）
 

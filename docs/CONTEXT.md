@@ -8433,3 +8433,14 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 - 修：`Act4FlowPatches.cs` 追加 `Act4MultiplayerScalingPatch`（HarmonyPrefix `GetMultiplayerScaling`）：仅 actIndex==3 接管，Boss→1.3m、非 Boss→1.2m（对齐原版第三幕）；其余 actIndex 走原方法。
   该静态方法同时被 `Creature.ScaleHpForMultiplayer`、`MultiplayerScalingModel.ModifyBlockMultiplicative`（>2人）、`PowerModel.GetScaledAmountForMultiplayer` 调用 → 血量/格挡/启用缩放的能力一并覆盖。
 - 自检：`dotnet build` 0 error；部署 pck `BB951BD0` / dll `691AC483`；启动 52/52 补丁（新增 `Act4MultiplayerScalingPatch -> 1 个方法`），无异常/缺失。未改版本号、未重新上传工坊；待联机复测 Doormaker 进门。
+
+---
+
+## 125. 2026-12-21 B 版删掉 Railgun 替换图：Godot 孤儿 imported ctex 仍在覆盖 A 版
+
+- 现象：`art_alt\Wizard\images\cards` 已无 `Railgun.png`（也无 `Railgun.png.import`），但开 B 版美术仍显示已弃用的 Railgun 替换卡图。
+- 根因：`art_alt\.godot\imported` 里残留孤儿 `Railgun.png-e99d48b0ac63d166ff9ea754b13a3ce2.ctex` + `.md5`。`make_alt_art_pck.py` 打包整个 `.godot/imported`；虽然 alt 没有对应 `.import`，但 A 版 `src/.godot/imported` 的 `.import` 指向**同一路径的 imported ctex**，B 包 `replaceFiles:true` 就会把 A 版解析到的纹理换成旧 B 图。Godot `--import` 不会自动删已删源图的旧 imported。
+- 诊断核对：旧 `build/WizardAlt.pck` 列表 526 项 / imported 287（142 ctex + 145 md5），含 2 个 Railgun 文件；111 个当前 alt 源应有 111 ctex + 111 md5。旧缓存里另有 31 个孤儿 ctex + 34 个孤儿 md5（含 AetherArrow 等旧美术/参考图的已废 ctex）。
+- 修：修改 `reference/tools/make_alt_art_pck.py`（**reference/ 被 .gitignore，不入库**）：Godot import 后扫描现存 `*.import` 里的 `res://.godot/imported/...` 引用（ctex 同时保留其同名 md5），删除所有未引用孤儿再打包。本次真删 **65** 个（31 ctex +34 md5），重建后 imported 222 / 总 461 项，Railgun 0；111 张当前 alt png 全在。`build/WizardAlt.pck` 143,363,044→**122,805,924 B**（−20,557,120 B），MD5 `2E189F15`→**09DFFC15**。
+- 部署：已复制新 alt 到 `mods\Wizard\WizardAlt.pck` 和 `WizardWorkspace\content\WizardAlt.pck`（md5 均 09DFFC15）；未重新测/未上传工坊（主 pck/dll 仍 `BB951BD0`/`691AC483`）。启动自检仍 52/52、日志显示已挂载替换美术包、无异常。
+- 文档：`docs/ALT_ART.md` 的“细节”已加该坑与自动清理说明。
