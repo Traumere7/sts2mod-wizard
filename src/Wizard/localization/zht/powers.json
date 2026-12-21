@@ -134,7 +134,7 @@
   "WIZARD-VARIANT_DEMISE_UNDYING_POWER.description": "只要增生層數大於 0，此敵人不會死亡，生命值最低為 1。增生歸零後，此能力失效。",
   "WIZARD-VARIANT_DEMISE_UNDYING_POWER.smartDescription": "只要增生層數大於 0，此敵人不會死亡，生命值最低為 1。增生歸零後，此能力失效。",
   "WIZARD-VARIANT_DEMISE_UNDYING_POWER.title": "不死",
-  "WIZARD-VARIANT_DEMISE_WARD_POWER.description": "當生命值降至最大生命值的 2/3 或以下時，本回合不會再受到傷害。達到閾值後進入下一階段（閾值為最大生命值的 1/3），隨後被「不死」替換。",
+  "WIZARD-VARIANT_DEMISE_WARD_POWER.description": "當生命值降至 [blue]{Amount}[/blue] 或以下時，本回合不會再受到傷害。達到閾值後進入下一階段，隨後被「不死」替換。",
   "WIZARD-VARIANT_DEMISE_WARD_POWER.smartDescription": "當生命值降至 [blue]{Amount}[/blue] 或以下時，本回合不會再受到傷害。達到閾值後進入下一階段。",
   "WIZARD-VARIANT_DEMISE_WARD_POWER.title": "堅不可摧",
   "WIZARD-VARIANT_DEMISE_X_POWER.description": "玩家每生成 1 張牌，或每施加 1 種本回合尚未施加過的弱化效果，此敵人獲得 1 層[gold]增生[/gold]；玩家每消耗 2 張牌，此敵人失去 1 層[gold]增生[/gold]。[gold]增生[/gold]最多堆疊 20 層。此敵人的部分意圖與能力取決於[gold]增生[/gold]層數。目前層數：[blue]{Value}[/blue]。",

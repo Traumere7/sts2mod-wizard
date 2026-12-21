@@ -134,7 +134,7 @@
   "WIZARD-VARIANT_DEMISE_UNDYING_POWER.description": "只要[gold]增生[/gold]层数大于[blue]0[/blue]，该敌人不会死亡，生命值最低锁定为[blue]1[/blue]。[gold]增生[/gold]归零后此能力失效。",
   "WIZARD-VARIANT_DEMISE_UNDYING_POWER.smartDescription": "只要[gold]增生[/gold]层数大于[blue]0[/blue]，该敌人不会死亡，生命值最低锁定为[blue]1[/blue]。[gold]增生[/gold]归零后此能力失效。",
   "WIZARD-VARIANT_DEMISE_UNDYING_POWER.title": "不死",
-  "WIZARD-VARIANT_DEMISE_WARD_POWER.description": "当生命值降至最大生命值的2/3或以下时，本回合不会再受到伤害。到达阈值后进入下一阶段（阈值为最大生命值的1/3），随后被「不死」替换。",
+  "WIZARD-VARIANT_DEMISE_WARD_POWER.description": "当生命值降至 [blue]{Amount}[/blue] 或以下时，本回合不会再受到伤害。到达阈值后进入下一阶段，随后被「不死」替换。",
   "WIZARD-VARIANT_DEMISE_WARD_POWER.smartDescription": "当生命值降至 [blue]{Amount}[/blue] 或以下时，本回合不会再受到伤害。到达阈值后进入下一阶段。",
   "WIZARD-VARIANT_DEMISE_WARD_POWER.title": "坚不可摧",
   "WIZARD-VARIANT_DEMISE_X_POWER.description": "玩家每生成[blue]1[/blue]张卡牌，或每给予[blue]1[/blue]次本回合内未给予过的负面效果，该敌人获得1层[gold]增生[/gold]；玩家每消耗[blue]2[/blue]张卡牌，该敌人失去1层[gold]增生[/gold]。[gold]增生[/gold]的上限为[blue]20[/blue]层。该敌人的部分意图与能力和[gold]增生[/gold]的层数相关。当前层数为[blue]{Value}[/blue]。",

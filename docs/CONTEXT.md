@@ -8455,3 +8455,13 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
   - Ward 内新增实例重载 `ThresholdForPhase(phase)` 读 `Owner.MaxHp`；`Phase` 由 `Amount == Phase1 阈值` 反推（保留读档恢复逻辑），`AfterCurrentHpChanged` / 锁血 / ModifyAmount 全用动态阈值；删掉四个旧常量和 Ascension 引用。
   - 代码注释 + `docs/design.md` 的 592/296 段描述同步改为 2/3、1/3 MaxHp；四语言 `VARIANT_DEMISE_WARD_POWER.description` 也去掉 592/606/296/303，改成最大生命值 2/3→1/3 描述（`smartDescription` 的 `{Amount}` 原本动态，未改）。
 - 自检：dotnet build 0 error；部署 pck `489AD05B` / dll `F305DDF3`；启动 52/52、无缺失/异常。未上传工坊。
+
+---
+
+## 127. 2026-12-21 Ward 描述改用 {Amount} 显示精确阈值
+
+- 用户要求不要只写“最大生命值的 2/3 / 1/3”，要引用变量给精确值。
+- 四语言 `WIZARD-VARIANT_DEMISE_WARD_POWER.description` 改为使用已有动态变量 `[blue]{Amount}[/blue]`（阶段1=2/3 MaxHp 的整数阈值；阶段2 切换后=1/3 MaxHp 阈值）；`smartDescription` 原本已用 `{Amount}`，未改。
+- 例：zhs `当生命值降至 [blue]{Amount}[/blue] 或以下时，本回合不会再受到伤害。到达阈值后进入下一阶段，随后被「不死」替换。`；en/jp/zht 同步。
+- 动态阈值逻辑仍为 §126（floor MaxHp*2/3 / MaxHp/3，Owner.MaxHp 已含多人缩放）。
+- `build.ps1 -SkipAltArt -NoCommit` 部署 pck `A2B1D4F2` / dll `C344690C`；启动 52/52、无缺失/异常。
