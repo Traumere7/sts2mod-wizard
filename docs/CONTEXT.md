@@ -8490,3 +8490,33 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 - 四语言 `WIZARD-VARIANT_DEMISE_X_POWER.description` + `smartDescription` 删掉“或给予本回合未给过的负面”触发句；`..._Y_POWER` 两段改为“每名玩家分别累积/只对该玩家结算”的中英日繁表述。
 - `docs/design.md` X/Y 两行按用户修改保留，Y 末尾改为“（每个玩家分别计数、分别结算）”。
 - `dotnet build` 0 error；部署 pck `C9505DA2` / dll `7AA5C9AC`；启动 52/52、无缺失/异常。未上传工坊。
+
+---
+
+## 129. 2026-12-22 发布 v0.7.6（第四幕部分联机异常）
+
+### 129.1 产物
+
+| 项 | 值 |
+|---|---|
+| 版本 | `src/Wizard.json` 0.7.5 → **0.7.6**；README 当前版本同步 0.7.6 |
+| `Wizard.dll` | 513,536 B，MD5 **3FD4961E** |
+| `Wizard.pck` | 298,299,620 B，MD5 **7F8336C8** |
+| `Wizard.json` | 416 B，MD5 **F979279E** |
+| `WizardAlt.pck` | 122,805,924 B，MD5 **09DFFC15**（未变；已随 build 再同步 uploader） |
+| 工坊 | 上传成功；API time_updated 1797951611（2026-12-22 23:00:11），file_size **421,619,531** = 298,299,620+122,805,924+513,536+416+35 |
+| 发布提交 | 6615dba（README/manifest/releases）；该提交后又有本 CONTEXT 提交 |
+| GitHub Release | https://github.com/Traumere7/sts2mod-wizard/releases/tag/v0.7.6 — `Wizard-v0.7.6.zip` 289,741,082 B，SHA256 `E18A91630F1985C17746F8549FA1E2DCEF209CC79DE3798AC0B05A7BB261487E`，API digest 一致，draft=false/latest |
+| 版本文案 | 新建 `docs/releases/v0.7.6.md`，中英各只写修复条：`修复了第四幕的部分联机异常问题。` / `Fixed some multiplayer issues in Act IV.` |
+
+### 129.2 简介改动
+
+- 按要求只在 `Bug fixes` / `问题修复` 列表首部各加一条（英 `Fixed some multiplayer issues in Act IV.`、中 `修复了第四幕的部分联机异常问题。`）；未逐项罗列本轮 0.7.5 后的多项修复。
+- 新简介 UTF-8 **7999 B**（<8000）；changeNote `v0.7.6 — 修复了第四幕的部分联机异常问题。 / v0.7.6 — Fixed some multiplayer issues in Act IV.`；备份 `WizardWorkspace/workshop.json.v076`。
+- 内容量数字沿用 v0.7.5（96 卡/48 能力/11 遗物/3 药水/5 特殊事件/5 特殊怪物/9 先古）。
+- 自检：完整 build（含 alt）0 error，部署 pck 7F8336C8 / dll 3FD4961E，启动 52/52、无缺失/异常。
+
+### 129.3 附件上传教训
+
+- 本次 GitHub release 资产上传极慢（约 200-400 KB/s，290MB 实际 `time=2490.67s`）。最初 `gh release create` 创建 draft 后在传附件（无进度输出）12 分钟被我误判停滞并取消，随后 `gh release upload` 与 curl 300s 也因超时各重来；**大文件上传中途看不到进度，宽限要留够（至少 1 小时），不要中途 kill**。
+- 最终用 `curl.exe --http1.1 -H "Expect:" --data-binary @build/Wizard-v0.7.6.zip https://uploads.github.com/.../assets?name=Wizard-v0.7.6.zip`（后台，max-time 3600）成功；再 `gh release edit v0.7.6 --draft=false --latest` 发布。下次可直接参照此 curl 方式，一次等完。
