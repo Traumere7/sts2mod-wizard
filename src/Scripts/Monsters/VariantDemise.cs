@@ -67,7 +67,12 @@ public class VariantDemise : CustomMonsterModel
         // 2/3 MaxHp → 阶段2；1/3 MaxHp → 阶段3（不死）。
         await MonsterActions.ApplySelf<VariantDemiseWardPower>(this, VariantDemiseWardPower.ThresholdForPhase(1, Creature.MaxHp));
         await MonsterActions.ApplySelf<VariantDemiseXPower>(this, 1m); // Amount=1 ⇒ 值 0
-        await MonsterActions.ApplySelf<VariantDemiseYPower>(this, 1m); // Amount=1 ⇒ 值 0
+        // 仇恨 Y：多人时每名玩家各一份实例（Applier=该玩家）→ 每人独立计数、只对自己的负面触发、只对自己结算伤害。
+        PlayerChoiceContext yContext = new ThrowingPlayerChoiceContext();
+        foreach (Player player in CombatState.Players)
+        {
+            await PowerCmd.Apply<VariantDemiseYPower>(yContext, Creature, 1m, player.Creature, null);
+        }
         await MonsterActions.ApplySelf<VariantDemiseMimicPower>(this, 1m);
     }
 

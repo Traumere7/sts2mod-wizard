@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -18,10 +19,11 @@ using Wizard.Scripts.Spells;
 namespace Wizard.Scripts.Powers;
 
 /// <summary>
-/// 死亡【仇恨】计数器 Y：每次玩家对死亡给予负面效果 → 抓本次层数：Y += 层数，立刻对**施加该负面的玩家**
-/// 造成一次（新的）Y 点可格挡伤害。无来源固定值：ValueProp.Move|Unpowered、dealer=null
+/// 死亡【仇恨】计数器 Y：多人时每位玩家一份 InstancedPerApplier 实例（Applier=该玩家）。
+/// 只响应 Applier 自己对这个敌人给予的负面：Y += 本次层数，然后立刻对 Applier 造成一次（新的）Y 点可格挡伤害。
+/// 无来源固定值：ValueProp.Move|Unpowered、dealer=null
 /// （可格挡；不吃力量/易伤，不触发荆棘/火焰屏障/FrostWall 的 IsPoweredAttack 反击）。
-/// 无上限；每 side turn 开始清零。重入时直接放弃（防 Y→伤害→反击→负面→Y 的递归）。
+/// 无上限；每 side turn 开始清零（与旧共享版一致）。重入时直接放弃（防 Y→伤害→反击→负面→Y 的递归）。
 /// </summary>
 public class VariantDemiseYPower : CustomPowerModel
 {
@@ -29,9 +31,15 @@ public class VariantDemiseYPower : CustomPowerModel
 
     public override PowerStackType StackType => PowerStackType.Counter;
 
+    /// <summary>多人：每个玩家独立的仇恨计数、触发与伤害结算。</summary>
+    public override PowerInstanceType InstanceType => PowerInstanceType.InstancedPerApplier;
+
     public override string? CustomPackedIconPath => "res://Wizard/images/powers/variant_demise_y_power.png";
 
     public override string? CustomBigIconPath => "res://Wizard/images/powers/variant_demise_y_power_big.png";
+
+    /// <summary>各客户端只显示自己那份仇恨计数。</summary>
+    protected override bool IsVisibleInternal => Applier == null || LocalContext.IsMe(Applier);
 
     public override int DisplayAmount => Math.Max(0, (int)Amount - 1);
 
@@ -107,7 +115,7 @@ public class VariantDemiseYPower : CustomPowerModel
         Creature? applier,
         CardModel? cardSource)
     {
-        if (ReferenceEquals(power, this) || power.Owner != Owner || applier == null || !applier.IsPlayer)
+        if (ReferenceEquals(power, this) || power.Owner != Owner || Applier == null || applier != Applier)
         {
             return;
         }
@@ -122,7 +130,7 @@ public class VariantDemiseYPower : CustomPowerModel
 
     private async Task OnBurnApplied(Creature target, Creature? applier, decimal amount, bool landed)
     {
-        if (target != Owner || !landed || applier == null || !applier.IsPlayer)
+        if (target != Owner || !landed || Applier == null || applier != Applier)
         {
             return;
         }

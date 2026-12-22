@@ -11,14 +11,12 @@ using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Rooms;
-using Wizard.Scripts.Spells;
 
 namespace Wizard.Scripts.Powers;
 
 /// <summary>
 /// 死亡【增生】计数器 X：初始 0（Amount=1 + DisplayAmount=Amount-1，Apply(0) 是 no-op）。
-/// +1：玩家每生成 1 张牌；或玩家每给予 1 种「本回合未给过」的负面效果种类（先比 Id 去重）。
+/// +1：玩家每生成 1 张牌（只由生成触发，不再由负面效果增加）。
 /// −1：玩家每消耗 2 张牌（含 Ethereal 自然消耗，含任意消耗来源）。上限 20，下限 0。
 /// </summary>
 public class VariantDemiseXPower : CustomPowerModel
@@ -53,47 +51,7 @@ public class VariantDemiseXPower : CustomPowerModel
 
     public override Task AfterApplied(Creature? applier, CardModel? cardSource)
     {
-        WizardEvents.BurnApplied -= OnBurnApplied;
-        WizardEvents.BurnApplied += OnBurnApplied;
-        _subscribed = true;
         SyncValue();
-        return Task.CompletedTask;
-    }
-
-    private readonly HashSet<ModelId> _debuffKindsThisTurn = new();
-    private int _exhaustProgress;
-    private bool _subscribed;
-
-    public override Task AfterRemoved(Creature oldOwner)
-    {
-        Unsubscribe();
-        return Task.CompletedTask;
-    }
-
-    public override Task AfterCombatEnd(CombatRoom room)
-    {
-        Unsubscribe();
-        return Task.CompletedTask;
-    }
-
-    private void Unsubscribe()
-    {
-        if (!_subscribed)
-        {
-            return;
-        }
-
-        WizardEvents.BurnApplied -= OnBurnApplied;
-        _subscribed = false;
-    }
-
-    public override Task BeforeSideTurnStart(
-        PlayerChoiceContext choiceContext,
-        CombatSide side,
-        IReadOnlyList<Creature> participants,
-        ICombatState combatState)
-    {
-        _debuffKindsThisTurn.Clear();
         return Task.CompletedTask;
     }
 
@@ -123,50 +81,7 @@ public class VariantDemiseXPower : CustomPowerModel
         }
     }
 
-    public override async Task AfterPowerAmountChanged(
-        PlayerChoiceContext choiceContext,
-        PowerModel power,
-        decimal amount,
-        Creature? applier,
-        CardModel? cardSource)
-    {
-        if (power.Owner != Owner || applier == null || !applier.IsPlayer)
-        {
-            return;
-        }
-
-        if (power.GetTypeForAmount(amount) != PowerType.Debuff)
-        {
-            return;
-        }
-
-        if (power is BurnPower)
-        {
-            return; // 燃烧走 WizardEvents.BurnApplied(landed)
-        }
-
-        if (!_debuffKindsThisTurn.Add(power.Id))
-        {
-            return; // 本回合这种负面已经给过 → X 不增加
-        }
-
-        await AddAsync(choiceContext, 1);
-    }
-
-    private async Task OnBurnApplied(Creature target, Creature? applier, decimal amount, bool landed)
-    {
-        if (target != Owner || !landed || applier == null || !applier.IsPlayer)
-        {
-            return;
-        }
-
-        if (!_debuffKindsThisTurn.Add(ModelDb.GetId<BurnPower>()))
-        {
-            return;
-        }
-
-        await AddAsync(new ThrowingPlayerChoiceContext(), 1);
-    }
+    private int _exhaustProgress;
 
     /// <summary>当前值 + delta，clamp 0..20（20 上限）；返回新值。</summary>
     public async Task<int> AddAsync(PlayerChoiceContext choiceContext, int delta)

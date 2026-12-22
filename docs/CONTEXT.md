@@ -8465,3 +8465,28 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 - 例：zhs `当生命值降至 [blue]{Amount}[/blue] 或以下时，本回合不会再受到伤害。到达阈值后进入下一阶段，随后被「不死」替换。`；en/jp/zht 同步。
 - 动态阈值逻辑仍为 §126（floor MaxHp*2/3 / MaxHp/3，Owner.MaxHp 已含多人缩放）。
 - `build.ps1 -SkipAltArt -NoCommit` 部署 pck `A2B1D4F2` / dll `C344690C`；启动 52/52、无缺失/异常。
+
+---
+
+## 128. 2026-12-22 Demise：X 只看生成，Y 多人每人独立计数/结算
+
+用户先改了 `docs/design.md`（当时未提交）：X 删掉“本回合未给予过的负面效果”增加；Y 加“每个玩家分别计数”。已按此实现，并在设计行补了“分别结算”。
+
+### 128.1 增生 X（`VariantDemiseXPower`）
+
+- 只由「玩家生成卡牌」+1（`AfterCardGeneratedForCombat` creator != null，原逻辑保留）；每消耗 2 张牌 -1（含 Ethereal），上限 20，下限 0，均不变。
+- 删除整套给予负面效果计数：`_debuffKindsThisTurn`、`AfterPowerAmountChanged`、`OnBurnApplied`、`BeforeSideTurnStart`、`AfterApplied` 里的 WizardEvents 订阅、`AfterRemoved`/`AfterCombatEnd`/`Unsubscribe`、`_subscribed`。X 不再订阅 BurnApplied；`AfterApplied` 只保留 `SyncValue()`。
+- 注意：全知形态/恶名圣物还在用“本回合新种类负面”的独立逻辑，未动。
+
+### 128.2 仇恨 Y（`VariantDemiseYPower`）
+
+- 原单实例共享计数 → `InstanceType => PowerInstanceType.InstancedPerApplier`；`VariantDemise.AfterAddedToRoom` 对 `CombatState.Players` 每名玩家 `PowerCmd.Apply<VariantDemiseYPower>(..., 1m, player.Creature, null)` 各挂一份（Applier=该玩家）。
+- `AfterPowerAmountChanged` 和 `OnBurnApplied` 的 player 过滤改成 `applier == Applier` → 只响应自己给的负面；`TriggerAsync` 仍给同一个 applier 造成新 Y 值的可格挡伤害 → 每人独立计数、独立结算，不再互加/互打。
+- `IsVisibleInternal => Applier == null || LocalContext.IsMe(Applier)`：各客户端只看到自己的仇恨图标/当前 Value；每实例 `_resolving` 独立。
+- `BeforeSideTurnStart` 维持旧行为（每个 side turn 开始每实例清零自己的 Y）；数值/无来源伤害公式/上限不限均未改。
+
+### 128.3 文案/文档/自检
+
+- 四语言 `WIZARD-VARIANT_DEMISE_X_POWER.description` + `smartDescription` 删掉“或给予本回合未给过的负面”触发句；`..._Y_POWER` 两段改为“每名玩家分别累积/只对该玩家结算”的中英日繁表述。
+- `docs/design.md` X/Y 两行按用户修改保留，Y 末尾改为“（每个玩家分别计数、分别结算）”。
+- `dotnet build` 0 error；部署 pck `C9505DA2` / dll `7AA5C9AC`；启动 52/52、无缺失/异常。未上传工坊。
