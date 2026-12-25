@@ -15,7 +15,7 @@ namespace Wizard.Scripts.Powers;
 /// <summary>
 /// 电流外溢：附着在**敌人**身上。
 /// 该敌人每次受到**雷电伤害**时，随机另一名敌人受到**该次伤害最终结算值** 50% 的伤害。
-/// 每层基础结算 1 次；若雷电伤害的 dealer 有 n 层【交流电】，则每层再额外结算 n 次
+/// 每层基础结算 1 次；所有存活玩家的【交流电】层数合计为 n 时，每层再额外结算 n 次
 /// （总结算次数 = 电流外溢层数 × (1+n)，每次独立随机选目标）。
 ///
 /// <para>
@@ -111,8 +111,11 @@ public class CurrentOverflowPower : CustomPowerModel
         }
 
         // 交流电：n 层 → 每层电流外溢基础 1 次之外，再额外结算 n 次。
-        // 按施加本次雷电伤害的玩家（dealer）读取交流电层数；没有交流电则保持原先每层 1 次。
-        int alternatingCurrent = dealer?.GetPower<AlternatingCurrentPower>()?.Amount ?? 0;
+        // 同原版 Accelerant：交流电挂在每个玩家身上，敌方 Poison/CurrentOverflow 结算时
+        // 读取所有存活对手（玩家）的层数总和，不是只看造成本次伤害的 dealer。
+        int alternatingCurrent = combatState.GetOpponentsOf(Owner)
+            .Where(c => c.IsAlive)
+            .Sum(c => c.GetPowerAmount<AlternatingCurrentPower>());
         int totalResolutions = Amount * (1 + Math.Max(0, alternatingCurrent));
 
         _resolving = true;

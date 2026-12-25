@@ -8543,3 +8543,15 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 ### 130.3 自检
 
 - `dotnet build` 0 error；`build.ps1 -SkipAltArt -NoCommit` 部署 pck `00B0A73B` / dll `84232194`；启动自检 52/52、无异常/缺失。未改版本号、未上传工坊。
+
+---
+
+## 131. 2026-12-26 交流电多人口径修正：所有存活玩家层数相加（Accelerant 同款）
+
+- 用户确认期望：一名玩家有交流电 → 全队所有人触发的电流外溢都额外结算；不同玩家分别持有 → 额外次数取所有玩家交流电层数之和，不只 dealer 自己。
+- 原版参照：`PoisonPower.TriggerCount` 用 `Owner.CombatState.GetOpponentsOf(Owner).Where(c => c.IsAlive).Sum(a => a.GetPowerAmount<AccelerantPower>())`，不是看 poison 来源；Accelerant 本身只是挂在玩家身上的纯计数 Power。
+- 修 `CurrentOverflowPower.AfterDamageReceived`：原来 `dealer?.GetPower<AlternatingCurrentPower>()?.Amount` → 改为
+  `combatState.GetOpponentsOf(Owner).Where(c => c.IsAlive).Sum(c => c.GetPowerAmount<AlternatingCurrentPower>())`；
+  `totalResolutions = Amount * (1 + Math.Max(0, alternatingCurrent))` 不变（所有层数合计 n 后每层额外 n 次；没照抄 Poison 的 `Min(Amount, ...)` 上限）。
+- design.md 的口径注记补上“多人时 n 为所有存活玩家持有的交流电层数之和”。
+- 自检：build 0 error；部署 pck `74AB7780` / dll `23D4FDD4`；启动 52/52、无异常/缺失。未改版本号/未上传工坊。
