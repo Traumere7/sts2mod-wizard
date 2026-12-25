@@ -8569,7 +8569,7 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 | `Wizard.pck` | 298,293,764 B，MD5 **1F86E388** |
 | `Wizard.json` | 416 B，MD5 **07DF879A** |
 | `WizardAlt.pck` | 122,805,924 B，MD5 **09DFFC15**（未变；build 仍重出并同步 uploader） |
-| 工坊 | 上传成功；API time_updated 1798216605（2026-12-26 00:36:45? 见本地换算），file_size **421,613,163** |
+| 工坊 | 上传成功；API time_updated 1798216605（2026-12-26 00:36:45），file_size **421,613,163** |
 | 发布提交 | 974e3fc（README/manifest/releases）；CONTEXT 另提交 |
 | GitHub Release | https://github.com/Traumere7/sts2mod-wizard/releases/tag/v0.7.7 — `Wizard-v0.7.7.zip` 289,739,554 B，SHA256 `44A538BDEA784FC07C088ED26DF8055403FD246A29F849D9578C50359FFB92E1`，API digest 一致，draft=false/latest |
 | 版本文案 | 新建 `docs/releases/v0.7.7.md`：本版“平衡性调整”/Balance，写 `重做「交流电」：电流外溢会额外结算1（2）次。` / `Reworked Alternating Current: Current Overflow resolves 1 (2) additional time(s).` |
