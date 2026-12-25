@@ -8555,3 +8555,30 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
   `totalResolutions = Amount * (1 + Math.Max(0, alternatingCurrent))` 不变（所有层数合计 n 后每层额外 n 次；没照抄 Poison 的 `Min(Amount, ...)` 上限）。
 - design.md 的口径注记补上“多人时 n 为所有存活玩家持有的交流电层数之和”。
 - 自检：build 0 error；部署 pck `74AB7780` / dll `23D4FDD4`；启动 52/52、无异常/缺失。未改版本号/未上传工坊。
+
+---
+
+## 132. 2026-12-26 发布 v0.7.7（重做交流电）
+
+### 132.1 产物
+
+| 项 | 值 |
+|---|---|
+| 版本 | `src/Wizard.json` 0.7.6 → **0.7.7**；README 当前版本同步 0.7.7 |
+| `Wizard.dll` | 513,024 B，MD5 **607A224F** |
+| `Wizard.pck` | 298,293,764 B，MD5 **1F86E388** |
+| `Wizard.json` | 416 B，MD5 **07DF879A** |
+| `WizardAlt.pck` | 122,805,924 B，MD5 **09DFFC15**（未变；build 仍重出并同步 uploader） |
+| 工坊 | 上传成功；API time_updated 1798216605（2026-12-26 00:36:45? 见本地换算），file_size **421,613,163** |
+| 发布提交 | 974e3fc（README/manifest/releases）；CONTEXT 另提交 |
+| GitHub Release | https://github.com/Traumere7/sts2mod-wizard/releases/tag/v0.7.7 — `Wizard-v0.7.7.zip` 289,739,554 B，SHA256 `44A538BDEA784FC07C088ED26DF8055403FD246A29F849D9578C50359FFB92E1`，API digest 一致，draft=false/latest |
+| 版本文案 | 新建 `docs/releases/v0.7.7.md`：本版“平衡性调整”/Balance，写 `重做「交流电」：电流外溢会额外结算1（2）次。` / `Reworked Alternating Current: Current Overflow resolves 1 (2) additional time(s).` |
+
+### 132.2 简介改动
+
+- 英文 `Balance`、中文 `平衡性调整` 列表首部各加 AC 重做一条（即上句）。
+- 从英中两个列表各删掉旧的 `Displacement` / `置换` 条（腾出字节）；新简介 UTF-8 **7883 B**（<8000）。
+- changeNote: `v0.7.7 — 重做「交流电」：电流外溢会额外结算1（2）次。 / v0.7.7 — Reworked Alternating Current: Current Overflow resolves 1 (2) additional time(s).`
+- 备份：`WizardWorkspace/workshop.json.v077`；内容量数字保持不变。
+- 自检：完整 build 0 error，pck 1F86E388 / dll 607A224F，启动 52/52 无缺失/异常。
+- 本次 GH 附件上传用 curl 后台一次成功：`HTTP 201 size_upload=289739554 time=69.88s`；随后 `gh release edit --draft=false --latest`。
