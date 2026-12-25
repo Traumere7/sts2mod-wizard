@@ -3,7 +3,7 @@
   "WIZARD-AETHER.title": "以太",
   "WIZARD-AETHER_ARROW.description": "造成{Damage:diff()}点[gold]以太伤害[/gold]。",
   "WIZARD-AETHER_ARROW.title": "以太箭",
-  "WIZARD-ALTERNATING_CURRENT.description": "你的每次[aqua]雷电伤害[/aqua]额外给予1层[gold]电流外溢[/gold]。",
+  "WIZARD-ALTERNATING_CURRENT.description": "[gold]电流外溢[/gold]会额外结算{AlternatingCurrentPower:diff()}次。",
   "WIZARD-ALTERNATING_CURRENT.title": "交流电",
   "WIZARD-AMNESIA.description": "在你的下个回合开始时，少抽1张牌。",
   "WIZARD-AMNESIA.title": "失忆",

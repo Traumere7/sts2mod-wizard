@@ -3,7 +3,7 @@
   "WIZARD-AETHER.title": "エーテル",
   "WIZARD-AETHER_ARROW.description": "[gold]エーテル[/gold]属性の{Damage:diff()}ダメージを与える。",
   "WIZARD-AETHER_ARROW.title": "エーテルアロー",
-  "WIZARD-ALTERNATING_CURRENT.description": "あなたが[aqua]雷[/aqua]属性ダメージを与えるたび、追加で[gold]電流溢れ[/gold]1を付与する。",
+  "WIZARD-ALTERNATING_CURRENT.description": "[gold]電流溢れ[/gold]は追加で{AlternatingCurrentPower:diff()}回発動する。",
   "WIZARD-ALTERNATING_CURRENT.title": "交流電流",
   "WIZARD-AMNESIA.description": "次の{AmnesiaPower:diff()}ターンの開始時、カードを1枚少なく引く。",
   "WIZARD-AMNESIA.title": "記憶喪失",

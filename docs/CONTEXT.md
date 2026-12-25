@@ -8520,3 +8520,26 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 
 - 本次 GitHub release 资产上传极慢（约 200-400 KB/s，290MB 实际 `time=2490.67s`）。最初 `gh release create` 创建 draft 后在传附件（无进度输出）12 分钟被我误判停滞并取消，随后 `gh release upload` 与 curl 300s 也因超时各重来；**大文件上传中途看不到进度，宽限要留够（至少 1 小时），不要中途 kill**。
 - 最终用 `curl.exe --http1.1 -H "Expect:" --data-binary @build/Wizard-v0.7.6.zip https://uploads.github.com/.../assets?name=Wizard-v0.7.6.zip`（后台，max-time 3600）成功；再 `gh release edit v0.7.6 --draft=false --latest` 发布。下次可直接参照此 curl 方式，一次等完。
+
+---
+
+## 130. 2026-12-26 交流电重做：层数直接相加，电流外溢按层额外结算
+
+### 130.1 设计口径（design.md 已由用户改）
+
+- 交流电：1 费 · 罕见 · 能力；**电流外溢会额外结算 1（2）次**（未升级打出 +1，升级后打出 +2；层数直接相加）。
+- 口径：`AlternatingCurrentPower.Amount = n`；每层电流外溢原本结算 1 次之外，**额外结算 n 次** → 总次数 = `CurrentOverflow.Amount × (1 + n)`。
+  （用户描述中“3 层外溢 + 2 层交流电 → 3×2=6”按“额外次数”理解；原始每层 1 次仍照旧，总 9 次。）
+- design.md 交流电条目下已补“交流电口径”注记。
+
+### 130.2 代码
+
+- `AlternatingCurrentPower`：重写为纯计数器（Buff / Counter，Amount=n），删除旧的 `AfterDamageGiven`（不再每次雷电伤害额外施加外溢）、`_resolving`、`ExtraHoverTips` 保留外溢悬停。无专属 hook，层数由引擎 `PowerCmd.Apply` 相加。
+- `AlternatingCurrent`：`CanonicalVars` 增加 `PowerVar<AlternatingCurrentPower>(1m)`；`OnPlay` 用 `DynamicVars[nameof(AlternatingCurrentPower)].BaseValue` 施加；`OnUpgrade` 调 `UpgradeValueBy(1m)`（升级后 n=2）；**删掉旧的「升级获得固有」**（新设计 text 无此条）。
+- `CurrentOverflowPower.AfterDamageReceived`：取 `dealer?.GetPower<AlternatingCurrentPower>()?.Amount ?? 0`，`totalResolutions = Amount * (1 + Math.Max(0, alternatingCurrent))`，按总次数逐个独立随机目标（每层基础 1 + 额外 n 次）；溅射仍沿用原 Unpowered / dealer null / 不加学派的防递归路径。
+- 首次误把 `1（2）` 直接写进本地化卡面 → 用户指出；已改回标准动态变量：四语言 `WIZARD-ALTERNATING_CURRENT.description` 用 `{AlternatingCurrentPower:diff()}`（`PowerVar` + `UpgradeValueBy`），未升级显示 1 / 升级显示 2，不再出现括号字面量。
+- 四语言 `ALTERNATING_CURRENT_POWER.description` / `smartDescription` 新文案：`[gold]电流外溢[/gold]会额外结算[blue]{Amount}[/blue]次。`；en/jp/zht 同步。
+
+### 130.3 自检
+
+- `dotnet build` 0 error；`build.ps1 -SkipAltArt -NoCommit` 部署 pck `00B0A73B` / dll `84232194`；启动自检 52/52、无异常/缺失。未改版本号、未上传工坊。

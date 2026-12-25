@@ -1,6 +1,6 @@
 {
-  "WIZARD-ALTERNATING_CURRENT_POWER.description": "每當你造成[aqua]雷電傷害[/aqua]時，額外施加若干層[gold]電流外溢[/gold]。",
-  "WIZARD-ALTERNATING_CURRENT_POWER.smartDescription": "每當你造成[aqua]雷電傷害[/aqua]時，額外施加 [blue]{Amount}[/blue] 層[gold]電流外溢[/gold]。",
+  "WIZARD-ALTERNATING_CURRENT_POWER.description": "[gold]電流外溢[/gold]會額外結算 [blue]{Amount}[/blue] 次。",
+  "WIZARD-ALTERNATING_CURRENT_POWER.smartDescription": "[gold]電流外溢[/gold]會額外結算 [blue]{Amount}[/blue] 次。",
   "WIZARD-ALTERNATING_CURRENT_POWER.title": "交流電",
   "WIZARD-AMNESIA_POWER.description": "在接下來 [blue]1[/blue] 個回合開始時，少抽 [blue]1[/blue] 張牌。",
   "WIZARD-AMNESIA_POWER.smartDescription": "在接下來 [blue]{Amount}[/blue] 個回合開始時，少抽 [blue]1[/blue] 張牌。",

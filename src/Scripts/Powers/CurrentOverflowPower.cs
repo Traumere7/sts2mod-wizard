@@ -15,7 +15,8 @@ namespace Wizard.Scripts.Powers;
 /// <summary>
 /// 电流外溢：附着在**敌人**身上。
 /// 该敌人每次受到**雷电伤害**时，随机另一名敌人受到**该次伤害最终结算值** 50% 的伤害。
-/// 每层独立结算一次（各自随机选目标）。
+/// 每层基础结算 1 次；若雷电伤害的 dealer 有 n 层【交流电】，则每层再额外结算 n 次
+/// （总结算次数 = 电流外溢层数 × (1+n)，每次独立随机选目标）。
 ///
 /// <para>
 /// <b>候选池（永远只含敌人，绝不含玩家侧）</b>：
@@ -109,6 +110,11 @@ public class CurrentOverflowPower : CustomPowerModel
             return;
         }
 
+        // 交流电：n 层 → 每层电流外溢基础 1 次之外，再额外结算 n 次。
+        // 按施加本次雷电伤害的玩家（dealer）读取交流电层数；没有交流电则保持原先每层 1 次。
+        int alternatingCurrent = dealer?.GetPower<AlternatingCurrentPower>()?.Amount ?? 0;
+        int totalResolutions = Amount * (1 + Math.Max(0, alternatingCurrent));
+
         _resolving = true;
         try
         {
@@ -124,8 +130,9 @@ public class CurrentOverflowPower : CustomPowerModel
             bool circulation = combatState.PlayerCreatures
                 .Any(c => c.HasPower<CirculationPower>());
 
-            // 每层独立结算一次：各自随机选一名"溅射目标"。
-            for (int i = 0; i < Amount; i++)
+            // 每层基础 1 次；若 dealer 有 n 层交流电，每层再额外结算 n 次
+            // （总次数 = Amount × (1+n)）；每一次都独立随机选一名"溅射目标"。
+            for (int i = 0; i < totalResolutions; i++)
             {
                 // ⚠️⚠️ **候选池永远只含敌人，绝不包含玩家侧。**
                 //

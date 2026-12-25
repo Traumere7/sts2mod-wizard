@@ -1,6 +1,6 @@
 {
-  "WIZARD-ALTERNATING_CURRENT_POWER.description": "你的每次[aqua]雷电伤害[/aqua]额外给予若干层[gold]电流外溢[/gold]。",
-  "WIZARD-ALTERNATING_CURRENT_POWER.smartDescription": "你的每次[aqua]雷电伤害[/aqua]额外给予[blue]{Amount}[/blue]层[gold]电流外溢[/gold]。",
+  "WIZARD-ALTERNATING_CURRENT_POWER.description": "[gold]电流外溢[/gold]会额外结算[blue]{Amount}[/blue]次。",
+  "WIZARD-ALTERNATING_CURRENT_POWER.smartDescription": "[gold]电流外溢[/gold]会额外结算[blue]{Amount}[/blue]次。",
   "WIZARD-ALTERNATING_CURRENT_POWER.title": "交流电",
   "WIZARD-AMNESIA_POWER.description": "在你的下个回合开始时，少抽1张牌。",
   "WIZARD-AMNESIA_POWER.smartDescription": "在你的下[blue]{Amount}[/blue]个回合开始时，少抽1张牌。",

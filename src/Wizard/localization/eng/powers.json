@@ -1,6 +1,6 @@
 {
-  "WIZARD-ALTERNATING_CURRENT_POWER.description": "Whenever you deal [aqua]Lightning damage[/aqua], also apply some [gold]Current Overflow[/gold].",
-  "WIZARD-ALTERNATING_CURRENT_POWER.smartDescription": "Whenever you deal [aqua]Lightning damage[/aqua], also apply [blue]{Amount}[/blue] [gold]Current Overflow[/gold].",
+  "WIZARD-ALTERNATING_CURRENT_POWER.description": "[gold]Current Overflow[/gold] resolves [blue]{Amount}[/blue] additional time(s).",
+  "WIZARD-ALTERNATING_CURRENT_POWER.smartDescription": "[gold]Current Overflow[/gold] resolves [blue]{Amount}[/blue] additional time(s).",
   "WIZARD-ALTERNATING_CURRENT_POWER.title": "Alternating Current",
   "WIZARD-AMNESIA_POWER.description": "At the start of your next [blue]1[/blue] turn, draw [blue]1[/blue] fewer card.",
   "WIZARD-AMNESIA_POWER.smartDescription": "At the start of your next [blue]{Amount}[/blue] {Amount:plural:turn|turns}, draw [blue]1[/blue] fewer card.",

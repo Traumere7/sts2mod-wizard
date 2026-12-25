@@ -3,7 +3,7 @@
   "WIZARD-AETHER.title": "Aether",
   "WIZARD-AETHER_ARROW.description": "Deal {Damage:diff()} [gold]Aether damage[/gold].",
   "WIZARD-AETHER_ARROW.title": "Aether Arrow",
-  "WIZARD-ALTERNATING_CURRENT.description": "Whenever you deal [aqua]Lightning damage[/aqua], also apply 1 [gold]Current Overflow[/gold].",
+  "WIZARD-ALTERNATING_CURRENT.description": "[gold]Current Overflow[/gold] resolves {AlternatingCurrentPower:diff()} additional time(s).",
   "WIZARD-ALTERNATING_CURRENT.title": "Alternating Current",
   "WIZARD-AMNESIA.description": "At the start of your next {AmnesiaPower:diff()} {AmnesiaPower:plural:turn|turns}, draw 1 fewer card.",
   "WIZARD-AMNESIA.title": "Amnesia",
