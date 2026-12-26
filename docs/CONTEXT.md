@@ -8605,7 +8605,7 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 | `Wizard.pck` | 298,293,764 B，MD5 **8699109A** |
 | `Wizard.json` | 416 B，MD5 **5549716B** |
 | `WizardAlt.pck` | 122,805,924 B，MD5 **09DFFC15**（build 重出并同步 uploader） |
-| 工坊 | 上传成功；API time_updated 1798305186（2026-12-26 23:53:06），file_size **421,613,163** |
+| 工坊 | 上传成功；API time_updated 1798305186（2026-12-27 01:13:06），file_size **421,613,163** |
 | 发布提交 | e2489f8（README/manifest/releases） |
 | GitHub Release | https://github.com/Traumere7/sts2mod-wizard/releases/tag/v0.7.8 — `Wizard-v0.7.8.zip` 289,739,627 B，SHA256 `92DEF6BB1269F40E892A3C58B6661F51335F2751B1B091F1614E84E28BF90417`（API digest 一致），draft=false/latest |
 | 版本文案 | 新建 `docs/releases/v0.7.8.md`；中英摘要均为“文本修复与平衡性微调。”的简短版 |
