@@ -16,7 +16,7 @@ namespace Wizard.Scripts.Cards;
 
 /// <summary>
 /// 点灯 / LightTheLamp - 1 费 - 普通 - 技能
-/// 获得 6(8) 点格挡。将一张手牌变化为「火花」。
+/// 获得 6(9) 点格挡。将一张手牌变化为「火花」。
 ///
 /// <para>
 /// ══════════════════════════════════════════════════════════════════
@@ -104,9 +104,9 @@ public class LightTheLamp : WizardCardModel
             Owner.RunState.Rng.CombatCardSelection);
     }
 
-    /// <summary>升级：格挡 6 → 8。</summary>
+    /// <summary>升级：格挡 6 → 9。</summary>
     protected override void OnUpgrade()
     {
-        DynamicVars.Block.UpgradeValueBy(2m);
+        DynamicVars.Block.UpgradeValueBy(3m);
     }
 }

@@ -8582,3 +8582,12 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 - 备份：`WizardWorkspace/workshop.json.v077`；内容量数字保持不变。
 - 自检：完整 build 0 error，pck 1F86E388 / dll 607A224F，启动 52/52 无缺失/异常。
 - 本次 GH 附件上传用 curl 后台一次成功：`HTTP 201 size_upload=289739554 time=69.88s`；随后 `gh release edit --draft=false --latest`。
+
+---
+
+## 133. 2026-12-27 小平衡：雷光电流外溢 1→2、点灯升级格挡 8→9
+
+- design.md 已先改：`雷光 … 给予2层电流外溢`；`点灯 … 获得6（9）点格挡`。
+- `LightningBolt.cs`：`new PowerVar<CurrentOverflowPower>(1m)` → `2m`；麻痹升级仍 1→2，电流外溢无升级变化；悬停/卡面变量自动变 2（四语言无需改字）。
+- `LightTheLamp.cs`：`BlockVar(6m)` 不变；`OnUpgrade` 的 `DynamicVars.Block.UpgradeValueBy(2m)` → `3m`（6→9）；相关注释同步。卡面 `{Block:diff()}` 自动显示。
+- 自检：dotnet build 0 error；`build.ps1 -SkipAltArt -NoCommit` 部署 pck `FE29AD18` / dll `E580B8E3`；启动 52/52。未改版本号、未上传工坊。
