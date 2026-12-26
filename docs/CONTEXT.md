@@ -8591,3 +8591,29 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 - `LightningBolt.cs`：`new PowerVar<CurrentOverflowPower>(1m)` → `2m`；麻痹升级仍 1→2，电流外溢无升级变化；悬停/卡面变量自动变 2（四语言无需改字）。
 - `LightTheLamp.cs`：`BlockVar(6m)` 不变；`OnUpgrade` 的 `DynamicVars.Block.UpgradeValueBy(2m)` → `3m`（6→9）；相关注释同步。卡面 `{Block:diff()}` 自动显示。
 - 自检：dotnet build 0 error；`build.ps1 -SkipAltArt -NoCommit` 部署 pck `FE29AD18` / dll `E580B8E3`；启动 52/52。未改版本号、未上传工坊。
+
+---
+
+## 134. 2026-12-27 发布 v0.7.8（文本修复与平衡性微调）
+
+### 134.1 产物
+
+| 项 | 值 |
+|---|---|
+| 版本 | `src/Wizard.json` 0.7.7 → **0.7.8**；README 当前版本同步 |
+| `Wizard.dll` | 513,024 B，MD5 **0499FE07** |
+| `Wizard.pck` | 298,293,764 B，MD5 **8699109A** |
+| `Wizard.json` | 416 B，MD5 **5549716B** |
+| `WizardAlt.pck` | 122,805,924 B，MD5 **09DFFC15**（build 重出并同步 uploader） |
+| 工坊 | 上传成功；API time_updated 1798305186（2026-12-26 23:53:06），file_size **421,613,163** |
+| 发布提交 | e2489f8（README/manifest/releases） |
+| GitHub Release | https://github.com/Traumere7/sts2mod-wizard/releases/tag/v0.7.8 — `Wizard-v0.7.8.zip` 289,739,627 B，SHA256 `92DEF6BB1269F40E892A3C58B6661F51335F2751B1B091F1614E84E28BF90417`（API digest 一致），draft=false/latest |
+| 版本文案 | 新建 `docs/releases/v0.7.8.md`；中英摘要均为“文本修复与平衡性微调。”的简短版 |
+
+### 134.2 简介/简讯
+
+- 用户要求 **不改简介**：description 仍 7883 B，SHA256 `a27897f4…` 与 v0.7.7 完全一致；未增删简介条目。
+- 只改 `changeNote` → **`文本修复与平衡性微调。`**（精确原文，无英文/版本前缀）。
+- 备份：`WizardWorkspace/workshop.json.v078`；内容量数字不变。
+- 自检：full build 0 error，部署 pck 8699109A / dll 0499FE07 / json 5549716B；启动 52/52。
+- GitHub 小插曲：`gh release create --draft` 后立刻按 tag 查 draft id 返回空，第一次 curl 拼出空 id URL 只得到 301（没传成）；随后 `gh release edit --draft=false` 发布，再用 `releases/tags/v0.7.8` 取 id `498659336` 上传成功（HTTP 201, 67.94s），digest 验证通过。当前 release 已公开且带附件。下次建 draft 后等一会或直接用发布后的 tags API。
