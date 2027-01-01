@@ -204,6 +204,6 @@
   "WIZARD-WHITE_NIGHT.title": "White Night",
   "WIZARD-WILDFIRE.description": "Deal {Damage:diff()} [orange]Fire damage[/orange] to ALL enemies 3 times.\nWhenever you [gold]Exhaust[/gold] a card, reduce this card's cost by 1 {energyPrefix:energyIcons(1)} until played.",
   "WIZARD-WILDFIRE.title": "Wildfire",
-  "WIZARD-RUBEDO.description": "Exhaust all cards in your [gold]Hand[/gold] that were added to this combat.\nFor each card Exhausted, deal {Damage:diff()} [gold]Aether damage[/gold] to a random enemy.",
+  "WIZARD-RUBEDO.description": "[gold]Exhaust[/gold] all cards in your [gold]Hand[/gold] that were added to this combat.\nFor each card [gold]Exhausted[gold], deal {Damage:diff()} [gold]Aether damage[/gold] to a random enemy.",
   "WIZARD-RUBEDO.title": "Rubedo"
 }

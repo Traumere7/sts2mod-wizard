@@ -204,6 +204,6 @@
   "WIZARD-WHITE_NIGHT.title": "白夜",
   "WIZARD-WILDFIRE.description": "对所有敌人造成{Damage:diff()}点[orange]火焰伤害[/orange]3次。\n每当你[gold]消耗[/gold]1张牌时，此牌的耗能在下次打出前减少1{energyPrefix:energyIcons(1)}。",
   "WIZARD-WILDFIRE.title": "流火",
-  "WIZARD-RUBEDO.description": "消耗你的手牌中所有临时加入战斗的牌。\n每消耗1张牌，就对随机敌人造成{Damage:diff()}点[gold]以太伤害[/gold]。",
+  "WIZARD-RUBEDO.description": "[gold]消耗[/gold]你的[gold]手牌[/gold]中所有临时加入战斗的牌。\n每[gold]消耗[/gold]1张牌，就对随机敌人造成{Damage:diff()}点[gold]以太伤害[/gold]。",
   "WIZARD-RUBEDO.title": "红化"
 }
