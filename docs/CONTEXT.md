@@ -8667,7 +8667,7 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 | `Wizard.pck` | 300,039,364 B，MD5 **DCF747B3** |
 | `Wizard.json` | 416 B，MD5 **3F1BCE4A** |
 | `WizardAlt.pck` | 122,805,924 B，MD5 **09DFFC15**（build 重出并同步 uploader） |
-| 工坊 | 上传成功；API time_updated 1798822442（2027-01-02 01:34:02），file_size **423,361,323** |
+| 工坊 | 上传成功；API time_updated 1798822442（2027-01-02 00:54:02），file_size **423,361,323** |
 | 发布提交 | 72134a3（README/manifest/releases）；CONTEXT 另提交 |
 | GitHub Release | https://github.com/Traumere7/sts2mod-wizard/releases/tag/v0.8.0 — `Wizard-v0.8.0.zip` 291,474,616 B，SHA256 `4019FF8486C2D27CCFA3AC34B2B72C8B980B3E413B89A2A5AF90B5C438132519`（API digest 一致），draft=false/latest |
 | 版本文案 | 新建 `docs/releases/v0.8.0.md`：新卡“红化” + 平衡“「巨焱拳」现在在多人游戏中会计数所有玩家给予的燃烧层数。”；内容量 97 / 90→91 抽池 |
