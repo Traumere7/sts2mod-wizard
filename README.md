@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **创意工坊** | [巫师 / Wizard（id 3807136195）](https://steamcommunity.com/sharedfiles/filedetails/?id=3807136195) |
-| **当前版本** | `0.7.8` |
+| **当前版本** | `0.8.0` |
 | **游戏版本** | 0.113.1（`min_game_version` 0.107.1） |
 | **依赖** | BaseLib **≥ 3.4.8** |
 | **语言** | 简体中文 / English |
@@ -18,7 +18,7 @@
 
 | 项 | 数量 |
 |---|---|
-| 卡牌 | **96** 张（含初始「打击」「防御」、衍生牌与状态牌） |
+| 卡牌 | **97** 张（含初始「打击」「防御」、衍生牌与状态牌） |
 | 能力 | **48** 个 |
 | 遗物 | **11** 个 |
 | 药水 | 3 瓶 |
@@ -108,7 +108,7 @@ Slay the Spire 2\mods\Wizard\
     ├── icon.svg
     ├── Scripts/              C# 源码
     │   ├── Entry.cs          mod 入口（[ModInitializer]）
-    │   ├── Cards/            96 张卡牌
+    │   ├── Cards/            97 张卡牌
     │   ├── Powers/           48 个能力
     │   ├── Relics/ Potions/ 遗物与药水
     │   ├── Events/           事件
