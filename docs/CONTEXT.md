@@ -8653,3 +8653,32 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 - 结算：先快照目标，`foreach await CardCmd.Exhaust` **全部消耗完**并统计 `result.success` 张数（不穿插伤害）；之后仅当 ex>0 且还有存活敌人，才 `DamageCmd.Attack(Damage).WithValueProp(Move|Aether).WithHitCount(ex).FromCard(this, cardPlay).TargetingRandomOpponents(combatState).Execute(choiceContext)`（同原版 FlakCannon：引擎每段独立随机选存活敌人，允许重复）。因此 `exhausted 张 → ex 次随机以太伤害`，不会烧一张打一下。
 - 本地化：zhs 按 design 原文（首句 + `\n` + 第二句，`{Damage:diff()}` 驱动升级值，`[gold]以太伤害[/gold]`），eng 同步；只加 `WIZARD-RUBEDO.title/.description` 至 zhs/eng（未动 jpn/zht）。悬停：`WizardTips.Aether` + `HoverTipFactory.FromKeyword(CardKeyword.Exhaust)`。
 - 自检：dotnet build 0 error；部署 pck `CAB3ED16` / dll `43C62177`；启动自检 52/52、无缺失/异常（当前 zhs 环境下无 Missing localization）。未改版本号、未上传工坊。
+
+---
+
+## 137. 2027-01-02 发布 v0.8.0（新卡红化 + 巨焱拳多人平衡）
+
+### 137.1 产物
+
+| 项 | 值 |
+|---|---|
+| 版本 | `src/Wizard.json` 0.7.8 → **0.8.0**；README 当前版本同步，卡牌数 **96→97**（卡池 90→91） |
+| `Wizard.dll` | 515,584 B，MD5 **F630E1F0** |
+| `Wizard.pck` | 300,039,364 B，MD5 **DCF747B3** |
+| `Wizard.json` | 416 B，MD5 **3F1BCE4A** |
+| `WizardAlt.pck` | 122,805,924 B，MD5 **09DFFC15**（build 重出并同步 uploader） |
+| 工坊 | 上传成功；API time_updated 1798822442（2027-01-02 01:34:02），file_size **423,361,323** |
+| 发布提交 | 72134a3（README/manifest/releases）；CONTEXT 另提交 |
+| GitHub Release | https://github.com/Traumere7/sts2mod-wizard/releases/tag/v0.8.0 — `Wizard-v0.8.0.zip` 291,474,616 B，SHA256 `4019FF8486C2D27CCFA3AC34B2B72C8B980B3E413B89A2A5AF90B5C438132519`（API digest 一致），draft=false/latest |
+| 版本文案 | 新建 `docs/releases/v0.8.0.md`：新卡“红化” + 平衡“「巨焱拳」现在在多人游戏中会计数所有玩家给予的燃烧层数。”；内容量 97 / 90→91 抽池 |
+
+### 137.2 简介改动
+
+- 内容量 90→**91 cards / 91 张卡牌**；README 96→97。
+- `New cards` / `新增卡牌` 首部加红化/Rubedo 条（zhs 采用 design 原文，英文：Rubedo 2 Rare Attack …）。
+- `Balance` / `平衡性调整` 首部加 `Blazing Punch now counts the Burn applied by all players in multiplayer.` / 用户指定原文 `「巨焱拳」现在在多人游戏中会计数所有玩家给予的燃烧层数。`
+- 为控到 8000 B 内，从 `New cards` / `新增卡牌` 两个列表删掉最旧的 3 对条目（Imprison / Apathy / Maelstrom 及中译禁锢 / 无动于衷 / 狂澜）；新简介 UTF-8 **7660 B**。
+- changeNote（bilingual）: `v0.8.0 — 新增卡牌「红化」；「巨焱拳」多人燃烧计数调整。 / v0.8.0 — New card Rubedo; Blazing Punch multiplayer Burn count adjustment.`
+- 备份 `WizardWorkspace/workshop.json.v080`。
+- 自检：full build 0 error；部署 pck DCF747B3 / dll F630E1F0 / json 3F1BCE4A；启动 52/52；工坊上传 API result=1。
+- GitHub 附件上传：`gh release create --draft` 后 `gh release view --json databaseId` 取 506687216，curl 上传 63.48s（HTTP 201），再 `gh release edit --draft=false --latest`；digest 核对一致。
