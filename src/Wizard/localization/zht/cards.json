@@ -17,7 +17,7 @@
   "WIZARD-ASCETICISM.title": "修行",
   "WIZARD-BLAZING_FLAME.description": "造成 3 次 {Damage:diff()} 點[orange]火焰傷害[/orange]。施加 {BurnPower:diff()} 層[gold]焚燒[/gold]。",
   "WIZARD-BLAZING_FLAME.title": "烈焰術",
-  "WIZARD-BLAZING_PUNCH.description": "造成 3 次 {CalculatedDamage:diff()} 點[orange]火焰傷害[/orange]。\n額外造成等同於你本場戰鬥中已施加的[gold]焚燒[/gold]層數的傷害。",
+  "WIZARD-BLAZING_PUNCH.description": "造成 3 次 {CalculatedDamage:diff()} 點[orange]火焰傷害[/orange]。\n額外造成等同於本場戰鬥中已施加的[gold]焚燒[/gold]層數的傷害。",
   "WIZARD-BLAZING_PUNCH.title": "烈焰拳",
   "WIZARD-BOOKMARK.description": "獲得 {Block:diff()} 點[gold]格擋[/gold]。\n為[gold]手牌[/gold]中的 {Cards:diff()} 張牌附加[gold]臨時附魔[/gold]：[purple]穩定[/purple]。",
   "WIZARD-BOOKMARK.selectionScreenPrompt": "選擇 {Amount} 張牌來附加[gold]臨時附魔[/gold]。",

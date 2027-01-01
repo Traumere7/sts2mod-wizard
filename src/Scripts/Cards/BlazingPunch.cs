@@ -48,9 +48,9 @@ namespace Wizard.Scripts.Cards;
 /// </para>
 ///
 /// <para>
-/// <b>只统计"我给的"</b>：<see cref="BurnTally"/> 按施加者分别累计，
-/// 这里取 <c>Owner.Creature</c> 那一份，所以敌人给自己上的燃烧不算。
-/// 多人环境下也各算各的，不会互相污染。
+/// <b>统计全场所有实体给的</b>：<see cref="BurnTally.TotalThisCombat"/> 汇总本场战斗中
+/// 自己、队友（多人）以及怪物（例如火山巨兽给玩家上燃烧）全部成功给予的燃烧层数；
+/// 不按施加者或目标阵营过滤（BurnTally 仍保留分施加者的旧分项查询供诊断）。
 /// </para>
 ///
 /// <para>
@@ -78,7 +78,7 @@ namespace Wizard.Scripts.Cards;
 /// <list type="bullet">
 ///   <item><c>CalculationBase</c> = 卡的印刷伤害（4，升级后 6）</item>
 ///   <item><c>ExtraDamage</c> = 1</item>
-///   <item>倍率 = <see cref="TotalBurnAppliedThisCombat(CardModel?)"/>（本场累计燃烧）</item>
+///   <item>倍率 = <see cref="TotalBurnAppliedThisCombat"/>（本场全场累计燃烧）</item>
 /// </list>
 /// 于是 <c>n = 4 + 本场累计燃烧</c>，文案里 <c>{CalculatedDamage:diff()}</c> 就是它。
 /// </para>
@@ -130,7 +130,7 @@ public class BlazingPunch : WizardSpellCard
         // 卡面那个 n：= CalculationBase + 1 × 本场累计燃烧。
         // Props 带上火焰流派标记，保证寒冷/超导/法术增益等按流派生效。
         new CalculatedDamageVar(ValueProp.Move | SpellProps.For(School))
-            .WithMultiplier((CardModel card, Creature? _) => TotalBurnAppliedThisCombat(card)),
+            .WithMultiplier((_, _) => TotalBurnAppliedThisCombat()),
     ];
 
     /// <summary>本牌伤害取决于本场已给予的「燃烧」层数 ⇒ 与其它燃烧牌一致，挂燃烧解释。</summary>
@@ -169,22 +169,18 @@ public class BlazingPunch : WizardSpellCard
     }
 
     /// <summary>
-    /// 本场战斗中**自己****施加**的燃烧层数总和
-    /// （口径 = 施加动作，含"取高值导致层数没变"的那些次）。
+    /// 本场战斗中**所有实体**成功给予的燃烧层数总和
+    /// （口径 = 施加动作，含"取高值导致层数没变"的那些次；不含燃烧免疫拦截的尝试）。
     ///
     /// <para>
-    /// 实现就是读 <see cref="BurnTally"/> —— 它在每次
-    /// <see cref="WizardEvents.BurnApplied"/> 时按施加者累加请求层数，
-    /// 由 <c>BurnTallyResetPatch</c> 在每场战斗开头清零。
-    /// </para>
-    ///
-    /// <para>
-    /// <paramref name="card"/> 只用来到 <c>Owner.Creature</c>（= 施加者）。
-    /// 拿不到主人（卡组/卡牌库预览）时返回 0。
+    /// 实现就是读 <see cref="BurnTally.TotalThisCombat"/> —— BurnTally 常驻订阅
+    /// <see cref="WizardEvents.BurnApplied"/>，只记 <c>landed == true</c> 的事件，
+    /// 由 <c>BurnTallyResetPatch</c> 在每场战斗开头清零。队友、怪物、自己给自己都计入，
+    /// 不再按卡牌拥有者 <c>Owner</c> 过滤。
     /// </para>
     /// </summary>
-    public static decimal TotalBurnAppliedThisCombat(CardModel? card = null)
-        => BurnTally.TotalFor(card?.Owner?.Creature);
+    public static decimal TotalBurnAppliedThisCombat()
+        => BurnTally.TotalThisCombat;
 
     protected override void OnUpgrade()
     {

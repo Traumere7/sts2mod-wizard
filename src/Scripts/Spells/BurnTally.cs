@@ -4,7 +4,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 namespace Wizard.Scripts.Spells;
 
 /// <summary>
-/// 「本场战斗中，某生物**施加**（attempt）了多少层燃烧」的累加器。
+/// 「本场战斗中，任一实体**施加**（attempt）了多少层燃烧」的累加器。
 ///
 /// ══════════════════════════════════════════════════════════════════
 /// ⚠️ 语义：**"施加动作"计数，不是"实际写入"计数**
@@ -49,7 +49,7 @@ namespace Wizard.Scripts.Spells;
 public static class BurnTally
 {
     /// <summary>
-    /// 按施加者分别累计（key 为施加者 <c>Creature</c>）。
+    /// 按施加者分别累计（key 为施加者 <c>Creature</c>）；另有 <see cref="TotalThisCombat"/> 全场合计。
     ///
     /// <para>
     /// 用 <c>ConditionalWeakTable</c> 而不是 <c>Dictionary</c>：
@@ -58,6 +58,15 @@ public static class BurnTally
     /// </para>
     /// </summary>
     private static readonly ConditionalWeakTable<Creature, StrongBox<decimal>> Totals = new();
+
+    /// <summary>
+    /// 本场战斗中**所有实体**（自己、队友、怪物）成功给予的燃烧层数总和。
+    /// 「巨焱拳」现在读这个全场合计，不再只取施放者自己的分项。
+    /// </summary>
+    private static decimal _combatTotal;
+
+    /// <summary>本场战斗中所有实体成功给予的燃烧层数总和。</summary>
+    public static decimal TotalThisCombat => _combatTotal;
 
     /// <summary>
     /// 记录一次由 <paramref name="applier"/> 施加的燃烧（<paramref name="amount"/> = 请求层数）。
@@ -81,6 +90,7 @@ public static class BurnTally
             return;
         }
 
+        _combatTotal += amount;
         Totals.GetOrCreateValue(applier).Value += amount;
     }
 
@@ -96,7 +106,11 @@ public static class BurnTally
     }
 
     /// <summary>清空所有累计（新战斗开始时调用）。</summary>
-    public static void Reset() => Totals.Clear();
+    public static void Reset()
+    {
+        Totals.Clear();
+        _combatTotal = 0m;
+    }
 
     /// <summary>是否已订阅（幂等保护）。</summary>
     private static bool _subscribed;

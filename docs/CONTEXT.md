@@ -8617,3 +8617,28 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 - 备份：`WizardWorkspace/workshop.json.v078`；内容量数字不变。
 - 自检：full build 0 error，部署 pck 8699109A / dll 0499FE07 / json 5549716B；启动 52/52。
 - GitHub 小插曲：`gh release create --draft` 后立刻按 tag 查 draft id 返回空，第一次 curl 拼出空 id URL 只得到 301（没传成）；随后 `gh release edit --draft=false` 发布，再用 `releases/tags/v0.7.8` 取 id `498659336` 上传成功（HTTP 201, 67.94s），digest 验证通过。当前 release 已公开且带附件。下次建 draft 后等一会或直接用发布后的 tags API。
+
+---
+
+## 135. 2027-01-01 巨焱拳改读全场燃烧合计；燃烧免疫缺口核对
+
+### 135.1 巨焱拳（BlazingPunch / BurnTally）
+
+- 旧：`TotalBurnAppliedThisCombat(card) => BurnTally.TotalFor(card?.Owner?.Creature)` —— 只计卡牌拥有者作为 applier 的燃烧，队友/怪物不算。
+- 新：`BurnTally` 增加静态 `_combatTotal` / `TotalThisCombat`；`Record(applier, amount)` 仍保留按 applier 的 Totals 分项，但同时 `_combatTotal += amount`；`Reset()` 清 Totals 并归零 `_combatTotal`（仍在 BeforeCombatStart）。
+- `BlazingPunch` `WithMultiplier((_,_) => TotalBurnAppliedThisCombat())`，`TotalBurnAppliedThisCombat()` 读 `BurnTally.TotalThisCombat`；不再用 Owner/施加者过滤。按 `BurnApplied` 的既有口径仍是「有效施加动作」（同层取高值未变也算 landed），**免疫/神器拦截不记**。
+- 覆盖：自己/队友的燃烧、开局之前/战斗中任意玩家给的；**怪物给玩家**（火山巨兽 FlameClaw 走 SpellCmd.ApplyBurn，applier=怪物）也进入全场合计；玩家给自己（高温消毒等）也计。BurnTally 仍忽略 applier==null 且 amount<=0。
+- 多人：BurnTally 是每客户端静态 accumulator，订阅全局 BurnApplied（所有客户端的确定性事件都会触发）；全场合计是大家相同值，不是各玩家分开存。
+
+### 135.2 燃烧免疫缺口审计（当前实现已满足，未加代码）
+
+- `SpellCmd.ApplyBurn` 在入口 `target.HasPower<BurnImmunityPower>()` 直接 return（含 MonsterBurnImmunityPower 子类），所以不调 ApplyAbsolute、不发 BurnApplied，也不动 Engine 钩子。
+- 绕过 SpellCmd 的只有 `SkyfireRampage` / `KindlingPower`（为加算直接 `BurnPower.ApplyAbsolute`）；`ApplyAbsolute` 自己开头也检查 BurnImmunity → 返回 `BurnApplicationResult(false)`，这两个调用方都只在 `result.Landed` 时才手动 RaiseBurnApplied。
+- 所有 `BurnApplied` 订阅者（BurnTally、OmniscientForm、MagusRobe、Pyromaniac、CurseTablet、VariantSlaughter、VariantDemiseY）都检查 `landed`；`OmniscientForm.AfterPowerAmountChanged` / `MagusRobe.AfterPowerAmountChanged` 都跳过 BurnPower，且免疫时根本不会发生 PowerCmd 调用，因此无“仅燃烧/负面效果”触发泄漏。
+- 结论：无需为免疫再加补丁；新全局计数同样经由 BurnTally 的 `!landed` 过滤，不会把免疫尝试算给巨焱拳。
+
+### 135.3 文案（遵守“zhs 不改”）
+
+- `zhs` 巨焱拳 description 一字未改。
+- `eng` 去掉 `you have applied` → `Deal additional damage equal to the total [gold]Burn[/gold] applied this combat.`；`zht` 去掉「你」→「額外造成等同於本場戰鬥中已施加的…」；`jpn` 原文无显式“你”，未动。设计文档加“巨焱拳口径”注记（所有实体；免疫尝试作废）。
+- 自检：build 0 error；部署 pck `939627CF` / dll `00E0D83A`；启动 52/52、无缺失/异常。未改版本号、未上传工坊。
