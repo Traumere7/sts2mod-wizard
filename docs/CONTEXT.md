@@ -8642,3 +8642,14 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 - `zhs` 巨焱拳 description 一字未改。
 - `eng` 去掉 `you have applied` → `Deal additional damage equal to the total [gold]Burn[/gold] applied this combat.`；`zht` 去掉「你」→「額外造成等同於本場戰鬥中已施加的…」；`jpn` 原文无显式“你”，未动。设计文档加“巨焱拳口径”注记（所有实体；免疫尝试作废）。
 - 自检：build 0 error；部署 pck `939627CF` / dll `00E0D83A`；启动 52/52、无缺失/异常。未改版本号、未上传工坊。
+
+---
+
+## 136. 2027-01-02 新卡「红化 / Rubedo」
+
+- design.md 用户新增：`红化 - 2 - 稀有 - 攻击 消耗你的手牌中所有临时加入战斗的牌。每消耗1张牌，就对随机敌人造成7（10）点以太伤害。`
+- 新 `src/Scripts/Cards/Rubedo.cs`：`WizardSpellCard` / `[Pool(WizardCardPool)]`，2 费稀有攻击 `TargetType.RandomEnemy`，`SpellSchool.Aether`，`DamageVar(7, Move|SpellProps.For(Aether))`，升级 `Damage.UpgradeValueBy(3)`（7→10）；美术路径自动取 `res://Wizard/images/cards/Rubedo.png`。`Rubedo.cs.uid` + `Rubedo.png.import` 已由 Godot import 生成；原 `Rubedo.png`（996,552 B）随卡提交。
+- 临时牌判定：读 `CombatManager.Instance.History.Entries.OfType<CardGeneratedEntry>()`，对当前 `PileType.Hand` 快照按 **ReferenceEquals** 匹配（沿用 Calcine/EternalEcho 口径）。`AddGeneratedCardsToCombat` 与 `CardCmd.Transform` 都会写 CardGeneratedEntry ⇒ 玩家生成的牌、嬗变/变化替代牌、状态/衍生牌、怪物塞给玩家的状态牌都包含；纯换位的原卡组牌（无生成记录）不算。已在 design.md 补“红化口径”注记。
+- 结算：先快照目标，`foreach await CardCmd.Exhaust` **全部消耗完**并统计 `result.success` 张数（不穿插伤害）；之后仅当 ex>0 且还有存活敌人，才 `DamageCmd.Attack(Damage).WithValueProp(Move|Aether).WithHitCount(ex).FromCard(this, cardPlay).TargetingRandomOpponents(combatState).Execute(choiceContext)`（同原版 FlakCannon：引擎每段独立随机选存活敌人，允许重复）。因此 `exhausted 张 → ex 次随机以太伤害`，不会烧一张打一下。
+- 本地化：zhs 按 design 原文（首句 + `\n` + 第二句，`{Damage:diff()}` 驱动升级值，`[gold]以太伤害[/gold]`），eng 同步；只加 `WIZARD-RUBEDO.title/.description` 至 zhs/eng（未动 jpn/zht）。悬停：`WizardTips.Aether` + `HoverTipFactory.FromKeyword(CardKeyword.Exhaust)`。
+- 自检：dotnet build 0 error；部署 pck `CAB3ED16` / dll `43C62177`；启动自检 52/52、无缺失/异常（当前 zhs 环境下无 Missing localization）。未改版本号、未上传工坊。
