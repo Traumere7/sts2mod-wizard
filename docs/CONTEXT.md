@@ -8682,3 +8682,30 @@ design.md 本轮只改了 ACT IV 前置事件 / 通行证 / 休息处 / 建筑�
 - 备份 `WizardWorkspace/workshop.json.v080`。
 - 自检：full build 0 error；部署 pck DCF747B3 / dll F630E1F0 / json 3F1BCE4A；启动 52/52；工坊上传 API result=1。
 - GitHub 附件上传：`gh release create --draft` 后 `gh release view --json databaseId` 取 506687216，curl 上传 63.48s（HTTP 201），再 `gh release edit --draft=false --latest`；digest 核对一致。
+
+---
+
+## 138. 2027-01-02 发布 v0.8.1（红化 1 费；清净世界 18(26)）
+
+### 138.1 代码与产物
+
+- design.md 用户改：红化 2→1 费；清净世界伤害 17（23）→18（26）。
+- `Rubedo.cs`: `Cost = 2 → 1`（仅费用；伤害 7(10) 与其余不变）。
+- `ClearWorld.cs`: `DamageVar(17m → 18m)`；`OnUpgrade` 的 `UpgradeValueBy(6m → 8m)` ⇒ 升级 26；代码注释同步。卡面 `{Damage:diff()}` 自动变。
+- `src/Wizard.json` 0.8.0 → **0.8.1**，README 当前版本同步（卡牌数仍 97/91）。
+- `Wizard.dll` 515,584 B / MD5 **15951C6D**；`Wizard.pck` 300,039,364 B / MD5 **BA0073C7**；`Wizard.json` 416 B / MD5 **39B27503**；`WizardAlt.pck` 122,805,924 B / **09DFFC15**（未变，build 重出并同步）；full build 0 error，启动 52/52。
+- 发布提交 `55fc8eb`（代码+design+manifest+README+releases）；CONTEXT 另提交。
+
+### 138.2 资料/工坊
+
+- 新建 `docs/releases/v0.8.1.md`：只写三条平衡：红化费用 2→1；清净世界伤害 17（23）→18（26）。（英文同）
+- 工坊简介按要求只做两处编辑：
+  1. `Rubedo - 2 -` → `Rubedo - 1 -` / `红化 - 2 -` → `红化 - 1 -`（在“新增卡牌”条里）。
+  2. 英文 `Balance` 首行 `Clear World - 2 - Rare - Attack Damage 17(23) -> 18(26).`、中文 `平衡性调整` 首行 `清净世界 - 2 - 稀有 - 攻击 伤害 17（23） → 18（26）。`
+- 新简介 UTF-8 **7794 B**（<8000），没有删除其它旧条目。备份 `workshop.json.v081`。
+- changeNote（bilingual）：`v0.8.1 — 红化费用 2→1；清净世界伤害 17（23）→18（26）。 / v0.8.1 — Rubedo cost 2→1; Clear World damage 17(23)→18(26).`
+- 工坊上传成功：API time_updated 1798889592（2027-01-02 19:33:12），file_size 423,361,323，result=1。
+
+### 138.3 GitHub Release
+
+- https://github.com/Traumere7/sts2mod-wizard/releases/tag/v0.8.1；`Wizard-v0.8.1.zip` 291,474,607 B，SHA256 `9EF45C0C7E596E914F69C3FD66E9AFBB8C090FCF0DF8D6B62229807453F4775C`（API digest 一致）；draft=false/latest；curl 上传 55.88s。
