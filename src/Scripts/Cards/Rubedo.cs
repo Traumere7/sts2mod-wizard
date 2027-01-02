@@ -19,7 +19,7 @@ using Wizard.Scripts.Utils;
 namespace Wizard.Scripts.Cards;
 
 /// <summary>
-/// 红化 / Rubedo - 2 费 - 稀有 - 攻击
+/// 红化 / Rubedo - 1 费 - 稀有 - 攻击
 /// 消耗你的手牌中所有临时加入战斗的牌。每消耗 1 张牌，就对随机敌人造成 7(10) 点以太伤害。
 ///
 /// <para>
@@ -44,7 +44,7 @@ namespace Wizard.Scripts.Cards;
 [Pool(typeof(WizardCardPool))]
 public class Rubedo : WizardSpellCard
 {
-    private const int Cost = 2;
+    private const int Cost = 1;
 
     public override SpellSchool School => SpellSchool.Aether;
 

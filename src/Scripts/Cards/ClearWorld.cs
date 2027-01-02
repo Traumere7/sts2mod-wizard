@@ -19,7 +19,7 @@ namespace Wizard.Scripts.Cards;
 
 /// <summary>
 /// 清净世界 - 2 费 - 攻击 - 稀有
-/// 虚无。对所有敌人造成 17(23) 点寒冰伤害。
+/// 虚无。对所有敌人造成 18(26) 点寒冰伤害。
 /// 给予所有敌人 2 层虚弱、2 层冻结。
 ///
 /// <para>
@@ -48,9 +48,9 @@ namespace Wizard.Scripts.Cards;
 /// </para>
 ///
 /// <para>
-/// <b>⚠️ 升级只涨伤害（17 → 23）</b>，虚弱与冻结<b>恒为 2 层、不再提升</b> ——
+/// <b>⚠️ 升级只涨伤害（18 → 26）</b>，虚弱与冻结<b>恒为 2 层、不再提升</b> ——
 /// 这是 2026-09-25 的设计改动。当前文档写的是
-/// "造成 17（23）点寒冰伤害。给予所有敌人 2 层虚弱、2 层冻结"，
+/// "造成 18（26）点寒冰伤害。给予所有敌人 2 层虚弱、2 层冻结"，
 /// 两个负面的数字<b>没有括号</b>，所以 <c>OnUpgrade</c> 里<b>不要</b>再给它们
 /// <c>UpgradeValueBy</c>。
 /// </para>
@@ -79,7 +79,7 @@ public class ClearWorld : WizardSpellCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(17m, ValueProp.Move | SpellProps.For(School)),
+        new DamageVar(18m, ValueProp.Move | SpellProps.For(School)),
         new PowerVar<WeakPower>(WeakStacks),
         new PowerVar<FreezePower>(FreezeStacks),
     ];
@@ -160,9 +160,9 @@ public class ClearWorld : WizardSpellCard
 
     protected override void OnUpgrade()
     {
-        // 17 → 23。
+        // 18 → 26。
         // ⚠️ 虚弱/冻结**刻意不升级**（2026-09-25 设计改动）——
         //    设计文档里这两个数字没有括号，加了 UpgradeValueBy 就是错的。
-        DynamicVars.Damage.UpgradeValueBy(6m);
+        DynamicVars.Damage.UpgradeValueBy(8m);
     }
 }
